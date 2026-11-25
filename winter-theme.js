@@ -1,4 +1,4 @@
-/* MAZUNIN / EDU — зимнее оформление v2.1 (сезонная оболочка курсов «Биология» и «Молекулярная биология»).
+/* MAZUNIN / EDU — зимнее оформление v2.1 + координатор новогодних модулей (сезонная оболочка курсов «Биология» и «Молекулярная биология»).
    Источник: _Каркас_Биология/kit/зимняя_тема/ (копии на сайтах обновляет зимняя_тема.py; руками не править).
    Без сети, библиотек и звука. Декор — aria-hidden, pointer-events:none; интерактивна только кнопка «Зимнее оформление».
 
@@ -16,7 +16,17 @@
   try { if (W.self !== W.top) return; } catch (e) { return; }   // в iframe — не дублировать слои
   if (W.__eduWinter) return; W.__eduWinter = true;
 
+  /* Новогодние модули: включаются и выключаются здесь независимо друг от друга (false — модуль не загружается вовсе).
+     winterTheme — сама зимняя оболочка; если false, не работает ничего (все модули наследуют её сезон и выбор посетителя). */
+  var WINTER_FEATURES = {
+    winterTheme: true,
+    grinch: true,           // «Гринч украл семинар № 12» (v3.0) — только семинар № 12 обоих курсов
+    frozenSeminar: false,   // следующие этапы — после согласования автором
+    snowGlobe: false,
+    mitochondria: false
+  };
   var CONFIG = {
+    features: WINTER_FEATURES,
     start: { m: 12, d: 1 },          // 1 декабря
     end: { m: 1, d: 15 },            // 15 января включительно (выключение с 00:00 16 января)
     offKey: 'edu-winter-off',
@@ -72,7 +82,7 @@
   })();
   var season = seasonOf(today()), lastSeason = season;
   var memToggle = null;          // выбор кнопкой на этой странице (в просмотре — единственное место, где он живёт)
-  function active() { return !!season || preview !== null; }
+  function active() { return WINTER_FEATURES.winterTheme && (!!season || preview !== null); }
   function wanted() {
     if (!active()) return false;
     if (memToggle !== null) return memToggle;
@@ -621,7 +631,7 @@
 
   /* --- проезд саней --- */
   function sleighRun() {
-    if (!mounted || !els.sbox || RM.matches || D.hidden || paused || sleighAnim) return false;
+    if (!mounted || !els.sbox || RM.matches || D.hidden || paused || sleighAnim || bus.current) return false;
     placeSleighZone(); var c = els.sbox.__c; if (!c) return false;
     var hdr = $('body.cat .cat-head'), rh = hdr.getBoundingClientRect(); if (rh.bottom < 0 || rh.top > W.innerHeight) return false;   // шапка не видна — не сейчас
     var s = sleighSvg(); if (!s.animate) return false;
@@ -681,6 +691,7 @@
     [250, 1200].forEach(function (ms) { timers.push(setTimeout(place, ms)); });
     if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { if (mounted) place(); });
     syncIdle();
+    bus.emit('change'); loadModules();
   }
   function unmount() {
     if (!mounted) return;
@@ -690,6 +701,7 @@
     if (els.tree) els.tree.remove(); if (root) root.remove(); if (cv) cv.remove();
     root = cv = ctx = null; els = {}; flakes = [];
     D.documentElement.classList.remove('wt-on', 'wt-paused', 'wt-idle', 'wt-bgt');
+    bus.emit('change');
   }
 
   /* ---------- кнопка ---------- */
@@ -744,20 +756,56 @@
   }
 
   /* ---------- события страницы (подписка один раз) ---------- */
-  function onTheme() { if (mounted && ctx) makeSprites(); }
+  function onTheme() { if (mounted && ctx) makeSprites(); bus.emit('theme'); }
   function syncIdle() { D.documentElement.classList.toggle('wt-idle', !!(mounted && D.hidden)); }   // скрытая вкладка: CSS-анимации на паузе
   function setPaused(p) {
     paused = p; D.documentElement.classList.toggle('wt-paused', p && mounted);
     if (p) { snowStop(); sleighStop(); } else if (mounted) { snowStart(); schedPlace(); }
+    bus.emit('change');
   }
   function fsCheck() { setPaused(!!(D.fullscreenElement || D.webkitFullscreenElement)); }
+
+  /* ---------- координатор новогодних модулей ----------
+     Один лёгкий общий узел: сезон, выбор посетителя, тема, reduced motion и пауза берутся отсюда; одновременно идёт не больше
+     одного сюжетного события (claim/release). Модули загружаются только при включённом оформлении и своём флаге. */
+  var bus = {
+    current: null, fns: {},
+    on: function (ev, f) { (bus.fns[ev] = bus.fns[ev] || []).push(f); },
+    off: function (ev, f) { bus.fns[ev] = (bus.fns[ev] || []).filter(function (x) { return x !== f; }); },
+    emit: function (ev) { (bus.fns[ev] || []).slice().forEach(function (f) { try { f(); } catch (e) { if (W.console) console.warn('[EDU winter] модуль:', e); } }); },
+    claim: function (name) { if (bus.current && bus.current !== name) return false; bus.current = name; D.documentElement.setAttribute('data-wt-event', name); return true; },
+    release: function (name) { if (bus.current === name) { bus.current = null; D.documentElement.removeAttribute('data-wt-event'); } }
+  };
+  function seasonId() {   // единый идентификатор сезона; в режиме просмотра вне сезона — ближайший по календарю
+    if (season) return season;
+    var t = today(); return t.getMonth() + 1 >= 7 ? t.getFullYear() : t.getFullYear() - 1;
+  }
+  function pageName() { var p = location.pathname.replace(/\/+$/, ''); return decodeURIComponent(p.slice(p.lastIndexOf('/') + 1)); }
+  var MODULES = [   // явный список: модуль → страницы, где он может работать
+    { flag: 'grinch', src: 'grinch.js', pages: /^seminar-12(?:-route)?(?:\.html)?$/ }
+  ];
+  var loaded = {};
+  function loadModules() {
+    MODULES.forEach(function (m) {
+      if (!WINTER_FEATURES[m.flag] || loaded[m.flag] || !m.pages.test(pageName())) return;
+      loaded[m.flag] = true;
+      var sc = D.createElement('script'); sc.src = base + m.src; sc.async = true;
+      sc.onerror = function () { if (W.console) console.warn('[EDU winter] модуль не загрузился:', m.src); };   // без модуля страница работает как прежде
+      D.head.appendChild(sc);
+    });
+  }
 
   function init() {
     W.EDUWinter = {   // для проверки и демонстрации владельцу (в консоли)
       sleigh: function () { return sleighRun(); },
       state: function () { return { season: season, preview: preview, on: wanted(), level: mounted ? LV : null, course: course, flakes: flakes.length, reducedMotion: !!RM.matches, dark: isDark(), css: css.state }; },
       stats: function () { return { spawned: STATS.all, rare: STATS.rare, big: STATS.big, frames: STATS.frames, running: !!raf, sleigh: !!sleighAnim }; },
-      seasonOf: seasonOf, config: CONFIG
+      seasonOf: seasonOf, config: CONFIG, features: WINTER_FEATURES,
+      ctx: {   // общий контекст для новогодних модулей
+        course: course, base: base, features: WINTER_FEATURES, events: bus,
+        on: function () { return mounted; }, paused: function () { return paused; },
+        seasonId: seasonId, today: today, isDark: isDark, reducedMotion: function () { return !!RM.matches; }, phone: phone, pageName: pageName
+      }
     };
     onMq(DARK, onTheme);
     if (W.MutationObserver) new MutationObserver(onTheme).observe(D.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
