@@ -22,8 +22,8 @@
     winterTheme: true,
     grinch: true,           // «Гринч украл семинар № 12» (v3.0) — только семинар № 12 обоих курсов
     frozenSeminar: true,    // «Замёрзший семинар» (v1.0) — практикумы и «Объяснения» всех семинаров; только сенсорные телефоны и планшеты
-    snowGlobe: false,       // следующие этапы — после согласования автором
-    mitochondria: false
+    snowGlobe: true,        // «Снежный шар» (v1.0) — все страницы курсов; только смартфоны и планшеты, которые уже отдают данные датчика движения
+    mitochondria: false     // следующий этап — после согласования автором
   };
   var CONFIG = {
     features: WINTER_FEATURES,
@@ -385,8 +385,19 @@
   var SP = 64;                                                     // размер спрайта, px
   var BOX = { dot: 64 / 26, star: 64 / 48, dend: 64 / 50, big: 64 / 54, bigG: 64 / 54, mol: 64 / 58 };   // видимый диаметр → размер спрайта
   var zone = { cl: 0, cr: 0, hb: 0, strips: null, fade: 1, maxS: 0 };
+  function darken(hex, k) {   // #RRGGBB → темнее на долю k (для контрастного контура)
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim()); if (!m) return hex;
+    var n = parseInt(m[1], 16), r = Math.round((n >> 16 & 255) * (1 - k)), g = Math.round((n >> 8 & 255) * (1 - k)), b = Math.round((n & 255) * (1 - k));
+    return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+  }
+  var spritesStrong = {};   // контрастный набор для временного режима снега на светлой теме (снег поверх текста и белых карточек)
   function makeSprites() {
     var dark = isDark(), c1 = cssVar('--wt-snow-1', '#8FB6D0'), c2 = cssVar('--wt-snow-2', '#DDECF5'), c3 = cssVar('--wt-snow-3', '#FFFFFF'), cg = cssVar('--wt-gold', '#C99B45');
+    sprites = buildSprites(dark, c1, c2, c3, cg, false);
+    spritesStrong = dark ? sprites : buildSprites(dark, darken(c1, 0.2), c2, c3, cg, true);
+  }
+  function buildSprites(dark, c1, c2, c3, cg, strong) {
+    var out = {}, ea = strong ? 1 : 0.75, ew = strong ? 3.4 : 2.6;
     function mk(draw, glow) {
       var c = D.createElement('canvas'); c.width = c.height = SP; var g = c.getContext('2d'); if (!g) return c;
       g.translate(SP / 2, SP / 2); g.lineCap = 'round'; g.lineJoin = 'round';
@@ -406,19 +417,20 @@
     function crystal(g, len, br, w) {
       arms(g, len, br);
       if (dark) { g.strokeStyle = c1; g.lineWidth = w; g.stroke(); }
-      else { g.strokeStyle = c1; g.globalAlpha = 0.75; g.lineWidth = w + 2.6; g.stroke(); g.globalAlpha = 1; g.strokeStyle = c3; g.lineWidth = w; g.stroke(); }
+      else { g.strokeStyle = c1; g.globalAlpha = ea; g.lineWidth = w + ew; g.stroke(); g.globalAlpha = 1; g.strokeStyle = c3; g.lineWidth = w; g.stroke(); }
     }
-    sprites.dot = mk(function (g) {
+    out.dot = mk(function (g) {
       g.beginPath(); g.arc(0, 0, 11, 0, 7);
       if (dark) { g.fillStyle = c1; g.fill(); }
+      else if (strong) { g.fillStyle = c1; g.fill(); g.beginPath(); g.arc(-3, -3, 5, 0, 7); g.fillStyle = c3; g.globalAlpha = 0.85; g.fill(); g.globalAlpha = 1; }   // снежная крупинка, а не кольцо
       else { g.fillStyle = c3; g.fill(); g.lineWidth = 3.4; g.strokeStyle = c1; g.globalAlpha = 0.8; g.stroke(); g.globalAlpha = 1; g.beginPath(); g.arc(-3, -3, 4.5, 0, 7); g.fillStyle = c2; g.fill(); }
     }, 5);
-    sprites.star = mk(function (g) { crystal(g, 23, 0, dark ? 4.2 : 3.6); g.beginPath(); g.arc(0, 0, 4, 0, 7); g.fillStyle = dark ? c1 : c3; g.fill(); }, 0);
-    sprites.dend = mk(function (g) { crystal(g, 24, 1, dark ? 3.4 : 3); }, 0);
-    sprites.big = mk(function (g) { crystal(g, 26, 2, dark ? 3 : 2.6); g.beginPath(); for (var k = 0; k < 6; k++) { var a = k * Math.PI / 3 + Math.PI / 6; g.lineTo(5 * Math.cos(a), 5 * Math.sin(a)); } g.closePath(); g.fillStyle = dark ? c1 : c3; g.fill(); }, 0);
-    sprites.bigG = dark ? mk(function (g) { crystal(g, 26, 2, 3); }, 7) : sprites.big;   // свечение — только у части крупных и только ночью
+    out.star = mk(function (g) { crystal(g, 23, 0, dark ? 4.2 : 3.6); g.beginPath(); g.arc(0, 0, 4, 0, 7); g.fillStyle = dark ? c1 : c3; g.fill(); }, 0);
+    out.dend = mk(function (g) { crystal(g, 24, 1, dark ? 3.4 : 3); }, 0);
+    out.big = mk(function (g) { crystal(g, 26, 2, dark ? 3 : 2.6); g.beginPath(); for (var k = 0; k < 6; k++) { var a = k * Math.PI / 3 + Math.PI / 6; g.lineTo(5 * Math.cos(a), 5 * Math.sin(a)); } g.closePath(); g.fillStyle = dark ? c1 : c3; g.fill(); }, 0);
+    out.bigG = dark ? mk(function (g) { crystal(g, 26, 2, 3); }, 7) : out.big;   // свечение — только у части крупных и только ночью
     // особая снежинка: шестиугольное кольцо и шесть лучей с «атомами» на концах — стилизация, не конкретная молекула
-    sprites.mol = mk(function (g) {
+    out.mol = mk(function (g) {
       var Rr = 8.5, k, pts = [];
       for (k = 0; k < 6; k++) { var a = k * Math.PI / 3 - Math.PI / 2; pts.push([Rr * Math.cos(a), Rr * Math.sin(a)]); }
       g.beginPath(); pts.forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath();
@@ -427,6 +439,7 @@
       g.beginPath(); g.arc(0, 0, 4.2, 0, 7); g.lineWidth = 2; g.strokeStyle = dark ? c1 : c1; g.stroke();
       for (k = 0; k < 6; k++) { var bb = k * Math.PI / 3 - Math.PI / 2; g.beginPath(); g.arc(24 * Math.cos(bb), 24 * Math.sin(bb), 3.6, 0, 7); g.fillStyle = k % 2 ? (dark ? c1 : c3) : cg; g.fill(); if (!dark) { g.lineWidth = 1.4; g.strokeStyle = c1; g.stroke(); } }
     }, 4);
+    return out;
   }
   function counts() { var c = CONFIG.flakes[LV] || CONFIG.flakes.light, n = phone() ? c[1] : c[0]; var low = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2); return Math.round(n * (low ? 0.6 : 1)); }
   function newFlake(f, top) {
@@ -482,6 +495,13 @@
     slowAcc += dt; slowN++;
     if (slowAcc > 3) { if (slowAcc / slowN > 0.03 && flakes.length > 6) { budget = Math.max(6, Math.round(flakes.length * 0.75)); fitFlakes(); } slowAcc = 0; slowN = 0; }
     ctx.clearRect(0, 0, VW, VH);
+    if (snowMode) {   // снегом временно управляет модуль (снежный шар): тот же холст, спрайты и цикл кадров
+      var keep = true;
+      try { keep = snowMode.frame(dt, SNOW_API) !== false; } catch (e) { keep = false; if (W.console) console.warn('[EDU winter] режим снега:', e); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1;
+      if (!keep) setSnowMode(null);
+      return;
+    }
     var clip = zone.strips;
     if (clip) { ctx.save(); ctx.beginPath(); clip.forEach(function (s) { ctx.rect(s[0], 0, s[1] - s[0], VH); }); ctx.clip(); }   // геометрическое отсечение по полям
     var hb = zone.hb - W.pageYOffset;
@@ -507,6 +527,47 @@
     lastTs = 0; raf = W.requestAnimationFrame(frame);
   }
   function snowStop() { if (raf) W.cancelAnimationFrame(raf); raf = 0; if (ctx) ctx.clearRect(0, 0, VW, VH); }
+
+  /* Временный режим снегопада для модуля («Снежный шар»). Пока режим задан, частицами этого же холста управляет модуль: их число,
+     движение и прозрачность, снег — по всему экрану, без полос по краям учебной колонки. Общими остаются холст, цикл кадров, спрайты,
+     цвета темы, пауза (полный экран, скрытая вкладка, reduced motion). Собственные снежинки темы на это время не двигаются и не рисуются;
+     снятие режима (модулем, при выключении оформления или по ошибке) возвращает исходные параметры: прежнее число снежинок, полосы,
+     траектории — новым набором, который входит сверху, как при обычном начале снегопада. */
+  var snowMode = null;
+  function setSnowMode(m) {
+    if (m && (!mounted || !ctx || RM.matches || snowHeld || paused)) return false;
+    if (snowMode && snowMode !== m) { var old = snowMode; snowMode = null; if (old.drop) { try { old.drop(); } catch (e) { /* модуль сам виноват */ } } }
+    snowMode = m || null;
+    if (!m && mounted && ctx) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, VW, VH);
+      budget = 0; flakes = []; fitFlakes();
+      flakes.forEach(function (f) { f.y = -f.s - rnd(0, VH * 0.15); });   // обычный снегопад возвращается сверху, вразнобой (несколько секунд)
+    }
+    return true;
+  }
+  function looseFlake() {   // снежинка без привязки к полям: те же формы и разброс размеров, что у снегопада главной
+    var z = Math.pow(Math.random(), 0.8);
+    if (Math.random() < 0.07) return { k: Math.random() < 0.4 ? 'bigG' : 'big', s: phone() ? rnd(10, 14) : rnd(13, 18), al: 0.9, vr: rnd(-0.35, 0.35), rot: rnd(0, 6.28), z: 1 };
+    var k = z < 0.4 ? 'dot' : (Math.random() < 0.5 ? 'star' : 'dend');
+    return { k: k, s: k === 'dot' ? 2.6 + z * 4.5 : 5.5 + z * 6.5, al: 0.6 + z * 0.4, vr: k === 'dot' ? 0 : rnd(-0.4, 0.4), rot: rnd(0, 6.28), z: z };
+  }
+  var SNOW_API = {
+    w: function () { return VW; }, h: function () { return VH; },
+    content: function () { return { l: zone.cl, r: zone.cr }; },          // учебная колонка (над ней снег прозрачнее)
+    flakes: function () {   // текущие снежинки темы в экранных координатах — с них начинается режим
+      return flakes.filter(function (f) { return f.s > 0; }).map(function (f) { return { k: f.k, s: f.s, al: f.al, vr: f.vr, rot: f.rot, x: f.x + Math.sin(f.ph) * f.a, y: f.y, z: f.big ? 1 : 0.5 }; });
+    },
+    make: looseFlake,
+    color: function (n, d) { return cssVar(n, d); },
+    g: function () { return ctx; },
+    draw: function (k, x, y, s, rot, al) {
+      var sp = spritesStrong[k] || sprites[k]; if (!sp || al < 0.03) return;
+      var d = s * BOX[k]; ctx.globalAlpha = al > 1 ? 1 : al;
+      if (rot) { var c = Math.cos(rot) * dpr, n = Math.sin(rot) * dpr; ctx.setTransform(c, n, -n, c, x * dpr, y * dpr); ctx.drawImage(sp, -d / 2, -d / 2, d, d); }
+      else { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.drawImage(sp, x - d / 2, y - d / 2, d, d); }
+    },
+    reset: function () { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; }
+  };
 
   /* =====================================================================
      Монтаж декора
@@ -698,6 +759,7 @@
   }
   function unmount() {
     if (!mounted) return;
+    if (snowMode) { var sm = snowMode; snowMode = null; if (sm.drop) { try { sm.drop(); } catch (e) { /* нет */ } } }
     mounted = false; snowStop(); sleighStop();
     timers.forEach(clearTimeout); timers = []; clearTimeout(tPlace);
     if (ro) { ro.disconnect(); ro = null; }
@@ -825,7 +887,11 @@
     // «Замёрзший семинар»: практикумы и «Объяснения» всех семинаров; на устройствах без сенсорного ввода файл даже не загружается
     // (окончательное решение об устройстве — в самом модуле); демо-параметр работает только на локальных адресах (проверка в модуле)
     { flag: 'frozenSeminar', src: 'frozen-seminar.js', pages: /^seminar-\d+(?:-route)?(?:\.html)?$/,
-      when: function () { return (navigator.maxTouchPoints || 0) > 0 || /[?&]frozen-demo=1/.test(location.search); } }
+      when: function () { return (navigator.maxTouchPoints || 0) > 0 || /[?&]frozen-demo=1/.test(location.search); } },
+    // «Снежный шар»: все страницы курсов, где есть оформление; файл загружается только там, где есть сенсорный ввод и датчик движения
+    // (окончательное решение об устройстве и о данных датчика — в самом модуле); демо-параметр работает только на локальных адресах
+    { flag: 'snowGlobe', src: 'winter-snowglobe.js', pages: /^/,
+      when: function () { return !RM.matches && (((navigator.maxTouchPoints || 0) > 0 && typeof W.DeviceMotionEvent !== 'undefined') || /[?&]snowglobe-demo=1/.test(location.search)); } }
   ];
   var loaded = {};
   function loadModules() {
@@ -849,7 +915,9 @@
         course: course, base: base, features: WINTER_FEATURES, events: bus,
         on: function () { return mounted; }, paused: function () { return paused; },
         seasonId: seasonId, today: today, isDark: isDark, reducedMotion: function () { return !!RM.matches; }, phone: phone, pageName: pageName,
-        holdSnow: function (on) { snowHeld = !!on; if (snowHeld) snowStop(); else if (mounted) snowStart(); }   // пауза снега на время события
+        holdSnow: function (on) { snowHeld = !!on; if (snowHeld) { setSnowMode(null); snowStop(); } else if (mounted) snowStart(); },   // пауза снега на время события
+        snowMode: setSnowMode,                                   // временный режим снегопада (снежный шар); null — вернуть обычный
+        snowModeOn: function () { return !!snowMode; }
       }
     };
     onMq(DARK, onTheme);
