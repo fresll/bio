@@ -257,7 +257,7 @@
         else if (st.quiz.owner !== TAB && Date.now() - st.quiz.beat < CFG.beat) return null;
         st.quiz.owner = TAB; st.quiz.beat = Date.now(); return st;
       }).then(function (st) {
-        if (!st || !st.quiz || st.quiz.owner !== TAB || !C.on() || D.hidden) { opening = false; C.events.release('grinch'); return; }
+        if (!st || !st.quiz || st.quiz.owner !== TAB || !C.on() || D.hidden) { opening = false; C.events.release('grinch', { quiet: false }); return; }   // ничего не показано — без паузы для других событий
         quiz = JSON.parse(JSON.stringify(st.quiz));
         try { show(mode === 'start' && quiz.cur === 0 && quiz.solved === 0 && !Object.keys(quiz.wrong).length); }
         catch (e) { opening = false; fault('построение диалога', e); }
@@ -583,7 +583,7 @@
     u.root.removeAttribute('role'); u.root.removeAttribute('aria-modal'); u.root.setAttribute('aria-hidden', 'true');
     u.root.classList.add('gr-out');
     unlockPage();                     // страница снова доступна сразу; дальше — только украшение поверх (pointer-events: none)
-    C.events.release('grinch');
+    // координатор остаётся занятым до конца финальной анимации (Frozen Seminar v1.0: события не пересекаются и в завершающих сценах)
     var finalLive = h('div', 'gr-sr', { role: 'status', 'aria-live': 'polite' }); D.body.appendChild(finalLive);
     setTimeout(function () { finalLive.textContent = T.saved + ' Гринч: «' + LINES.win + '»'; }, 80);
     if (!rm && r.width) {
@@ -596,7 +596,7 @@
     var toast = h('div', 'gr-toast'), tt = h('div', 'gr-toast-t', null, T.saved), bb = h('div', 'gr-bubble', null, LINES.win);
     toast.appendChild(tt); toast.appendChild(bb); u.root.appendChild(toast);
     setTimeout(function () { toast.classList.add('gr-leave'); }, CFG.toast);
-    var end = function () { removeVisual(u); finalLive.remove(); winning = false; tickSoon(); };
+    var end = function () { removeVisual(u); finalLive.remove(); winning = false; C.events.release('grinch'); tickSoon(); };
     setTimeout(end, Math.min(CFG.toast + 600, CFG.outroMax));   // реплика ~5,5 с, затем всё убрано; предохранитель — 7 с
     quiz = null;
   }
