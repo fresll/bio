@@ -1,4 +1,4 @@
-/* MAZUNIN / EDU — «Замёрзший семинар» v1.0: оформление слоя. Загружается только перед запуском события и удаляется после него.
+/* MAZUNIN / EDU — «Замёрзший семинар» v1.0.1: оформление слоя (без надписей, кнопок и индикаторов на экране). Загружается только перед запуском события и удаляется после него.
    Источник: _Каркас_Биология/kit/зимняя_тема/ (копии на сайтах обновляет зимняя_тема.py). Базовые стили платформы не меняются. */
 :root { --fz-loaded: 1; }
 
@@ -23,42 +23,19 @@
   cursor: grab;
 }
 
-/* подсказка — небольшая «табличка» у верхнего края, не мешает стирать */
-.fz-hint {
-  position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 13vh); transform: translate(-50%, -6px);
-  max-width: min(88vw, 420px); width: max-content; box-sizing: border-box; padding: 9px 14px 9px 12px;
-  display: flex; gap: 8px; align-items: center;
-  font-weight: 600; font-size: 15.5px; line-height: 1.35; font-family: inherit; color: var(--fz-ink); text-align: left;
-  background: var(--fz-pill); border: 1px solid var(--fz-edge); border-radius: 14px; box-shadow: var(--fz-shadow);
-  opacity: 0; transition: opacity .5s ease, transform .5s ease; pointer-events: none;
+/* доступность без видимой кнопки: кнопка «Разморозить экран» скрыта визуально (скринридер, Switch Control, клавиатура);
+   появляется на экране только при фокусе с клавиатуры (класс fz-kbd ставится по клавише Tab) */
+.fz-a11y {
+  position: absolute; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+  pointer-events: auto;   /* активация VoiceOver/Switch Control идёт по самому элементу */
 }
-.fz-hint svg { flex: none; color: var(--fz-bar); }
-.fz-hint-on .fz-hint { opacity: 1; transform: translate(-50%, 0); }
-.fz-hint-gone .fz-hint { opacity: 0; transform: translate(-50%, -8px); }
-
-/* индикатор очистки — тонкая полоска внизу слева */
-.fz-meter {
-  position: absolute; left: calc(env(safe-area-inset-left, 0px) + 12px); bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
-  display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px;
-  font-weight: 600; font-size: 12.5px; line-height: 1; font-family: inherit; color: var(--fz-ink); background: var(--fz-pill); border: 1px solid var(--fz-edge);
-  box-shadow: var(--fz-shadow); opacity: 0; transition: opacity .4s ease; pointer-events: none; font-variant-numeric: tabular-nums;
+.fz-kbd .fz-a11y:focus {
+  width: auto; height: auto; min-height: 44px; padding: 0 14px; margin: 0; overflow: visible; clip: auto; clip-path: none;
+  cursor: pointer; border-radius: 999px;
+  font-weight: 600; font-size: 13px; line-height: 44px; font-family: inherit; color: var(--fz-ink); background: var(--fz-pill);
+  border: 1px solid var(--fz-edge); box-shadow: var(--fz-shadow); outline: 2px solid var(--fz-bar); outline-offset: 2px;
 }
-.fz-meter-on .fz-meter { opacity: 1; }
-.fz-meter-bar { position: relative; width: 74px; height: 4px; border-radius: 2px; background: var(--fz-track); overflow: hidden; }
-.fz-meter-bar i { position: absolute; inset: 0; background: var(--fz-bar); transform-origin: 0 50%; transform: scaleX(0); transition: transform .15s linear; }
-.fz-meter-p { min-width: 3.2em; text-align: right; }
-
-/* «Разморозить экран» — небольшая текстовая кнопка внизу справа (доступна клавиатуре и скринридеру) */
-.fz-btn {
-  position: absolute; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
-  min-height: 44px; padding: 0 14px; border-radius: 999px; pointer-events: auto; cursor: pointer;
-  font-weight: 600; font-size: 13px; line-height: 1; font-family: inherit; color: var(--fz-ink); background: var(--fz-pill); border: 1px solid var(--fz-edge);
-  box-shadow: var(--fz-shadow); opacity: 0; transition: opacity .4s ease; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-}
-.fz-btn-on .fz-btn { opacity: .86; }
-.fz-btn:focus { outline: none; }
-.fz-btn:focus-visible { outline: 2px solid var(--fz-bar); outline-offset: 2px; opacity: 1; }
-.fz-melting .fz-meter, .fz-melting .fz-hint { opacity: 0; transition-duration: .3s; }
 
 /* капли: прозрачная «линза» с бликом и тонкий мокрый след */
 .fz-drop {
@@ -80,17 +57,6 @@
 }
 .fz-dark .fz-trail { background: linear-gradient(rgba(170, 210, 250, 0), rgba(170, 210, 250, .3)); }
 
-/* финальная реплика — внизу, не блокирует занятие */
-.fz-final {
-  position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); transform: translate(-50%, 8px);
-  width: max-content; max-width: min(90vw, 460px); box-sizing: border-box; padding: 11px 15px;
-  font-weight: 600; font-size: 15px; line-height: 1.4; font-family: inherit; color: var(--fz-ink); text-align: center;
-  background: var(--fz-pill); border: 1px solid var(--fz-edge); border-radius: 14px; box-shadow: var(--fz-shadow);
-  opacity: 0; transition: opacity .45s ease, transform .45s ease; pointer-events: none;
-}
-.fz-final.fz-show { opacity: 1; transform: translate(-50%, 0); }
-.fz-final.fz-leave { opacity: 0; transform: translate(-50%, 6px); }
-
 @media (prefers-reduced-motion: reduce) {
-  .fz-hint, .fz-meter, .fz-btn, .fz-final, .fz-meter-bar i { transition: none; }
+  .fz-a11y { transition: none; }
 }

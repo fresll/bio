@@ -5,7 +5,8 @@
    сенсорный ввод. Без сети, библиотек, звука, вибрации и телеметрии.
 
    Сценарий: по краям экрана растут морозные кристаллы, иней закрывает семинар; студент стирает его пальцем (прозрачные дорожки
-   показывают живую страницу под слоем); после ~78 % очищенной площади остаток тает, стекают капли, звучит финальная реплика.
+   показывают живую страницу под слоем); после ~78 % очищенной площади остаток тает, стекают капли — и семинар снова обычный.
+   Никаких надписей, кнопок пропуска и процентов на экране (решение автора после проверки на iPhone, v1.0.1).
    Слой — Canvas 2D поверх DOM; страница под ним не меняется (ни перезагрузки, ни пересоздания интерактивов, ни смены адреса).
 
    Где работает: ТОЛЬКО смартфоны и планшеты с сенсорным экраном (iPhone, Android-смартфоны, iPad — в том числе в режиме
@@ -13,8 +14,8 @@
    определяется неоднозначно, — никогда. Решение — по совокупности признаков (classify), плюс реальное касание пальцем на странице.
 
    Частота: один розыгрыш (8 %) на сеанс посещения семинаров (сеанс — до 30 мин без активности; общий для вкладок и обоих курсов),
-   задержка 45–120 с активного видимого пребывания, не больше одного показа за скользящие 24 ч на браузер (localStorage
-   'edu-frozen:v1' — только метки времени; ни имён, ни жестов, ни сети). Без надёжного localStorage — автоматического запуска нет.
+   задержка 45–120 с активного видимого пребывания, не больше ОДНОГО показа за весь сезон 1.12–15.01 в браузере (оба курса; в новом
+   сезоне — снова можно). localStorage 'edu-frozen:v1' — только метка времени и год сезона; ни имён, ни жестов, ни сети. Без надёжного localStorage — автоматического запуска нет.
 
    Локально (file://, localhost, адреса локальной сети; на edu.mazunin.science параметры игнорируются):
      ?frozen-demo=1      — демо: панель управления, мышь стирает как палец, проверка устройства не применяется, ключи 'edu-frozen-demo';
@@ -38,23 +39,23 @@
     allowTablets: true,       // планшеты (iPad, Android) — включены по решению автора
     probability: 0.08,        // вероятность на новый сеанс; допустимо 0.05–0.10 (вне диапазона — прижимается к границе)
     sessionGapMin: 30,        // сеанс заканчивается после 30 мин без активности на семинарах
-    cooldownHours: 24,        // не больше одного фактического показа за скользящие 24 ч (обе дисциплины)
+    oncePerSeason: true,      // главное ограничение: не больше одного фактического показа за весь сезон 1.12–15.01 в браузере, оба курса;
+                              // в следующем сезоне счётчик обнуляется сам (сезон хранится вместе с меткой показа)
+    cooldownHours: 24,        // дополнительно: не чаще раза в скользящие 24 ч (при oncePerSeason уже не срабатывает раньше сезонного)
     delayMinSec: 45, delayMaxSec: 120,   // активное видимое пребывание после начала выбранного сеанса
     gestureQuietSec: 3,       // после последнего жеста — не раньше чем через 3 с
     freezeDurationSec: 6,     // рост инея (к 5–6-й секунде большая часть экрана закрыта)
     clearThreshold: 0.78,     // доля очищенной поверхности, после которой остаток тает
     meltDurationMs: 1400,     // таяние
-    finalLineMs: 4500,        // финальная реплика (не блокирует занятие)
-    inactivitySec: 40,        // без стирания 40 с видимого времени — лёд тает сам (защитный предел)
+    inactivitySec: 40,        // без стирания 40 с видимого времени — лёд тает сам (и способ для тех, кому трудно тереть экран)
     maxEventSec: 150,         // предельная длительность события (видимое время)
     hiddenResumeSec: 60,      // если вкладка была скрыта дольше — лёд тает при возвращении
     brushShare: 0.2, brushMin: 66, brushMax: 112,   // диаметр «пальца», CSS px: 20 % короткой стороны экрана в пределах
     maxDpr: 2, maxCanvasPx: 2.6e6                    // предел плотности и площади холста (производительность)
   };
   var LINES = {
-    hint: 'Бр-р-р! Семинар замёрз. Протрите экран пальцем!',
-    fin: 'Ну вот, теперь можно продолжать. Не забывайте, что скорость ферментативных реакций зависит от температуры!',
-    unfreeze: 'Разморозить экран', meter: 'Очищено'
+    // на экране текстов нет; эти строки слышны только скринридеру и видны лишь при фокусе с клавиатуры
+    unfreeze: 'Разморозить экран', a11y: 'Экран покрыт инеем. Разморозить экран'
   };
 
   /* ---------- локальный режим проверки ---------- */
@@ -162,6 +163,7 @@
     var st = null; if (raw) { try { st = JSON.parse(raw); } catch (e) { st = null; } }
     if (!st || st.v !== 1 || typeof st.last !== 'number' || !isFinite(st.last)) st = { v: 1, last: 0, sess: null };
     if (st.last > Date.now() + 6e4) st.last = Date.now();   // часы переводили назад: не блокировать дольше суток
+    if (st.last && typeof st.season !== 'number') { try { st.season = WT.seasonOf(new Date(st.last)) || 0; } catch (e) { st.season = 0; } }   // запись без сезона
     var s = st.sess;
     if (s && !(typeof s.seen === 'number' && typeof s.acc === 'number')) st.sess = null;
     return st;
@@ -169,6 +171,11 @@
   function write(st) { var v = JSON.stringify(st); try { if (STORE) STORE.setItem(KEY, v); else mem[KEY] = v; } catch (e) { mem[KEY] = v; diag('запись в хранилище не удалась', e); } }
   var LOCKS = !!(STORE && W.navigator && navigator.locks && navigator.locks.request);
   var chain = Promise.resolve();
+  function blocked(st, now) {   // '' — показ разрешён; иначе причина ограничения частоты
+    if (CF.oncePerSeason && st.season && st.season === C.seasonId()) return 'season';
+    if (st.last && now - st.last < CF.cooldownHours * 3600000) return 'cooldown';
+    return '';
+  }
   function update(fn) {   // чтение-изменение-запись; между вкладками — под Web Lock, где он есть (иначе — без атомарности)
     var run = function () { var st = read(), out = fn(st); if (out) write(out); return out || st; };
     var p = chain.then(function () { return LOCKS ? navigator.locks.request('edu-frozen', run) : run(); });
@@ -425,8 +432,6 @@
     if (attrs) for (var k in attrs) el.setAttribute(k, attrs[k]);
     if (text != null) el.textContent = text; return el;
   }
-  var CRYSTAL = '<svg viewBox="-12 -12 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">' +
-    [0, 60, 120].map(function (a) { return '<g transform="rotate(' + a + ')"><path d="M0-10V10M0-6l-3-3M0-6l3-3M0 6l-3 3M0 6l3 3"/></g>'; }).join('') + '</g></svg>';
 
   function begin(mode, opt) {
     var E = ev = { mode: mode, t0: Date.now(), seed: (opt && opt.seed) || SEED || ((cryptoRand() * 2147483647) | 0), gt: 0, visSec: 0, lastWipe: Date.now(),
@@ -443,8 +448,15 @@
       var dpr = Math.min(W.devicePixelRatio || 1, CF.maxDpr);
       if (E.W * E.H * dpr * dpr > CF.maxCanvasPx) dpr = Math.max(0.75, Math.sqrt(CF.maxCanvasPx / (E.W * E.H)));
       E.dpr = dpr; E.cw = Math.round(E.W * dpr); E.ch = Math.round(E.H * dpr);
-      E.cR = canvas(E.W, E.H); E.cD = canvas(E.cw, E.ch);   // иней — в CSS-пикселях (текстура и так рассчитана в них), ветви — в пикселях устройства E.cR.className = 'fz-cv fz-rime'; E.cD.className = 'fz-cv fz-dend';
+      // иней — в CSS-пикселях (текстура и так рассчитана в них), ветви — в пикселях устройства; оба холста растянуты на весь слой (.fz-cv)
+      E.cR = canvas(E.W, E.H); E.cD = canvas(E.cw, E.ch);
+      E.cR.className = 'fz-cv fz-rime';
+      E.cD.className = 'fz-cv fz-dend';
       [E.cR, E.cD].forEach(function (c) { c.setAttribute('aria-hidden', 'true'); root.appendChild(c); });
+      [E.cR, E.cD].forEach(function (c) {   // проверка раскладки: оба холста точно совпадают со слоем, иначе события не будет (fail-open)
+        var r = c.getBoundingClientRect();
+        if (Math.abs(r.left - rect.left) > 2 || Math.abs(r.top - rect.top) > 2 || Math.abs(r.width - rect.width) > 2 || Math.abs(r.height - rect.height) > 2) throw new Error('холст не совпал со слоем: ' + c.className);
+      });
       E.gR = E.cR.getContext('2d'); E.gD = E.cD.getContext('2d');
       if (!E.gR || !E.gD || FAULT === 'context') throw new Error('Canvas 2D недоступен');
       E.Dfull = canvas(E.cw, E.ch); E.gF = E.Dfull.getContext('2d');
@@ -460,20 +472,14 @@
       E.blobs = [0, 1, 2].map(function (i) { return blob(32, E.seed + 51 + i); });
       E.cols = 48; E.rows = Math.max(24, Math.round(48 * E.H / E.W)); E.grid = new Uint8Array(E.cols * E.rows); E.total = E.cols * E.rows;
 
-      /* интерфейс: захват касаний, подсказка, индикатор, кнопка, реплика */
+      /* интерфейс: только захват касаний. Никаких видимых надписей, кнопок и процентов.
+         Доступность без видимой кнопки: скрытая кнопка для скринридера, Switch Control и клавиатуры (видна лишь при фокусе
+         с клавиатуры), Escape, и лёд сам тает через inactivitySec без стирания — для тех, кому трудно тереть экран. */
       var cap = E.cap = h('div', 'fz-capture', { 'aria-hidden': 'true' });
       root.appendChild(cap);
-      E.hint = h('div', 'fz-hint', { role: 'status', 'aria-live': 'polite' });
-      E.hint.innerHTML = CRYSTAL; E.hint.appendChild(h('span', null, null, ''));
-      root.appendChild(E.hint);
-      E.meter = h('div', 'fz-meter', { role: 'progressbar', 'aria-label': LINES.meter, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' });
-      E.meter.appendChild(h('span', 'fz-meter-l', { 'aria-hidden': 'true' }, LINES.meter));
-      var bar = h('span', 'fz-meter-bar', { 'aria-hidden': 'true' }); E.fill = h('i'); bar.appendChild(E.fill); E.meter.appendChild(bar);
-      E.pct = h('span', 'fz-meter-p', { 'aria-hidden': 'true' }, '0 %'); E.meter.appendChild(E.pct);
-      root.appendChild(E.meter);
-      E.btn = h('button', 'fz-btn', { type: 'button' }, LINES.unfreeze);
+      E.btn = h('button', 'fz-a11y', { type: 'button', 'aria-label': LINES.a11y }, LINES.unfreeze);
       root.appendChild(E.btn);
-      on(E.btn, 'click', function () { melt('кнопка'); });
+      on(E.btn, 'click', function () { melt('скрытая кнопка доступности'); });
       on(cap, 'pointerdown', onDown); on(cap, 'pointermove', onMove);
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { on(cap, n, onUp); });
       on(cap, 'touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });   // iOS: страница под льдом не прокручивается
@@ -567,6 +573,7 @@
   }
   function onKey(e) {
     if (!ev || ev.controlBack) return;
+    if (e.key === 'Tab' && ev.root) ev.root.classList.add('fz-kbd');   // кнопка доступности видна только тем, кто пользуется клавиатурой
     if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); melt('Escape'); return; }
     if (/^(PageUp|PageDown|Home|End|ArrowUp|ArrowDown|ArrowLeft|ArrowRight)$/.test(e.key) || (e.key === ' ' && e.target !== ev.btn)) e.preventDefault();   // страница под льдом не прокручивается
   }
@@ -678,14 +685,7 @@
     E.dirty = true; composite(E);
     if (phase === 'freezing') phase = 'wiping';
   }
-  function ui(E) {
-    var g = E.gt, frac = E.cleared / E.total;
-    if (!E.btnOn && (g > 1.2 || E.rm)) { E.btnOn = true; E.root.classList.add('fz-btn-on'); }
-    if (!E.hintOn && (g > 2.4 || E.rm)) { E.hintOn = true; E.hint.lastChild.textContent = LINES.hint; E.root.classList.add('fz-hint-on'); }
-    if (E.hintOn && !E.hintGone && (frac >= 0.06 || E.wipeLen > 600)) { E.hintGone = true; E.root.classList.add('fz-hint-gone', 'fz-meter-on'); }
-    var p = Math.min(100, Math.round(frac / CF.clearThreshold * 100));
-    if (p !== E.shownPct) { E.shownPct = p; E.fill.style.transform = 'scaleX(' + (p / 100).toFixed(3) + ')'; E.pct.textContent = p + ' %'; E.meter.setAttribute('aria-valuenow', String(p)); }
-  }
+  function ui() { /* видимого интерфейса нет: доля очищенного считается только внутри (E.cleared / E.total) */ }
 
   /* ---------- таяние и финал ---------- */
   function melt(why) {
@@ -700,7 +700,8 @@
     for (var k = 0; k < ns && free.length; k++) { var id = free[(R() * free.length) | 0]; seeds.push({ x: (id % E.cols + 0.5) * cw, y: (((id / E.cols) | 0) + 0.5) * chh, s: 0.08 + R() * 0.45, r: 40 + R() * 60 }); }
     E.meltSeeds = seeds;
     if (!E.rm) drops(E, R, free, cw, chh);
-    E.timers.push(setTimeout(function () { finalLine(E); }, E.rm ? 150 : 350));
+    E.meltAt = Date.now();
+    E.timers.push(setTimeout(function () { if (ev === E) finish(); }, E.rm ? 600 : Math.max(CF.meltDurationMs, 3300) + 200));   // после последней капли; координатор занят до конца
     kick();
   }
   function meltStep(E, dt) {
@@ -737,14 +738,6 @@
           { duration: dur, delay: delay + dur * 0.12, easing: 'ease-in', fill: 'both' });
       } else { d.remove(); tr.remove(); }
     }
-  }
-  function finalLine(E) {
-    if (ev !== E) return;
-    var f = h('div', 'fz-final', { role: 'status', 'aria-live': 'polite' });
-    E.root.appendChild(f);
-    E.timers.push(setTimeout(function () { f.textContent = LINES.fin; f.classList.add('fz-show'); }, 60));
-    E.timers.push(setTimeout(function () { f.classList.remove('fz-show'); f.classList.add('fz-leave'); }, CF.finalLineMs));
-    E.timers.push(setTimeout(function () { finish(); }, CF.finalLineMs + 500));
   }
   function finish() {
     var E = ev; if (!E) return;
@@ -788,7 +781,7 @@
       if (E.raf) { W.cancelAnimationFrame(E.raf); E.raf = 0; }
       E.timerStep = true; guard(frame)(performance.now());
     }
-    if (phase === 'melting' && E.meltDone && !E.root.querySelector('.fz-final')) finish();
+    if (phase === 'melting' && E.meltDone && Date.now() - (E.meltAt || 0) > 8000) finish();   // запасной выход, если таймер финала потерян
   }
   function onVis() {
     var E = ev; if (!E) return;
@@ -842,7 +835,8 @@
       if (!s || now - s.seen > CF.sessionGapMin * 60000 || s.seen > now + 6e4) { s = st.sess = { id: now.toString(36), seen: now, res: null, acc: 0, target: 0, done: false }; ch = true; }
       if (now - s.seen > 10000 || ch) { s.seen = now; ch = true; }
       if (!s.res && touchSeen && !C.reducedMotion()) {
-        if (st.last && now - st.last < CF.cooldownHours * 3600000) s.res = 'cooldown';
+        var bl = blocked(st, now);
+        if (bl) s.res = bl;
         else if (drawRand() < PROB) { s.res = 'win'; s.target = DELAY_OVR !== null ? DELAY_OVR : CF.delayMinSec + drawRand() * (CF.delayMaxSec - CF.delayMinSec); }
         else s.res = 'lose';
         ch = true; diag('розыгрыш сеанса: ' + s.res);
@@ -867,8 +861,8 @@
     busyStart = true;
     update(function (st) {
       var s = st.sess, now = Date.now();
-      if (!s || s.res !== 'win' || s.done || (st.last && now - st.last < CF.cooldownHours * 3600000)) return null;
-      st.last = now; s.done = true; s.res = 'shown'; return st;   // факт показа — в момент фактического старта
+      if (!s || s.res !== 'win' || s.done || blocked(st, now)) return null;
+      st.last = now; st.season = C.seasonId(); s.done = true; s.res = 'shown'; return st;   // факт показа — в момент фактического старта
     }).then(function (st) {
       busyStart = false;
       var s = st && st.sess;
@@ -909,7 +903,7 @@
       var s = read();
       return { phase: phase, device: device, page: PAGE_OK, demo: DEMO, test: TEST, local: LOCAL, store: !!STORE, key: KEY, locks: LOCKS, probability: PROB,
         session: s.sess ? { res: s.sess.res, acc: Math.round(s.sess.acc), target: Math.round(s.sess.target || 0), done: !!s.sess.done } : null,
-        last: s.last || 0, touchSeen: touchSeen, unsafe: unsafe(), lastEnd: lastEnd,
+        last: s.last || 0, shownSeason: s.season || 0, seasonId: C.seasonId(), touchSeen: touchSeen, unsafe: unsafe(), lastEnd: lastEnd,
         event: ev ? { mode: ev.mode, gt: +ev.gt.toFixed(2), cleared: +(ev.cleared / ev.total).toFixed(4), cells: ev.cleared, total: ev.total, W: ev.W, H: ev.H, dpr: +ev.dpr.toFixed(2), brush: Math.round(ev.br * 2), segs: ev.segs ? ev.segs.n : 0, buildMs: ev.buildMs, rimeMs: ev.rime ? Math.round(ev.rime.ms) : null, rm: ev.rm, control: !ev.controlBack } : null,
         config: CF, diag: diagLog.slice() };
     },
