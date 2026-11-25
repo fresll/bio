@@ -23,7 +23,7 @@
     grinch: true,           // «Гринч украл семинар № 12» (v3.0) — только семинар № 12 обоих курсов
     frozenSeminar: true,    // «Замёрзший семинар» (v1.0) — практикумы и «Объяснения» всех семинаров; только сенсорные телефоны и планшеты
     snowGlobe: true,        // «Снежный шар» (v1.0) — все страницы курсов; только смартфоны и планшеты, которые уже отдают данные датчика движения
-    mitochondria: false     // следующий этап — после согласования автором
+    mitochondria: true      // «Митохондрия в шапочке» (v1.0) — все страницы курсов, все устройства; редкое короткое появление
   };
   var CONFIG = {
     features: WINTER_FEATURES,
@@ -891,7 +891,9 @@
     // «Снежный шар»: все страницы курсов, где есть оформление; файл загружается только там, где есть сенсорный ввод и датчик движения
     // (окончательное решение об устройстве и о данных датчика — в самом модуле); демо-параметр работает только на локальных адресах
     { flag: 'snowGlobe', src: 'winter-snowglobe.js', pages: /^/,
-      when: function () { return !RM.matches && (((navigator.maxTouchPoints || 0) > 0 && typeof W.DeviceMotionEvent !== 'undefined') || /[?&]snowglobe-demo=1/.test(location.search)); } }
+      when: function () { return !RM.matches && (((navigator.maxTouchPoints || 0) > 0 && typeof W.DeviceMotionEvent !== 'undefined') || /[?&]snowglobe-demo=1/.test(location.search)); } },
+    // «Митохондрия в шапочке»: все страницы курсов, где есть оформление; частота, безопасный момент и место — в самом модуле
+    { flag: 'mitochondria', src: 'winter-mitochondria.js', pages: /^/ }
   ];
   var loaded = {};
   function loadModules() {
