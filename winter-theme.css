@@ -1,0 +1,89 @@
+/* MAZUNIN / EDU — зимнее оформление (сезонная оболочка курсов «Биология» и «Молекулярная биология").
+   Источник: _Каркас_Биология/kit/зимняя_тема/ (копии на сайтах обновляет зимняя_тема.py; руками не править).
+   Все правила действуют только при html.wt-on; вне сезона и при выключенной теме файл ничего не меняет
+   (файл вообще подключается скриптом только в сезон). --wt-loaded — признак для скрипта, что стили применились. */
+:root{--wt-loaded:1}
+
+html.wt-on{
+  --wt-snow-1:#8FB6D0; --wt-snow-2:#DDECF5; --wt-snow-3:#FFFFFF;
+  --wt-red:#B92F39; --wt-red-d:#8C2129; --wt-green:#376D54; --wt-green-d:#28523F; --wt-green-l:#4F8A6C;
+  --wt-gold:#C99B45; --wt-gold-l:#E7C981; --wt-gold-d:#9C7530;
+  --wt-fur:#FFFFFF; --wt-fur-edge:#9DB7CA; --wt-skin:#F1CDB4;
+  --wt-drift:#FFFFFF; --wt-drift-edge:#9DBBD1; --wt-drift-shade:#E6F0F7;
+  --wt-wire:#6E7C74; --wt-trunk:#7A5536; --wt-horse:#F7F9FB; --wt-horse-edge:#7C97AB;
+  --wt-cell:#E9F3EC; --wt-nuc:#7480C4; --wt-mito:#F0C49A; --wt-mito-in:#B8733E;
+  --wt-dna-a:#B92F39; --wt-dna-b:#2F6FA3; --wt-rib-l:#C99B45; --wt-rib-s:#E7C981; --wt-mrna:#2F6FA3;
+  --wt-glow-a:0; --wt-ink:#4A5A66;
+  --wt-drift-back:#D3E4F0; --wt-drift-rim:#FFFFFF; --wt-ball-edge:rgba(60,40,20,.25); --wt-bag:#C99B45; --wt-bag-d:#8E6A2A;
+}
+@media (prefers-color-scheme:dark){
+  html.wt-on:not([data-theme="light"]){
+    --wt-snow-1:#D9EEFF; --wt-snow-2:#B9D7F1; --wt-snow-3:#6984A3;
+    --wt-red:#F05A5C; --wt-red-d:#B83A3E; --wt-green:#3F936A; --wt-green-d:#2C6B4C; --wt-green-l:#4FAE7F;
+    --wt-gold:#FFD46B; --wt-gold-l:#FFE59E; --wt-gold-d:#C89B3A;
+    --wt-fur:#F2F7FB; --wt-fur-edge:#9FB9CF; --wt-skin:#E9C3A8;
+    --wt-drift:#B9D2E8; --wt-drift-edge:#6984A3; --wt-drift-shade:#A9C6E0;
+    --wt-wire:#8C9AA6; --wt-trunk:#9A7050; --wt-horse:#E6EEF5; --wt-horse-edge:#6984A3;
+    --wt-cell:#20372C; --wt-nuc:#9AA6EC; --wt-mito:#E7A877; --wt-mito-in:#7A4422;
+    --wt-dna-a:#F05A5C; --wt-dna-b:#6DB8EE; --wt-rib-l:#E0B455; --wt-rib-s:#FFE59E; --wt-mrna:#6DB8EE;
+    --wt-glow-a:1; --wt-ink:#C9D5DF;
+    --wt-drift-back:#4F6987; --wt-drift-rim:#F2F9FF; --wt-ball-edge:rgba(0,0,0,.35); --wt-bag:#D9AE55; --wt-bag-d:#9C7530;
+  }
+}
+html.wt-on[data-theme="dark"]{
+  --wt-snow-1:#D9EEFF; --wt-snow-2:#B9D7F1; --wt-snow-3:#6984A3;
+  --wt-red:#F05A5C; --wt-red-d:#B83A3E; --wt-green:#3F936A; --wt-green-d:#2C6B4C; --wt-green-l:#4FAE7F;
+  --wt-gold:#FFD46B; --wt-gold-l:#FFE59E; --wt-gold-d:#C89B3A;
+  --wt-fur:#F2F7FB; --wt-fur-edge:#9FB9CF; --wt-skin:#E9C3A8;
+  --wt-drift:#B9D2E8; --wt-drift-edge:#6984A3; --wt-drift-shade:#A9C6E0;
+  --wt-wire:#8C9AA6; --wt-trunk:#9A7050; --wt-horse:#E6EEF5; --wt-horse-edge:#6984A3;
+  --wt-cell:#20372C; --wt-nuc:#9AA6EC; --wt-mito:#E7A877; --wt-mito-in:#7A4422;
+  --wt-dna-a:#F05A5C; --wt-dna-b:#6DB8EE; --wt-rib-l:#E0B455; --wt-rib-s:#FFE59E; --wt-mrna:#6DB8EE;
+  --wt-glow-a:1; --wt-ink:#C9D5DF;
+  --wt-drift-back:#4F6987; --wt-drift-rim:#F2F9FF; --wt-ball-edge:rgba(0,0,0,.35); --wt-bag:#D9AE55; --wt-bag-d:#9C7530;
+}
+
+/* слои: только декоративные, без событий и фокуса */
+.wt-root{position:absolute;left:0;top:0;right:0;height:0;z-index:4;pointer-events:none;contain:layout style}
+.wt-root *{pointer-events:none!important}
+.wt-el{position:absolute;display:block;overflow:visible}
+.wt-canvas{position:fixed;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none;display:block}
+html.wt-paused .wt-root,html.wt-paused .wt-canvas{display:none}
+/* ёлка фоном за текстом шапки курса (телефон и тесные страницы разделов): только когда она реально стоит фоном */
+html.wt-on.wt-bgt body.cat .cat-main{position:relative;z-index:0}
+.wt-tree.wt-tree-bg{position:absolute;z-index:-1;pointer-events:none;opacity:.3}
+@media (prefers-color-scheme:dark){html.wt-on:not([data-theme="light"]) .wt-tree.wt-tree-bg{opacity:.36}}
+html.wt-on[data-theme="dark"] .wt-tree.wt-tree-bg{opacity:.36}
+html.wt-paused .wt-tree-bg{display:none}
+@media print{.wt-root,.wt-canvas,.wt-btn,.wt-tree{display:none!important}}
+
+/* свечение — только в тёмной теме */
+.wt-glow{opacity:calc(.10 + .22 * var(--wt-glow-a))}
+.wt-shine{filter:none}
+@media (prefers-color-scheme:dark){html.wt-on:not([data-theme="light"]) .wt-shine{filter:drop-shadow(0 0 2.5px var(--wt-gold))}}
+html.wt-on[data-theme="dark"] .wt-shine{filter:drop-shadow(0 0 2.5px var(--wt-gold))}
+
+/* огоньки: плавное слабое изменение яркости, без мигания */
+@keyframes wt-soft{0%,100%{opacity:.68}50%{opacity:1}}
+.wt-bulb{animation:wt-soft 4.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.wt-bulb{animation:none!important;opacity:.92}}
+html.wt-idle .wt-bulb{animation-play-state:paused}   /* вкладка скрыта */
+
+/* сани */
+.wt-sleigh-box{position:absolute;left:0;overflow:hidden}
+@supports (overflow:clip){.wt-sleigh-box{overflow:clip;overflow-clip-margin:0}}
+.wt-sleigh{position:absolute;left:0;top:0;will-change:transform}
+
+/* кнопка «Зимнее оформление» (единственный интерактивный элемент темы) */
+.wt-btn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:1;font:inherit;-webkit-tap-highlight-color:transparent}
+.wt-btn svg{width:16px;height:16px;display:block;flex:none}
+.wt-btn[aria-pressed="false"] svg{opacity:.42}
+.wt-btn .wt-btn-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wt-btn-cat{padding:6px 8px;border:0;border-radius:6px;background:var(--c-wash,#E7EDF2);color:var(--c-ink,#1F2A36)}
+.wt-btn-cat:focus-visible,.wt-btn-crumb:focus-visible,.wt-btn-tb:focus-visible{outline:2px solid var(--c-focus,#2F6FA3);outline-offset:2px}
+@media (min-width:761px){.cat-courses .wt-btn-cat{order:-1}}
+.wt-btn-crumb{padding:3px 6px;margin-left:10px;border:1px solid var(--line,rgba(120,140,160,.45));border-radius:6px;background:transparent;color:inherit;vertical-align:middle}
+.wt-btn-crumb svg{width:14px;height:14px}
+.wt-btn-tb svg{width:15px;height:15px}
+.wt-btn-fix{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:5;padding:6px;border-radius:8px;border:1px solid rgba(120,140,160,.45);background:rgba(255,255,255,.85);color:#1F2A36}
+.wt-btn .wt-flake{color:currentColor}
