@@ -1,0 +1,229 @@
+/* MAZUNIN / EDU — пасхалка «Гринч украл семинар № 12» v3.0. Источник: _Каркас_Биология/kit/зимняя_тема/ (руками на сайтах не править).
+   Все селекторы — с префиксом gr-; учебные страницы стили не затрагивают. Подключается скриптом только в момент события. */
+:root { --gr-loaded: 1; }
+
+.gr-root {
+  --gr-bg: rgba(226, 239, 250, .9); --gr-bg2: rgba(244, 249, 255, .96);
+  --gr-panel: #ffffff; --gr-ink: #10202c; --gr-muted: #4a5d6c; --gr-line: #c9d8e4;
+  --gr-acc: #b3261e; --gr-acc-ink: #ffffff;
+  --gr-ok: #17733a; --gr-ok-bg: #e5f5ea; --gr-ok-line: #2e9b56;
+  --gr-no: #b3261e; --gr-no-bg: #fdecea; --gr-no-line: #d6493f;
+  --gr-btn: #ffffff; --gr-btn-h: #f1f6fb; --gr-focus: #1565c0;
+  --gr-bubble: #fffdf6; --gr-bubble-line: #e3c98a;
+  --gr-seg: #dbe6ef; --gr-shadow: 0 18px 50px rgba(20, 50, 80, .22);
+  --gr-glow: none;
+  position: fixed; inset: 0; z-index: 2147483600;   /* выше полосы возврата (2147483000) */
+  font: inherit; color: var(--gr-ink); line-height: 1.45;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
+.gr-root.gr-dark {
+  --gr-bg: rgba(7, 13, 27, .93); --gr-bg2: rgba(14, 24, 44, .97);
+  --gr-panel: #121b2d; --gr-ink: #e9eff7; --gr-muted: #a9b8c9; --gr-line: #2c3b55;
+  --gr-acc: #ff6b5e; --gr-acc-ink: #1a0505;
+  --gr-ok: #7fe0a4; --gr-ok-bg: #12301f; --gr-ok-line: #3fbf75;
+  --gr-no: #ff9a90; --gr-no-bg: #3a1614; --gr-no-line: #e0574c;
+  --gr-btn: #18233a; --gr-btn-h: #1f2d49; --gr-focus: #8cc4ff;
+  --gr-bubble: #1d2940; --gr-bubble-line: #b98f3c;
+  --gr-seg: #2a3852; --gr-shadow: 0 18px 50px rgba(0, 0, 0, .55);
+  --gr-glow: drop-shadow(0 0 7px rgba(255, 214, 140, .35));
+}
+.gr-root *, .gr-root *::before, .gr-root *::after { box-sizing: border-box; }
+.gr-root[hidden] { display: none !important; }
+
+/* фон: снежная мгла (светлая) / зимняя ночь с тёплыми огоньками (тёмная) */
+.gr-backdrop { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%, var(--gr-bg2), var(--gr-bg) 70%);
+  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.gr-dark .gr-backdrop::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 12% 18%, rgba(255, 196, 90, .16) 0 2px, transparent 3px),
+              radial-gradient(circle at 84% 12%, rgba(255, 120, 90, .14) 0 2px, transparent 3px),
+              radial-gradient(circle at 70% 82%, rgba(255, 210, 120, .12) 0 2px, transparent 3px),
+              radial-gradient(circle at 28% 74%, rgba(140, 220, 160, .12) 0 2px, transparent 3px); }
+.gr-swirl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.gr-swirl path { fill: none; stroke: var(--gr-line); stroke-width: 10; stroke-linecap: round; opacity: .0; }
+
+/* прокрутка диалога: всегда на 1 px длиннее окна — фон не прокручивается «сквозь» */
+.gr-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.gr-scroll-in { min-height: calc(100% + 1px); display: flex; align-items: flex-start; justify-content: center;
+  padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.gr-panel { width: 100%; max-width: 760px; margin: 2vh auto 0; background: var(--gr-panel); border: 1px solid var(--gr-line);
+  border-radius: 18px; box-shadow: var(--gr-shadow); padding: 18px 22px 22px; position: relative; }
+
+/* сцена: персонаж + облачко реплики */
+.gr-stage { display: flex; align-items: flex-end; gap: 12px; min-height: 120px; margin: -6px 0 6px; }
+.gr-actor { flex: 0 0 auto; width: 170px; position: relative; }
+.gr-svg { display: block; width: 100%; height: auto; overflow: visible; filter: var(--gr-glow); }
+.gr-bubble { flex: 1 1 auto; position: relative; align-self: center; background: var(--gr-bubble); border: 2px solid var(--gr-bubble-line);
+  border-radius: 16px; padding: 10px 14px; font-size: 16px; font-style: italic; min-height: 2.6em; }
+.gr-bubble::before { content: ""; position: absolute; left: -11px; bottom: 18px; width: 18px; height: 18px; background: var(--gr-bubble);
+  border-left: 2px solid var(--gr-bubble-line); border-bottom: 2px solid var(--gr-bubble-line); transform: rotate(45deg) skew(10deg, 10deg); }
+.gr-bubble.gr-quiet { visibility: hidden; }
+.gr-bubble.gr-pop { animation: gr-pop .28s ease-out; }
+@keyframes gr-pop { from { transform: scale(.94); opacity: .4; } to { transform: none; opacity: 1; } }
+
+.gr-title { margin: 4px 0 2px; font-size: 26px; line-height: 1.2; font-weight: 750; color: var(--gr-acc); letter-spacing: .01em; }
+.gr-cond { margin: 0 0 12px; font-size: 16px; color: var(--gr-ink); font-weight: 600; }
+
+/* прогресс: пять сегментов = решённые вопросы (не попытки) */
+.gr-prog { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+.gr-segs { display: flex; gap: 6px; flex: 1 1 auto; list-style: none; margin: 0; padding: 0; }
+.gr-seg { flex: 1 1 0; height: 22px; border-radius: 11px; background: var(--gr-seg); display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: transparent; transition: background-color .3s; }
+.gr-seg.gr-done { background: var(--gr-ok-line); color: #fff; }
+.gr-dark .gr-seg.gr-done { color: #08210f; }
+.gr-seg.gr-done::before { content: "✓"; font-weight: 800; }
+.gr-prog-t { flex: 0 0 auto; font-size: 14px; color: var(--gr-muted); white-space: nowrap; }
+
+.gr-card { border-top: 1px solid var(--gr-line); padding-top: 14px; }
+.gr-meta { margin: 0 0 6px; font-size: 14px; color: var(--gr-muted); }
+.gr-q { margin: 0 0 14px; font-size: 19px; line-height: 1.4; font-weight: 650; outline: none; overflow-wrap: anywhere; }
+.gr-q:focus-visible { outline: 3px solid var(--gr-focus); outline-offset: 4px; border-radius: 4px; }
+.gr-opts { display: grid; gap: 10px; }
+.gr-opt { display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 52px; padding: 12px 14px; text-align: left;
+  font: inherit; font-size: 16px; line-height: 1.4; color: var(--gr-ink); background: var(--gr-btn); border: 2px solid var(--gr-line);
+  border-radius: 12px; cursor: pointer; overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.gr-opt:hover { background: var(--gr-btn-h); }
+.gr-opt:focus-visible, .gr-btn:focus-visible { outline: 3px solid var(--gr-focus); outline-offset: 2px; }
+.gr-opt[aria-disabled="true"] { cursor: default; }
+.gr-opt[aria-disabled="true"]:hover { background: var(--gr-btn); }
+.gr-let { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--gr-line); display: inline-flex;
+  align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+.gr-ot { flex: 1 1 auto; min-width: 0; }
+.gr-mark { display: block; margin-top: 4px; font-size: 14px; font-weight: 700; }
+.gr-mark:empty { display: none; }
+.gr-opt.gr-no { border-color: var(--gr-no-line); background: var(--gr-no-bg); }
+.gr-opt.gr-no .gr-let { border-color: var(--gr-no-line); background: var(--gr-no-line); color: #fff; }
+.gr-opt.gr-no .gr-mark { color: var(--gr-no); }
+.gr-opt.gr-ok { border-color: var(--gr-ok-line); background: var(--gr-ok-bg); }
+.gr-opt.gr-ok .gr-let { border-color: var(--gr-ok-line); background: var(--gr-ok-line); color: #fff; }
+.gr-opt.gr-ok .gr-mark { color: var(--gr-ok); }
+.gr-opt.gr-off { opacity: .62; }
+.gr-opt.gr-shake { animation: gr-shake .32s ease-in-out; }
+@keyframes gr-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+/* обратная связь и научное объяснение — отдельно от речи персонажа, обычным цветом текста */
+.gr-fb { margin: 12px 0 0; font-size: 15px; color: var(--gr-ink); }
+.gr-fb:empty { display: none; }
+.gr-fb { border-left: 4px solid var(--gr-no-line); padding: 6px 10px; background: var(--gr-btn); border-radius: 0 8px 8px 0; }
+.gr-expl { margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--gr-ok-line); border-left-width: 4px; border-radius: 8px; font-size: 15px; }
+.gr-expl-h { display: block; font-weight: 700; margin-bottom: 2px; color: var(--gr-ok); }
+.gr-actions { display: flex; justify-content: flex-end; margin-top: 14px; }
+.gr-btn { font: inherit; font-size: 16px; font-weight: 700; min-height: 48px; padding: 10px 22px; border-radius: 12px; cursor: pointer;
+  border: 2px solid var(--gr-acc); background: var(--gr-acc); color: var(--gr-acc-ink); touch-action: manipulation; }
+.gr-btn[disabled] { opacity: .6; cursor: default; }
+.gr-btn.gr-back { background: var(--gr-ok-line); border-color: var(--gr-ok-line); color: #fff; }
+.gr-dark .gr-btn.gr-back { color: #06200f; }
+
+.gr-sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* ---------- персонаж (собственный векторный рисунок) ---------- */
+.gr-svg .gr-sack-body { fill: #d32f2f; stroke: #8e1b1b; stroke-width: 2.5; }
+.gr-svg .gr-sack-shade { fill: #a82222; }
+.gr-svg .gr-sack-neck { fill: #c62828; stroke: #8e1b1b; stroke-width: 2; }
+.gr-svg .gr-rope { fill: none; stroke: #f2c14e; stroke-width: 4; stroke-linecap: round; }
+.gr-svg .gr-string { stroke: #f2c14e; stroke-width: 2; }
+.gr-svg .gr-tag-card { fill: #fffaf0; stroke: #8e1b1b; stroke-width: 2.5; }
+.gr-svg .gr-tag-hole { fill: #8e1b1b; }
+.gr-svg .gr-tag-t1 { font: 800 15px/1 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; fill: #7a1010; letter-spacing: .02em; }
+.gr-svg .gr-tag-t2 { font: 900 22px/1 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; fill: #7a1010; }
+.gr-svg .gr-fur { fill: #4f9e34; stroke: #2b5a1b; stroke-width: 2.5; stroke-linejoin: round; }
+.gr-svg .gr-belly { fill: #86c95a; }
+.gr-svg .gr-limb { fill: none; stroke: #4f9e34; stroke-width: 9; stroke-linecap: round; }
+.gr-svg .gr-limb-o { fill: none; stroke: #2b5a1b; stroke-width: 12.5; stroke-linecap: round; }
+.gr-svg .gr-foot { fill: #2b5a1b; }
+.gr-svg .gr-hat { fill: #d32f2f; stroke: #8e1b1b; stroke-width: 2; }
+.gr-svg .gr-trim { fill: #ffffff; stroke: #c8d6e2; stroke-width: 1.5; }
+.gr-svg .gr-eye { fill: #f2d33b; stroke: #2b5a1b; stroke-width: 1.5; }
+.gr-svg .gr-pupil { fill: #1d2a12; }
+.gr-svg .gr-brow { fill: none; stroke: #1f3d13; stroke-width: 4; stroke-linecap: round; }
+.gr-svg .gr-mouth { fill: none; stroke: #1f3d13; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.gr-svg .gr-mouth-o { fill: #3d1010; stroke: #1f3d13; stroke-width: 2.5; }
+.gr-svg .gr-lid { fill: #4f9e34; stroke: #2b5a1b; stroke-width: 1.5; }
+.gr-svg .gr-m { display: none; }
+.gr-svg[data-mood="smug"] .gr-m-smug, .gr-svg[data-mood="annoyed"] .gr-m-annoyed,
+.gr-svg[data-mood="worried"] .gr-m-worried, .gr-svg[data-mood="beaten"] .gr-m-beaten { display: inline; }
+.gr-svg .gr-sackg, .gr-svg .gr-body { transform-box: fill-box; }
+.gr-nosack .gr-sackg, .gr-nosack .gr-hold { display: none; }
+.gr-onlysack .gr-body, .gr-onlysack .gr-hold { display: none; }
+
+/* реакции */
+.gr-actor.gr-flinch .gr-svg { animation: gr-flinch .45s ease-in-out; }
+@keyframes gr-flinch { 20% { transform: translate(-3px, 1px) rotate(-3deg); } 50% { transform: translate(3px, -2px) rotate(2deg); } 80% { transform: translate(-2px, 0) rotate(-1deg); } }
+.gr-actor.gr-gloat .gr-svg { animation: gr-gloat .6s ease-in-out; }
+@keyframes gr-gloat { 50% { transform: translateY(-5px) rotate(2deg); } }
+.gr-flake { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(80, 120, 160, .35);
+  pointer-events: none; animation: gr-fall 1.1s ease-in forwards; }
+@keyframes gr-fall { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(var(--dx, 0), 70px); opacity: 0; } }
+
+/* вступление: Гринч крадётся с края экрана; фон «затягивается» в мешок */
+.gr-in .gr-backdrop { animation: gr-suck-in .75s cubic-bezier(.3, .6, .3, 1) both; }
+@keyframes gr-suck-in { from { clip-path: circle(0 at var(--gx, 50%) var(--gy, 50%)); } to { clip-path: circle(150% at var(--gx, 50%) var(--gy, 50%)); } }
+.gr-in .gr-swirl path { animation: gr-swirl .95s ease-in both; }
+@keyframes gr-swirl { 0% { opacity: .0; stroke-dashoffset: var(--len); } 20% { opacity: .85; } 100% { opacity: 0; stroke-dashoffset: 0; } }
+.gr-in .gr-actor .gr-svg { animation: gr-creep-move 1.35s cubic-bezier(.25, .7, .3, 1) both; }
+@keyframes gr-creep-move { 0% { transform: translateX(-110vw) translateY(0); } 15% { transform: translateX(-80vw) translateY(-6px); } 30% { transform: translateX(-60vw) translateY(0); }
+  45% { transform: translateX(-38vw) translateY(-6px); } 60% { transform: translateX(-20vw) translateY(0); } 75% { transform: translateX(-6vw) translateY(-4px); } 100% { transform: none; } }
+.gr-in .gr-panel { animation: gr-panel-in .45s .35s ease-out both; }
+@keyframes gr-panel-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* финал: фон уходит в мешок, мешок падает, Гринч убегает, снежный вихрь */
+.gr-out { pointer-events: none; }
+.gr-out .gr-backdrop { animation: gr-suck-out .8s ease-in both; }
+@keyframes gr-suck-out { from { clip-path: circle(150% at var(--gx, 50%) var(--gy, 50%)); } to { clip-path: circle(0 at var(--gx, 50%) var(--gy, 50%)); } }
+.gr-out .gr-scroll { animation: gr-fade .3s ease-in both; }
+@keyframes gr-fade { to { opacity: 0; } }
+.gr-fx { position: fixed; pointer-events: none; z-index: 2; }
+.gr-fx .gr-svg { width: 100%; }
+.gr-runner { animation: gr-run 1.5s .35s cubic-bezier(.5, 0, .8, .4) both; }
+@keyframes gr-run { 0% { transform: none; } 10% { transform: translate(6px, -8px) rotate(4deg); } 100% { transform: translate(120vw, -10px) rotate(8deg); } }
+.gr-runner .gr-svg { animation: gr-bob .22s .35s ease-in-out 6 alternate; }
+@keyframes gr-bob { to { transform: translateY(-7px); } }
+.gr-dropped { animation: gr-drop .55s cubic-bezier(.5, 0, .9, .5) both, gr-fade .6s 1.9s ease-in both; }
+@keyframes gr-drop { 0% { transform: none; } 70% { transform: translateY(26px) rotate(-14deg); } 85% { transform: translateY(20px) rotate(-11deg); } 100% { transform: translateY(26px) rotate(-12deg); } }
+.gr-whirl { position: fixed; pointer-events: none; width: 0; height: 0; z-index: 3; }
+.gr-whirl i { position: absolute; left: 0; top: 0; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 1px rgba(90, 130, 170, .35); animation: gr-whirl 1.6s ease-out both; }
+@keyframes gr-whirl { from { transform: rotate(var(--a)) translateX(4px); opacity: 1; } to { transform: rotate(calc(var(--a) + 300deg)) translateX(var(--r)); opacity: 0; } }
+.gr-toast { position: fixed; left: 0; right: 0; margin: 0 auto; top: 28vh; width: min(92vw, 520px); pointer-events: none; z-index: 4;
+  text-align: center; animation: gr-panel-in .35s ease-out both; }
+.gr-toast-t { display: inline-block; font-size: 24px; font-weight: 800; color: var(--gr-ok); background: var(--gr-panel);
+  border: 2px solid var(--gr-ok-line); border-radius: 14px; padding: 6px 16px; box-shadow: var(--gr-shadow); }
+.gr-toast .gr-bubble { margin-top: 10px; text-align: left; box-shadow: var(--gr-shadow); }
+.gr-toast .gr-bubble::before { display: none; }
+.gr-toast.gr-leave { animation: gr-fade .5s ease-in both; }
+
+/* демонстрационная панель — только локально, только в демо-режиме */
+.gr-demo { position: fixed; right: 10px; top: 10px; z-index: 2147483500; display: flex; flex-wrap: wrap; gap: 6px; max-width: 360px;
+  padding: 8px; border-radius: 10px; background: rgba(20, 30, 45, .88); color: #fff; font: 13px/1.3 system-ui, sans-serif; }
+.gr-demo b { width: 100%; font-weight: 700; }
+.gr-demo button { font: inherit; padding: 4px 8px; border-radius: 6px; border: 1px solid #8aa; background: #233247; color: #fff; cursor: pointer; }
+
+/* телефон */
+@media (max-width: 640px) {
+  .gr-panel { padding: 12px 14px 16px; border-radius: 14px; margin-top: 0; }
+  .gr-stage { gap: 8px; min-height: 0; }
+  .gr-actor { width: 128px; }
+  .gr-bubble { font-size: 15px; padding: 8px 10px; }
+  .gr-title { font-size: 22px; }
+  .gr-cond { font-size: 15px; }
+  .gr-q { font-size: 17px; }
+  .gr-opt { font-size: 15.5px; padding: 10px 12px; min-height: 48px; }
+  .gr-prog { flex-wrap: wrap; gap: 4px 10px; }
+  .gr-segs { flex-basis: 100%; }
+  .gr-actions { justify-content: stretch; }
+  .gr-btn { width: 100%; }
+  .gr-toast { top: 22vh; }
+}
+@media (max-width: 640px) { .gr-demo { top: auto; bottom: 70px; right: 6px; max-width: 230px; padding: 5px; gap: 4px; font-size: 11px; opacity: .92; } .gr-demo button { padding: 2px 5px; } }
+@media (max-width: 360px) { .gr-actor { width: 104px; } .gr-segs { gap: 4px; } }
+@media (max-height: 480px) and (orientation: landscape) { .gr-actor { width: 96px; } .gr-stage { min-height: 0; } .gr-title { font-size: 20px; } }
+
+/* reduced motion: без перемещений и вихря, всё остальное — как обычно */
+@media (prefers-reduced-motion: reduce) {
+  .gr-root *, .gr-root, .gr-fx, .gr-toast, .gr-whirl i { animation: none !important; transition: none !important; }
+  .gr-swirl, .gr-whirl, .gr-flake { display: none !important; }
+  .gr-out .gr-scroll, .gr-out .gr-backdrop { opacity: 0; }
+}
+@media (forced-colors: active) {
+  .gr-opt.gr-no, .gr-opt.gr-ok { border-style: double; border-width: 4px; }
+  .gr-seg.gr-done { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
