@@ -21,8 +21,8 @@
   var WINTER_FEATURES = {
     winterTheme: true,
     grinch: true,           // «Гринч украл семинар № 12» (v3.0) — только семинар № 12 обоих курсов
-    frozenSeminar: false,   // следующие этапы — после согласования автором
-    snowGlobe: false,
+    frozenSeminar: true,    // «Замёрзший семинар» (v1.0) — практикумы и «Объяснения» всех семинаров; только сенсорные телефоны и планшеты
+    snowGlobe: false,       // следующие этапы — после согласования автором
     mitochondria: false
   };
   var CONFIG = {
@@ -36,7 +36,9 @@
     bigShare: 0.1,                   // крупные переднеплановые снежинки на главных (≈10 %)
     rareEvery: [25, 40],             // особая «молекулярная» снежинка — 1 из 25–40 новых
     sleighFirst: [20, 40],           // первый проезд через 20–40 с на главной
-    sleighGap: [240, 420]            // затем не чаще раза в 4–7 мин (и не при каждом переходе)
+    sleighGap: [240, 420],           // затем не чаще раза в 4–7 мин (и не при каждом переходе)
+    eventQuietMin: 15,               // между концом одного сюжетного события и началом другого — не меньше 15 мин активного занятия
+    eventLeaseSec: 75                // «аренда» события для других вкладок: продлевается модулем, пока событие идёт
   };
 
   /* ---------- утилиты ---------- */
@@ -499,8 +501,9 @@
     ctx.globalAlpha = 1;
     if (clip) ctx.restore();
   }
+  var snowHeld = false;   // модуль попросил приостановить снег (например, на время «замёрзшего» экрана)
   function snowStart() {
-    if (RM.matches || raf || !cv || !ctx || D.hidden || paused || !mounted) return;
+    if (RM.matches || raf || !cv || !ctx || D.hidden || paused || !mounted || snowHeld) return;
     lastTs = 0; raf = W.requestAnimationFrame(frame);
   }
   function snowStop() { if (raf) W.cancelAnimationFrame(raf); raf = 0; if (ctx) ctx.clearRect(0, 0, VW, VH); }
@@ -768,13 +771,49 @@
   /* ---------- координатор новогодних модулей ----------
      Один лёгкий общий узел: сезон, выбор посетителя, тема, reduced motion и пауза берутся отсюда; одновременно идёт не больше
      одного сюжетного события (claim/release). Модули загружаются только при включённом оформлении и своём флаге. */
+  /* Межвкладочная координация (общий origin обоих курсов): «аренда» события — {name, tab, until} в localStorage; пока она действует,
+     другое событие ни в какой вкладке не начнётся (то же событие в другой вкладке — может: передача викторины Гринча).
+     Тишина после события — {by, end, acc}: acc копит секунды активного видимого занятия; другое событие начнётся, когда
+     acc ≥ eventQuietMin (или через сутки по часам — чтобы запись не блокировала навсегда). Без localStorage — только эта вкладка. */
+  var TAB = Math.random().toString(36).slice(2) + Date.now().toString(36), LEASE = 'edu-winter-event:v1', QUIET = 'edu-winter-quiet:v1';
+  function jget(k) { var v = ls(k); if (!v) return null; try { return JSON.parse(v); } catch (e) { return null; } }
+  var quietMem = null, lastAct = Date.now(), qTimer = 0;
+  function quietRead() { var q = jget(QUIET) || quietMem; return q && typeof q.end === 'number' && typeof q.acc === 'number' ? q : null; }
+  function quietLeft(name) {   // секунды тишины, которые ещё нужны событию name (0 — можно)
+    var q = quietRead(); if (!q || q.by === name || Date.now() - q.end > 864e5) return 0;
+    return Math.max(0, CONFIG.eventQuietMin * 60 - q.acc);
+  }
+  function quietTick() {   // раз в 2 с, только пока тишина не набрана; засчитывается видимая вкладка с признаками присутствия
+    qTimer = 0;
+    var q = quietRead(); if (!q || q.acc >= CONFIG.eventQuietMin * 60 || Date.now() - q.end > 864e5) return;
+    if (!D.hidden && !bus.current && ((D.hasFocus && D.hasFocus()) || Date.now() - lastAct < 120000)) {
+      q.acc = Math.min(q.acc + 2, CONFIG.eventQuietMin * 60); quietMem = q; ls(QUIET, JSON.stringify(q));
+    }
+    qTimer = setTimeout(quietTick, 2000);
+  }
+  function quietWatch() { if (!qTimer && quietRead()) qTimer = setTimeout(quietTick, 2000); }
   var bus = {
-    current: null, fns: {},
+    current: null, fns: {}, tab: TAB,
     on: function (ev, f) { (bus.fns[ev] = bus.fns[ev] || []).push(f); },
     off: function (ev, f) { bus.fns[ev] = (bus.fns[ev] || []).filter(function (x) { return x !== f; }); },
     emit: function (ev) { (bus.fns[ev] || []).slice().forEach(function (f) { try { f(); } catch (e) { if (W.console) console.warn('[EDU winter] модуль:', e); } }); },
-    claim: function (name) { if (bus.current && bus.current !== name) return false; bus.current = name; D.documentElement.setAttribute('data-wt-event', name); return true; },
-    release: function (name) { if (bus.current === name) { bus.current = null; D.documentElement.removeAttribute('data-wt-event'); } }
+    lease: function () { var l = jget(LEASE); return l && l.tab !== TAB && l.until > Date.now() ? l : null; },   // событие другой вкладки
+    claim: function (name, opt) {
+      if (bus.current && bus.current !== name) return false;
+      if (bus.current !== name) {
+        var l = bus.lease(); if (l && l.name !== name) return false;
+        if (!(opt && opt.ignoreQuiet) && quietLeft(name) > 0) return false;
+      }
+      bus.current = name; D.documentElement.setAttribute('data-wt-event', name); bus.renew(name); return true;
+    },
+    renew: function (name) { if (bus.current === name) ls(LEASE, JSON.stringify({ name: name, tab: TAB, until: Date.now() + CONFIG.eventLeaseSec * 1000 })); },
+    release: function (name, opt) {
+      if (bus.current !== name) return;
+      bus.current = null; D.documentElement.removeAttribute('data-wt-event');
+      var l = jget(LEASE); if (l && l.tab === TAB) ls(LEASE, null);
+      if (!(opt && opt.quiet === false)) { quietMem = { by: name, end: Date.now(), acc: 0 }; ls(QUIET, JSON.stringify(quietMem)); quietWatch(); }
+    },
+    quietLeft: quietLeft
   };
   function seasonId() {   // единый идентификатор сезона; в режиме просмотра вне сезона — ближайший по календарю
     if (season) return season;
@@ -782,12 +821,17 @@
   }
   function pageName() { var p = location.pathname.replace(/\/+$/, ''); return decodeURIComponent(p.slice(p.lastIndexOf('/') + 1)); }
   var MODULES = [   // явный список: модуль → страницы, где он может работать
-    { flag: 'grinch', src: 'grinch.js', pages: /^seminar-12(?:-route)?(?:\.html)?$/ }
+    { flag: 'grinch', src: 'grinch.js', pages: /^seminar-12(?:-route)?(?:\.html)?$/ },
+    // «Замёрзший семинар»: практикумы и «Объяснения» всех семинаров; на устройствах без сенсорного ввода файл даже не загружается
+    // (окончательное решение об устройстве — в самом модуле); демо-параметр работает только на локальных адресах (проверка в модуле)
+    { flag: 'frozenSeminar', src: 'frozen-seminar.js', pages: /^seminar-\d+(?:-route)?(?:\.html)?$/,
+      when: function () { return (navigator.maxTouchPoints || 0) > 0 || /[?&]frozen-demo=1/.test(location.search); } }
   ];
   var loaded = {};
   function loadModules() {
     MODULES.forEach(function (m) {
       if (!WINTER_FEATURES[m.flag] || loaded[m.flag] || !m.pages.test(pageName())) return;
+      try { if (m.when && !m.when()) return; } catch (e) { return; }
       loaded[m.flag] = true;
       var sc = D.createElement('script'); sc.src = base + m.src; sc.async = true;
       sc.onerror = function () { if (W.console) console.warn('[EDU winter] модуль не загрузился:', m.src); };   // без модуля страница работает как прежде
@@ -804,10 +848,13 @@
       ctx: {   // общий контекст для новогодних модулей
         course: course, base: base, features: WINTER_FEATURES, events: bus,
         on: function () { return mounted; }, paused: function () { return paused; },
-        seasonId: seasonId, today: today, isDark: isDark, reducedMotion: function () { return !!RM.matches; }, phone: phone, pageName: pageName
+        seasonId: seasonId, today: today, isDark: isDark, reducedMotion: function () { return !!RM.matches; }, phone: phone, pageName: pageName,
+        holdSnow: function (on) { snowHeld = !!on; if (snowHeld) snowStop(); else if (mounted) snowStart(); }   // пауза снега на время события
       }
     };
     onMq(DARK, onTheme);
+    ['pointerdown', 'keydown', 'touchstart', 'scroll', 'wheel'].forEach(function (ev) { D.addEventListener(ev, function () { lastAct = Date.now(); }, { capture: true, passive: true }); });
+    quietWatch();
     if (W.MutationObserver) new MutationObserver(onTheme).observe(D.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     onMq(RM, function () { if (mounted) { unmount(); apply(); } });
     W.addEventListener('resize', function () { if (mounted) schedPlace(); });
