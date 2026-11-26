@@ -14,6 +14,7 @@
   'use strict';
   var W = window, D = document;
   var WT = W.EDUWinter, C = WT && WT.ctx;
+  function acq(n, o) { return C.events.acquire ? C.events.acquire(n, o) : Promise.resolve(false); }   // тема прежней версии (окно кэша) — событие не начинается
   if (!C || W.__eduGrinch) return;
   W.__eduGrinch = true;
 
@@ -176,6 +177,8 @@
 
   /* ---------- присутствие и безопасный момент ---------- */
   var lastAct = Date.now(), lastKey = 0, pointerDown = 0;
+  var S = C.scope ? C.scope() : null;   // таймеры и обработчики модуля — только пока оформление включено (IA-04)
+  function listen(t, n, f, o) { if (S) S.listen(t, n, f, o); else t.addEventListener(n, f, o); }
   function isField(el) {
     if (!el || el.nodeType !== 1) return false;
     if (el.isContentEditable) return true;
@@ -183,14 +186,14 @@
     return el.tagName === 'INPUT' && !/^(button|checkbox|radio|range|submit|reset|color|file|image)$/i.test(el.type || '');
   }
   ['pointerdown', 'keydown', 'input', 'wheel', 'touchstart', 'scroll'].forEach(function (ev) {   // input — мобильные клавиатуры и IME часто без keydown
-    D.addEventListener(ev, function (e) {
+    listen(D, ev, function (e) {
       lastAct = Date.now();
       if (ev === 'pointerdown') pointerDown = Date.now();
       if ((ev === 'keydown' || ev === 'input') && isField(e.target)) lastKey = Date.now();
     }, { capture: true, passive: true });
   });
-  ['pointerup', 'pointercancel', 'dragend', 'drop'].forEach(function (ev) { D.addEventListener(ev, function () { pointerDown = 0; }, { capture: true, passive: true }); });
-  W.addEventListener('blur', function () { pointerDown = 0; });
+  ['pointerup', 'pointercancel', 'dragend', 'drop'].forEach(function (ev) { listen(D, ev, function () { pointerDown = 0; }, { capture: true, passive: true }); });
+  listen(W, 'blur', function () { pointerDown = 0; });
   function present() { return !D.hidden && (DEMO || (D.hasFocus && D.hasFocus()) || Date.now() - lastAct < CFG.idle); }
   function safeMoment() {
     if (C.paused() || D.fullscreenElement || D.webkitFullscreenElement) return false;              // полноэкранная демонстрация
@@ -201,25 +204,29 @@
   }
 
   /* ---------- состояние страницы ---------- */
-  var dead = false, opening = false, ui = null, quiz = null, lastTick = Date.now(), tickId = 0, winning = false;
+  var dead = false, opening = false, ui = null, quiz = null, lastTick = Date.now(), tickId = 0, winning = false, outroEnd = null;
+  function inst(id) { return 'grinch:' + course + ':' + id; }   // экземпляр события для координатора: конкретная викторина своего курса
 
   function tick() {
     var now = Date.now(), dt = Math.min(Math.max(now - lastTick, 0), 2000) / 1000;   // не больше 2 с за такт: сон и фон не засчитываются
     lastTick = now;
     if (dead) return;
     if (!C.on()) { if (ui && !winning) close('off'); return; }
-    if (D.hidden) return;
-    var act = present(), want = null, closeWhy = null;
+    if (D.hidden && !ui) return;
+    if (ui && !winning) health();   // R-03: живость диалога проверяется каждую секунду, а не только после действий
+    if (!ui && !winning && D.querySelector('.gr-root')) { fault('остался слой без диалога'); return; }
+    var act = present(), want = null, wantId = null, closeWhy = null;
     update(function (st) {
-      if (ui) {   // викторина открыта здесь: подтвердить владение
+      if (ui) {   // викторина открыта здесь: подтвердить владение (и в скрытой вкладке — уступить, если её продолжили в другой)
         if (winning) return null;
         if (!st.quiz || st.quiz.id !== quiz.id) { closeWhy = 'handover'; return null; }
         if (st.quiz.owner !== TAB && now - st.quiz.beat < CFG.beat) { closeWhy = 'handover'; return null; }
+        if (D.hidden) return null;
         st.quiz.owner = TAB; st.quiz.beat = now; return st;
       }
       if (st.quiz) {   // незавершённая викторина: показать здесь, если её никто не показывает
         if (opening || (st.quiz.owner !== TAB && now - st.quiz.beat < CFG.beat)) return null;
-        want = 'resume'; return null;
+        want = 'resume'; wantId = st.quiz.id; return null;
       }
       if (!act) { dropTimer(); if (st.owner === TAB) { st.owner = null; st.beat = 0; return st; } return null; }
       var h = holdTimer();
@@ -230,27 +237,37 @@
       return st;
     }).then(function () {
       if (closeWhy) close(closeWhy);
-      else if (want && !opening && !ui && safeMoment()) begin(want);
+      else if (want && !opening && !ui && !winning && safeMoment()) begin(want, wantId);
     }, function (e) { fault('хранилище', e); });
   }
   function tickSoon() { clearTimeout(tickId); tickId = setTimeout(tick, 30); }
 
-  function begin(mode) {
-    if (!C.events.claim('grinch')) return;
+  /* Захват координатора (RC3, IA-02/IA-03): общая блокировка на весь origin держится всю викторину и финальную сцену.
+     Продолжение незавершённой викторины передаёт её экземпляр (inst) — так другая вкладка того же курса может подхватить ту же
+     викторину, а викторина другого курса или любое другое событие не начнётся, пока эта не завершена. Группа тишины — свой курс. */
+  function begin(mode, qid) {
+    if (opening || ui || winning) return;
     opening = true;
-    loadCss(function (ok) {
-      if (!ok) { opening = false; fault('стили не загрузились'); return; }
-      update(function (st) {
-        if (!st.quiz) { if (mode !== 'start' || st.acc < dueSec(st)) return null; st.quiz = newQuiz(st.seen); }
-        else if (st.quiz.owner !== TAB && Date.now() - st.quiz.beat < CFG.beat) return null;
-        st.quiz.owner = TAB; st.quiz.beat = Date.now(); return st;
-      }).then(function (st) {
-        if (!st || !st.quiz || st.quiz.owner !== TAB || !C.on() || D.hidden) { opening = false; C.events.release('grinch', { quiet: false }); return; }   // ничего не показано — без паузы для других событий
-        quiz = JSON.parse(JSON.stringify(st.quiz));
-        try { show(mode === 'start' && quiz.cur === 0 && quiz.solved === 0 && !Object.keys(quiz.wrong).length); }
-        catch (e) { opening = false; fault('построение диалога', e); }
-      }, function (e) { opening = false; fault('хранилище', e); });
-    });
+    var fail = function () { opening = false; C.events.release('grinch', { quiet: false }); };   // ничего не показано — без паузы для других событий
+    acq('grinch', { group: 'grinch:' + course, inst: qid ? inst(qid) : null, onLost: function () { close('handover'); } }).then(function (ok) {
+      if (!ok) { opening = false; return; }
+      if (!C.on() || D.hidden || dead) { fail(); return; }
+      loadCss(function (ok2) {
+        if (!ok2) { opening = false; fault('стили не загрузились'); return; }
+        update(function (st) {
+          if (!st.quiz) { if (mode !== 'start' || st.acc < dueSec(st)) return null; st.quiz = newQuiz(st.seen); }
+          else if (qid && st.quiz.id !== qid) return null;                                       // викторину за это время заменили
+          else if (st.quiz.owner !== TAB && Date.now() - st.quiz.beat < CFG.beat) return null;
+          st.quiz.owner = TAB; st.quiz.beat = Date.now(); return st;
+        }).then(function (st) {
+          if (!st || !st.quiz || st.quiz.owner !== TAB || (qid && st.quiz.id !== qid) || !C.on() || D.hidden || C.events.current !== 'grinch') { fail(); return; }
+          C.events.setInst('grinch', inst(st.quiz.id));
+          quiz = JSON.parse(JSON.stringify(st.quiz));
+          try { show(mode === 'start' && quiz.cur === 0 && quiz.solved === 0 && !Object.keys(quiz.wrong).length); }
+          catch (e) { opening = false; fault('построение диалога', e); }
+        }, function (e) { opening = false; fault('хранилище', e); });
+      });
+    }, function (e) { opening = false; fault('координатор', e); });
   }
 
   /* ---------- стили ---------- */
@@ -346,14 +363,18 @@
     var live = h('div', 'gr-sr', { 'aria-live': 'polite', role: 'status' });
     var guardA = h('span', 'gr-sr', { tabindex: '0' }), guardB = h('span', 'gr-sr', { tabindex: '0' });   // Tab по кругу внутри диалога
     root.appendChild(guardA); root.appendChild(back); root.appendChild(scroll); root.appendChild(live); root.appendChild(guardB);
-    var focusables = function () { return Array.prototype.filter.call(panel.querySelectorAll('button, [tabindex="-1"]'), function (e) { return !e.hidden && e.offsetParent !== null && !(e.tagName === 'BUTTON' && e.disabled); }); };
+    var focusables = function () {   // вопрос, варианты, кнопка перехода и общий выключатель оформления (одолжен диалогу, IA-01)
+      var list = Array.prototype.slice.call(panel.querySelectorAll('button, [tabindex="-1"]')), tg = root.querySelector('.wt-btn-lent');
+      if (tg) list.push(tg);
+      return list.filter(function (e) { return !e.hidden && e.getClientRects().length && !(e.tagName === 'BUTTON' && e.disabled); });
+    };
     guardA.addEventListener('focus', function () { var f = focusables(); if (f.length) f[f.length - 1].focus(); });
     guardB.addEventListener('focus', function () { var f = focusables(); if (f.length) f[0].focus(); });
     if (C.isDark()) root.classList.add('gr-dark');
     ['keydown', 'keyup', 'keypress', 'click', 'pointerdown', 'input', 'change'].forEach(function (ev) { root.addEventListener(ev, stopKeys); });
     next.addEventListener('click', function () { guard(onNext); });
     return { root: root, back: back, scroll: scroll, panel: panel, actor: actor, svg: actor.firstChild, bubble: bubble, segs: segs, progT: progT,
-      meta: meta, q: q, opts: opts, fb: fb, expl: expl, explT: explT, next: next, live: live, btns: [] };
+      meta: meta, q: q, opts: opts, fb: fb, expl: expl, explT: explT, next: next, live: live, guardB: guardB, btns: [] };
   }
 
   function guard(fn) { try { fn(); } catch (e) { fault('ошибка диалога', e); } }
@@ -388,7 +409,12 @@
   }
 
   function lockPage() {
-    saved = { focus: D.activeElement, x: W.pageXOffset, y: W.pageYOffset, kids: [] };
+    saved = { focus: D.activeElement, x: W.pageXOffset, y: W.pageYOffset, kids: [], back: null };
+    // IA-01: общий выключатель зимнего оформления остаётся доступным во время диалога — та же кнопка переносится в слой диалога
+    // (последней в порядке Tab), фон — inert. Отдельного «пропуска» викторины нет: выключение оформления закрывает диалог,
+    // прогресс викторины сохраняется.
+    try { saved.back = C.lendToggle ? C.lendToggle(ui.root, ui.guardB) : null; } catch (e) { saved.back = null; diag('выключатель не перенесён', e); }
+    if (saved.back) ui.root.classList.add('gr-has-toggle');
     var mark = function (el) {
       if (el === ui.root || el.nodeType !== 1 || el.__grSaved) return;
       el.__grSaved = true;
@@ -400,9 +426,15 @@
       mo = new MutationObserver(function (list) {
         if (!ui) return;
         if (!ui.root.isConnected && !winning) { fault('диалог удалён со страницы'); return; }
-        list.forEach(function (r) { Array.prototype.forEach.call(r.addedNodes, function (n) { if (n.parentNode === D.body) mark(n); }); });
+        var inner = false;
+        list.forEach(function (r) {
+          if (r.target === D.body) Array.prototype.forEach.call(r.addedNodes, function (n) { if (n.parentNode === D.body) mark(n); });
+          else inner = true;
+        });
+        if (inner && !winning) healthSoon();   // R-03: изменения внутри диалога — проверить, что ответить всё ещё можно
       });
       mo.observe(D.body, { childList: true });
+      mo.observe(ui.root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'style', 'class', 'disabled', 'aria-disabled', 'inert'] });
     }
     if (!HAS_INERT) D.addEventListener('focusin', trapFocus, true);
   }
@@ -410,6 +442,8 @@
   function unlockPage() {   // идемпотентно: вернуть всё, как было
     if (!saved) return;
     if (mo) { mo.disconnect(); mo = null; }
+    var toggleFocus = false;
+    try { toggleFocus = saved.back ? saved.back() : false; } catch (e) { /* нет */ }   // выключатель — на прежнее место в шапке
     D.removeEventListener('focusin', trapFocus, true);
     saved.kids.forEach(function (r) {
       var el = r[0]; delete el.__grSaved;
@@ -418,7 +452,9 @@
     });
     var s = saved; saved = null;
     try { if (W.pageXOffset !== s.x || W.pageYOffset !== s.y) W.scrollTo(s.x, s.y); } catch (e) { /* нет */ }
-    try { if (s.focus && s.focus.focus && s.focus !== D.body && s.focus.isConnected) s.focus.focus({ preventScroll: true }); } catch (e) { /* нет */ }
+    // фокус: если посетитель выключил оформление выключателем — фокус остаётся на нём (уже в шапке); иначе — где был до диалога
+    var tg = toggleFocus && D.querySelector('.wt-btn');
+    try { if (tg && tg.isConnected) tg.focus({ preventScroll: true }); else if (s.focus && s.focus.focus && s.focus !== D.body && s.focus.isConnected) s.focus.focus({ preventScroll: true }); } catch (e) { /* нет */ }
   }
 
   function placeSuck() {
@@ -549,6 +585,8 @@
       snap.owner = TAB; snap.beat = Date.now(); st.quiz = snap; return st;
     }).catch(function (e) { diag('не удалось сохранить ход викторины', e); });
   }
+  var hsId = 0;
+  function healthSoon() { clearTimeout(hsId); hsId = setTimeout(health, 50); }
   function health() {   // «навигация диалога работает»: есть доступный вариант или кнопка перехода
     if (!ui || winning) return;
     var can = quiz.ok ? (!ui.next.hidden && ui.next.offsetParent !== null) : ui.btns.some(function (b) { return b.getAttribute('aria-disabled') !== 'true' && b.offsetParent !== null; });
@@ -584,7 +622,8 @@
     var toast = h('div', 'gr-toast'), tt = h('div', 'gr-toast-t', null, T.saved), bb = h('div', 'gr-bubble', null, LINES.win);
     toast.appendChild(tt); toast.appendChild(bb); u.root.appendChild(toast);
     setTimeout(function () { toast.classList.add('gr-leave'); }, CFG.toast);
-    var end = function () { removeVisual(u); finalLive.remove(); winning = false; C.events.release('grinch'); tickSoon(); };
+    var ended = false;
+    var end = outroEnd = function () { if (ended) return; ended = true; outroEnd = null; removeVisual(u); finalLive.remove(); winning = false; C.events.release('grinch'); tickSoon(); };   // тишина — только отсюда: после финальной сцены
     setTimeout(end, Math.min(CFG.toast + 600, CFG.outroMax));   // реплика ~5,5 с, затем всё убрано; предохранитель — 7 с
     quiz = null;
   }
@@ -594,13 +633,13 @@
   function close(why) {   // off — оформление выключено / сезон закончился; handover — викторину показывает другая вкладка
     if (!ui) return;
     var u = ui; ui = null; quiz = null;
-    unlockPage(); removeVisual(u); C.events.release('grinch');
+    unlockPage(); removeVisual(u); C.events.release('grinch', why === 'handover' ? { quiet: false } : undefined);   // перенос — то же событие продолжается
     diag('диалог закрыт: ' + why + ' (состояние викторины сохранено)');
     if (why === 'handover') tickSoon();   // если та вкладка уже скрыта — сразу показать здесь с её прогрессом
   }
   function fault(where, e) {   // fail-open: освободить страницу, ничего не засчитывать, не зацикливаться
     diag('сбой: ' + where + ' — семинар освобождён', e);
-    var u = ui; ui = null; quiz = null; opening = false; winning = false;
+    var u = ui; ui = null; quiz = null; opening = false; winning = false; outroEnd = null;
     try { unlockPage(); } catch (x) { /* продолжать */ }
     try { removeVisual(u); } catch (x) { /* продолжать */ }
     try { var left = D.querySelectorAll('.gr-root'); Array.prototype.forEach.call(left, function (n) { n.remove(); }); } catch (x) { /* продолжать */ }
@@ -631,19 +670,24 @@
       try {
         BANK = checkBank(b);
         if (!BANK) { dead = true; diag('банк не прошёл проверку — событие не запускается'); return; }
-        C.events.on('change', function () { if (!C.on() && ui && !winning) close('off'); else tickSoon(); });
+        C.events.on('change', function () { if (!C.on() && ui && !winning) close('off'); else if (C.on()) tickSoon(); });
         C.events.on('theme', onTheme);
-        D.addEventListener('visibilitychange', function () {
+        listen(D, 'visibilitychange', function () {
           if (D.hidden) { dropTimer(); update(function (st) { var ch = false; if (st.owner === TAB) { st.owner = null; st.beat = 0; ch = true; } if (st.quiz && st.quiz.owner === TAB) { st.quiz.beat = 0; ch = true; } return ch ? st : null; }).catch(function () {}); }
           else { lastTick = Date.now(); tickSoon(); }
         });
-        W.addEventListener('pagehide', function () {   // синхронно: асинхронная запись при уходе со страницы может не успеть
+        listen(W, 'pagehide', function () {   // синхронно: асинхронная запись при уходе со страницы может не успеть
           dropTimer();
+          if (outroEnd) outroEnd();                         // финал не переживает уход со страницы — событие завершено
+          else if (ui) close('pagehide');                   // диалог снимается и отдаёт блокировку (bfcache); викторина сохранена
           try { var st = read(), ch = false; if (st.owner === TAB) { st.owner = null; st.beat = 0; ch = true; } if (st.quiz && st.quiz.owner === TAB) { st.quiz.beat = 0; ch = true; } if (ch) writeRaw(JSON.stringify(st)); } catch (e) { /* нет */ }
         });
-        W.addEventListener('pageshow', function (e) { if (e.persisted) { lastTick = Date.now(); tickSoon(); } });
-        W.addEventListener('storage', function (e) { if (e.key === key()) tickSoon(); });
-        setInterval(tick, 1000);
+        listen(W, 'pageshow', function (e) { if (e.persisted) { lastTick = Date.now(); tickSoon(); } });
+        listen(W, 'storage', function (e) { if (e.key === key()) tickSoon(); });
+        if (S) {
+          S.every(tick, 1000);
+          S.add(function () { lastTick = Date.now(); return function () { dropTimer(); clearTimeout(tickId); clearTimeout(hsId); }; });   // снятие: отдать «часы» курса
+        } else setInterval(tick, 1000);
         lastTick = Date.now(); tickSoon();
         demoPanel();
       } catch (e) { fault('запуск', e); }

@@ -227,3 +227,9 @@
   .gr-opt.gr-no, .gr-opt.gr-ok { border-style: double; border-width: 4px; }
   .gr-seg.gr-done { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
+
+/* общий выключатель зимнего оформления на время диалога (RC3, ответ на аудит IA-01): та же кнопка темы в штатном плавающем
+   виде (.wt-btn-fix из winter-theme.css), поверх фона диалога; содержимое диалога не уходит под неё */
+.gr-root .wt-btn-lent { z-index: 6; }
+.gr-root .wt-btn-lent:focus-visible { outline: 2px solid var(--gr-focus); outline-offset: 2px; }
+.gr-root.gr-has-toggle .gr-scroll-in { padding-bottom: max(64px, calc(env(safe-area-inset-bottom) + 54px)); }
