@@ -114,7 +114,11 @@ var fixedDate = null;
       if (!ok && !slow) { l.remove(); css.link = null; }           // ошибка загрузки — убрать; медленная сеть — ждать
       var q = css.q; css.q = []; q.forEach(function (f) { f(ok); });
     }
-    l.onload = function () { done(true); }; l.onerror = function () { if (css.link === l) { l.remove(); css.link = null; css.state = 'fail'; } };
+    l.onload = function () { done(true); }; l.onerror = function () {   // ошибка загрузки: снять оформление и кнопку (раньше очередь не выполнялась — оставалась кнопка без стилей; приёмка 26.11.2026, D-07)
+      if (css.link !== l) return;
+      if (css.state === 'loading') done(false);                    // done(false): ссылка убирается, apply() снимает кнопку
+      else { l.remove(); css.link = null; }                        // таймаут уже сработал (медленная сеть) — просто убрать ссылку
+    };
     D.head.appendChild(l);
   }
   function dropCss() { if (css.link) css.link.remove(); css.link = null; css.state = 'none'; css.q = []; }
