@@ -20,9 +20,7 @@
    интервала тишины координатора; между завершёнными «шарами» — короткий перерыв (cooldownSec). Ограничения «раз за сезон» нет.
 
    Локально (file://, localhost, адреса локальной сети; на edu.mazunin.science параметры игнорируются):
-     ?snowglobe-demo=1   — демо: панель имитации датчика (слабое/сильное/повторное встряхивание, толчок, ходьба, наклон), фаза и
-                           частицы; проверка устройства, интервал тишины и перерыв не применяются; ?snowglobe-demo=0 — выйти;
-     ?snowglobe-cfg=calmSec:4,… — (с демо или проверкой) другие числа конфига;  ?snowglobe-seed=N — воспроизводимый узор;
+
      ?snowglobe-test=1   — рабочий путь (устройство, координатор, перерыв) с синтетическими событиями датчика из теста. */
 (function () {
   'use strict';
@@ -70,22 +68,11 @@
   };
 
   /* ---------- локальный режим проверки ---------- */
-  function param(n) { try { return new URLSearchParams(location.search).get(n); } catch (e) { return null; } }
   function sget(k) { try { return W.sessionStorage.getItem(k); } catch (e) { return null; } }
   function sset(k, v) { try { if (v === null) W.sessionStorage.removeItem(k); else W.sessionStorage.setItem(k, v); } catch (e) { /* нет */ } }
-  var LOCAL = location.protocol === 'file:' ||
-    /^(localhost|127\.0\.0\.1|\[::1\]|[^.]+\.localhost|.+\.test|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2})$/.test(location.hostname);
-  var DEMO = false, TEST = false, SEED = null;
-  if (LOCAL) {
-    var pd = param('snowglobe-demo'); if (pd === '1' || pd === '0') sset('edu-snowglobe-demo', pd === '1' ? '1' : null);
-    DEMO = sget('edu-snowglobe-demo') === '1';
-    TEST = !DEMO && param('snowglobe-test') === '1';
-    var ps = param('snowglobe-seed'); if (ps && /^\d{1,9}$/.test(ps)) SEED = +ps;
-  }
+
+  var LOCAL = false, DEMO = false, TEST = false, SEED = null;   // опубликованная сборка: без демо-режима и параметров адреса
   var CF = SNOWGLOBE_CONFIG;
-  if (LOCAL && (DEMO || TEST) && param('snowglobe-cfg')) {
-    param('snowglobe-cfg').split(',').forEach(function (kv) { var m = /^(\w+):([\d.]+)$/.exec(kv); if (m && typeof CF[m[1]] === 'number') CF[m[1]] = +m[2]; });
-  }
   var diagLog = [];
   function diag(what, e) {
     diagLog.push({ t: new Date().toISOString(), what: what, err: e ? String(e && e.message || e) : undefined });
@@ -500,65 +487,8 @@
   /* =====================================================================
      7. Демонстрационный режим (только локально): имитация датчика через тот же распознаватель
      ===================================================================== */
-  var demoTilt = 0, panel = null, demoTimers = [], demoBusyUntil = 0;
-  function demoRest() {   // демо: между имитациями «датчик» продолжает отдавать отсчёты покоя с текущим наклоном (как настоящий телефон)
-    if (now() < demoBusyUntil || D.hidden) return;
-    var th = demoTilt * Math.PI / 180;
-    sample({ x: 0, y: 0, z: 0 }, { x: -Math.sin(th) * 9.81, y: Math.cos(th) * 9.81, z: 0.5 }, now());
-  }
-  function feedSeries(list) {   // [{dt, a:[x,y,z]}] — синтетические отсчёты 60 Гц
-    var t0 = now(), base = { x: 0, y: 9.81, z: 0.5 };
-    demoBusyUntil = Math.max(demoBusyUntil, t0 + (list.length ? list[list.length - 1].dt : 0) + 40);
-    list.forEach(function (s) {
-      demoTimers.push(setTimeout(function () {
-        var th = demoTilt * Math.PI / 180, gx = -Math.sin(th) * 9.81, gy = Math.cos(th) * 9.81;   // наклон в соглашении W3C
-        var a = { x: s.a[0], y: s.a[1], z: s.a[2] };
-        sample(a, { x: gx + a.x, y: gy + a.y, z: base.z + a.z }, now());
-      }, s.dt));
-    });
-    return t0;
-  }
-  function shakeSeries(amp, n, hz) {   // n полупериодов по оси x/y с амплитудой amp м/с²
-    var out = [], T = 1000 / hz / 2, steps = Math.round(n * T / 16);
-    for (var i = 0; i <= steps; i++) { var t = i * 16, ph = Math.sin(Math.PI * t / T); out.push({ dt: t, a: [amp * ph, amp * 0.35 * ph, amp * 0.15 * Math.cos(Math.PI * t / T)] }); }
-    return out;
-  }
-  var DEMO_ACTIONS = {
-    weak: function () { feedSeries(shakeSeries(16, 4, 4)); },
-    strong: function () { feedSeries(shakeSeries(34, 6, 5)); },
-    again: function () { feedSeries(shakeSeries(28, 4, 5)); },
-    bump: function () { feedSeries([{ dt: 0, a: [0, 0, 26] }, { dt: 16, a: [0, 0, 12] }, { dt: 32, a: [0, 0, 2] }]); },   // одиночный толчок — не встряхивание
-    walk: function () { var o = []; for (var t = 0; t < 3000; t += 16) o.push({ dt: t, a: [0, 4 * Math.sin(t / 1000 * 2 * Math.PI * 1.9), 2.5 * Math.sin(t / 1000 * 2 * Math.PI * 3.8)] }); feedSeries(o); },
-    tilt: function (deg) { demoTilt = deg; }
-  };
-  function demoTick() {
-    if (!panel) return;
-    var st = WT.snowGlobe.state();
-    panel.querySelector('[data-k=st]').textContent = (st.active ? st.phase + ' · ' + st.t.toFixed(1) + ' с · встряхиваний ' + st.shakes : 'обычный снег') +
-      ' · частиц ' + st.particles + (st.avgMs ? ' · кадр ≈' + st.avgMs + ' мс' : '') + (st.last && !st.active ? ' · ' + st.last : '');
-  }
-  function demoPanel() {
-    if (panel || !D.body) return;
-    panel = D.createElement('div');
-    panel.setAttribute('data-snowglobe-demo', '');
-    panel.style.cssText = 'position:fixed;left:8px;top:8px;z-index:2147483000;max-width:min(560px,calc(100vw - 16px));font:12px/1.35 system-ui,sans-serif;' +
-      'background:rgba(20,32,48,.88);color:#fff;border-radius:10px;padding:8px 10px;box-shadow:0 4px 18px rgba(0,0,0,.3)';
-    var b = function (k, t) { return '<button type="button" data-a="' + k + '" style="margin:2px;padding:4px 8px;border-radius:6px;border:1px solid #8fb6d0;background:#24405e;color:#fff;font:inherit;cursor:pointer">' + t + '</button>'; };
-    panel.innerHTML = '<div style="font-weight:600;margin-bottom:4px">Снежный шар — демо (только локально)</div>' +
-      b('weak', 'Слабое встряхивание') + b('strong', 'Сильное') + b('again', 'Повторное') + b('bump', 'Толчок') + b('walk', 'Ходьба 3 с') + b('end', 'Сбросить') + b('freeze', 'Стоп-кадр') +
-      '<div style="margin-top:4px">Наклон <input type="range" min="-50" max="50" step="5" value="0" data-a="tilt" style="vertical-align:middle;width:140px"> <span data-k="tilt">0°</span></div>' +
-      '<div data-k="st" style="margin-top:4px;opacity:.9">обычный снег</div>';
-    panel.addEventListener('click', function (e) {
-      var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a || a === 'tilt') return;
-      if (a === 'end') { DEMO_FROZEN = false; finishNow('сброс в демо'); }
-      else if (a === 'freeze') { DEMO_FROZEN = !DEMO_FROZEN; e.target.textContent = DEMO_FROZEN ? 'Продолжить' : 'Стоп-кадр'; }
-      else DEMO_ACTIONS[a]();
-      demoTick();
-    });
-    panel.querySelector('[data-a=tilt]').addEventListener('input', function (e) { var d = +e.target.value; panel.querySelector('[data-k=tilt]').textContent = d + '°'; DEMO_ACTIONS.tilt(d); });
-    D.body.appendChild(panel);
-    setInterval(demoTick, 500);
-  }
+
+  function demoTick() {}
 
   /* ---------- интерфейс для проверки (в консоли) ---------- */
   function publicApi() {
@@ -574,14 +504,10 @@
           stats: STATS, last: STATS.last, unsafe: unsafe(), mode: C.snowModeOn(), coordinator: C.events.current };
       },
       diag: function () { return diagLog.slice(); },
-      // имитация — только на локальных адресах (на сайте этих функций нет)
-      feed: LOCAL && (DEMO || TEST) ? function (a, g, t) { sample(a, g, t == null ? now() : t); } : undefined,
-      demo_: LOCAL && DEMO ? DEMO_ACTIONS : undefined,
-      finish: LOCAL && (DEMO || TEST) ? function () { finishNow('проверка'); } : undefined,
-      freeze: LOCAL && DEMO ? function (on) { DEMO_FROZEN = !!on; } : undefined
+
+      noDemo: true
     };
   }
   WT.snowGlobe = publicApi();
-  if (DEMO) { if (D.body) demoPanel(); else D.addEventListener('DOMContentLoaded', demoPanel); setInterval(demoRest, 16); }
   sync();
 })();

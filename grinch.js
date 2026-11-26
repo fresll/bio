@@ -9,8 +9,7 @@
    edu-grinch:v1:<курс>:<сезон>; без localStorage — sessionStorage, без него — память страницы. На сервер ничего не уходит.
    Нормальный выход — только пять правильных ответов. Fail-open: при любой технической неисправности страница сразу
    освобождается, вопросы не засчитываются, следующее похищение — не раньше чем через час.
-   Демо-режим — только file://, localhost и адреса локальной сети: ?grinch-demo=1 (3 с и 15 с, панель управления),
-   ?grinch-seed=N (воспроизводимый набор), ?grinch-fault=empty|bank|storage|render|anim|css (проверка fail-open). */
+   Опубликованная сборка: без демо-режима и параметров адреса. */
 (function () {
   'use strict';
   var W = window, D = document;
@@ -34,19 +33,8 @@
   };
 
   /* ---------- локальный режим проверки (на публичном сайте параметры игнорируются) ---------- */
-  function param(n) { try { return new URLSearchParams(location.search).get(n); } catch (e) { return null; } }
-  function sget(k) { try { return W.sessionStorage.getItem(k); } catch (e) { return null; } }
-  function sset(k, v) { try { if (v === null) W.sessionStorage.removeItem(k); else W.sessionStorage.setItem(k, v); } catch (e) { /* нет */ } }
-  var LOCAL = location.protocol === 'file:' ||
-    /^(localhost|127\.0\.0\.1|\[::1\]|[^.]+\.localhost|.+\.test|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2})$/.test(location.hostname);
-  var DEMO = false, SEED = null, FAULT = null;
-  if (LOCAL) {
-    var pd = param('grinch-demo'); if (pd === '1' || pd === '0') sset('edu-grinch-demo', pd === '1' ? '1' : null);
-    DEMO = sget('edu-grinch-demo') === '1' || pd === '1';
-    var ps = param('grinch-seed'); if (ps && /^\d{1,9}$/.test(ps)) sset('edu-grinch-seed', ps === '0' ? null : ps);
-    SEED = sget('edu-grinch-seed') ? +sget('edu-grinch-seed') : (ps && /^\d{1,9}$/.test(ps) && ps !== '0' ? +ps : null);
-    FAULT = param('grinch-fault');
-  }
+
+  var LOCAL = false, DEMO = false, SEED = null, FAULT = null;   // опубликованная сборка: без демо-режима и параметров адреса
   var CFG = {
     first: DEMO ? 3 : 60, next: DEMO ? 15 : 3600,   // секунды активного пребывания
     beat: 2500,             // «живость» вкладки-владельца, мс
@@ -624,33 +612,14 @@
   }
 
   /* ---------- демо-панель (только локально и только в демо-режиме) ---------- */
-  function demoPanel() {
-    if (!DEMO || D.querySelector('.gr-demo')) return;
-    loadCss(function () {
-      var p = h('div', 'gr-demo', { 'aria-label': 'Демо Гринча' });
-      p.appendChild(h('b', null, null, 'Демо «Гринч» (' + course + ', хранилище: ' + STORE_KIND + ')'));
-      var st = h('span', null, null, ''); p.appendChild(st);
-      var btn = function (t, f) { var b = h('button', null, { type: 'button' }, t); b.addEventListener('click', f); p.appendChild(b); };
-      btn('Похитить сейчас', function () { api.start(); });
-      btn('Сбросить состояние', function () { api.reset(); });
-      btn('Светлая/тёмная', function () { var r = D.documentElement, d = C.isDark(); r.setAttribute('data-theme', d ? 'light' : 'dark'); });
-      btn('Скрыть панель', function () { p.remove(); });
-      D.body.appendChild(p);
-      setInterval(function () { var s = read(); st.textContent = (s.quiz ? 'викторина: ' + s.quiz.solved + '/5' : 'накоплено ' + s.acc.toFixed(0) + ' из ' + dueSec(s) + ' с') + (dead ? ' · модуль отключён до перезагрузки' : ''); }, 500);
-    });
-  }
+
+  function demoPanel() {}
 
   /* ---------- API для проверки (без обхода викторины на публичном сайте) ---------- */
   var api = {
     state: function () { var s = read(); return { course: course, key: key(), store: STORE_KIND, locks: LOCKS, demo: DEMO, local: LOCAL, dead: dead, open: !!ui, acc: s.acc, due: dueSec(s), phase: s.due, quiz: s.quiz, seenCount: Object.keys(s.seen).length, bank: BANK ? { id: BANK.bankId, questions: Object.keys(BANK.byId).length, seminars: BANK.sems.length } : null, diag: diagLog.slice() }; },
     current: function () { return ui && quiz ? { cur: quiz.cur, solved: quiz.solved, ok: quiz.ok, id: current().id, seminar: current().seminar, correct: LOCAL ? current().correctChoiceId : undefined } : null; }
   };
-  if (LOCAL) {
-    api.start = function () { if (!BANK) return Promise.resolve(); dead = false; return update(function (st) { if (!st.quiz) st.acc = Math.max(st.acc, dueSec(st)); st.owner = null; st.beat = 0; return st; }).then(tickSoon); };
-    api.reset = function () { if (!BANK) return; if (ui) close('reset'); dead = false; try { if (STORE) STORE.removeItem(key()); } catch (e) { /* нет */ } mem = {}; tickSoon(); };
-    api.pick = function (seen) { return pick(seen || {}).map(function (q) { return { id: q.id, seminar: q.seminar, level: q.level }; }); };
-    api.newQuiz = function (seen) { return newQuiz(seen || {}); };
-  }
   WT.grinch = api;
 
   /* ---------- запуск ---------- */
