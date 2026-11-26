@@ -1,0 +1,64 @@
+# Проверка наследования сезонного оформления MAZUNIN / EDU (итоговая приёмка 26.11.2026).
+# Каждая страница курса — ровно одна строка <!--winter:start-->…<!--winter:end--> перед </head> с верным путём; файлы модулей
+# на месте; в опубликованной сборке нет отладочного кода (?winter=1, демо); Гринч — только seminar-12*.
+# Только чтение: не публикует, не меняет файлы, секреты не нужны. Красный статус = на сайт ушла страница без оформления —
+# исправить локально: bash _Каркас_Биология/инструменты/после_правок.sh и опубликовать заново.
+# Источник проверки — _Каркас_Биология/kit/зимняя_тема/ (зимняя_тема.py --проверка — та же логика локально).
+name: Seasonal theme check
+# fresll/bio: исходная ветка main и публикуемая gh-pages (GitHub Pages; push в gh-pages запускает также Sync Biology to EDU).
+on:
+  push:
+    branches: [main, gh-pages]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every Biology page inherits the seasonal theme
+        shell: python3 {0}
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          import pathlib, re, sys
+          # Проверка наследования сезонного оформления (MAZUNIN / EDU, приёмка 26.11.2026). Только чтение файлов.
+          BLOCK = re.compile(r'<!--winter:start-->(.*?)<!--winter:end-->', re.S)
+          MODS = ['winter-theme.js', 'winter-theme.css', 'grinch.js', 'grinch.css', 'frozen-seminar.js', 'frozen-seminar.css',
+                  'winter-snowglobe.js', 'winter-mitochondria.js']
+          DEBUG = re.compile(r"location\.search|URLSearchParams|@dev\*/|/\*@prod|\[\[/?(dev|prod)\]\]")
+          GRINCH = "pages: /^seminar-12(?:-route)?(?:\\.html)?$/"
+
+          def check(root, course):
+              bad = []
+              if not (root / 'winter-theme.js').exists() and not any(BLOCK.search(p.read_text(encoding='utf-8')) for p in root.glob('*.html')):
+                  # оформления нет совсем: до выпуска, полный откат (--снять) или подмодуль bio/ ещё не синхронизирован — не ошибка
+                  print(f'::notice::{course} ({root}): сезонное оформление не подключено (до выпуска, откат или ожидание синхронизации)')
+                  return []
+              pages = sorted(root.glob('*.html'))
+              if course == 'mb':
+                  pages = [p for p in pages if p.name not in ('index.html', '404.html')] + [root / 'molbio' / 'index.html']
+              for p in pages:
+                  s = p.read_text(encoding='utf-8'); f = BLOCK.findall(s)
+                  rel = '../' * (len(p.relative_to(root).parts) - 1)
+                  want = f'<script src="{rel}winter-theme.js" defer data-course="{course}"></script>'
+                  if len(f) != 1: bad.append(f'{p}: строк подключения {len(f)} (нужна 1)')
+                  elif f[0] != want: bad.append(f'{p}: неверная строка подключения')
+                  elif s.lower().find('</head>') < s.find('<!--winter:start-->'): bad.append(f'{p}: подключение не в <head>')
+              for m in MODS + [f'grinch-bank-{course}.js']:
+                  f = root / m
+                  if not f.exists(): bad.append(f'{root}: нет {m}')
+                  elif m.endswith('.js') and 'bank' not in m and DEBUG.search(f.read_text(encoding='utf-8')):
+                      bad.append(f'{f}: отладочный код в опубликованной сборке')
+              if GRINCH not in (root / 'winter-theme.js').read_text(encoding='utf-8'):
+                  bad.append(f'{root}: Гринч разрешён не только на семинаре № 12')
+              print(f'{course} ({root}): страниц {len(pages)}, расхождений {len(bad)}')
+              return bad
+
+          bad = []
+          for spec in ['.:bio']:
+              path, course = spec.split(':')
+              bad += check(pathlib.Path(path), course)
+          for b in bad: print('::error::' + b)
+          sys.exit(1 if bad else 0)
