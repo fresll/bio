@@ -16,11 +16,7 @@
    Персонаж — переиспользуемая основа (MASCOT: тело, мембраны, кристы, лицо, руки, ноги) + сезонные аксессуары (ACCESSORIES:
    сейчас только winterHat). Экспорт для будущих сезонных образов: window.EDUMascot.
 
-   Локально (file://, localhost, адреса локальной сети; на edu.mazunin.science параметры игнорируются):
-     ?mito-demo=1   — демо-панель: каждый сценарий, каждая реплика, крупный вид, тема, окно телефона, безопасные зоны; ?mito-demo=0 — выйти;
-     ?mito-test=1   — рабочий путь (сеанс, частота, координатор, безопасные зоны) на отдельном ключе хранилища;
-                      ?mito-p=1 и ?mito-delay=3 — вероятность и задержка только для этой проверки;
-     ?mito-cfg=peekMs:4000,… — (с демо или проверкой) другие числа конфига;  ?mito-seed=N — воспроизводимый случай. */
+   Опубликованная сборка: без демо-режима, режима проверки и параметров адреса. */
 (function () {
   'use strict';
   var W = window, D = document;
@@ -162,7 +158,7 @@
     walkMs: 650,                 // выход к краю и уход
     focusHoldMs: 9000,           // фокус с клавиатуры удерживает митохондрию не дольше
     reactionMs: 2400, reactionPerCharMs: 22,   // облачко с репликой: база + на каждый символ
-    keyboardTab: true,           // пока митохондрия видна, первое нажатие Tab переводит фокус на неё (следующее — дальше по странице)
+    // клавиатура (приёмка 26.11.2026): персонаж — обычная кнопка в последовательности Tab; первый Tab больше не перехватывается
     phrases: [                   // вес 2 у основной реплики — она встречается чаще (≈40 %)
       { text: 'Не мешайте! Я пытаюсь обеспечить вас энергией до зачёта!', weight: 2, face: 'annoyed' },
       { text: 'АТФ сама себя не синтезирует!', weight: 1, face: 'determined' },
@@ -176,26 +172,9 @@
   var LINES = { label: 'Митохондрия в новогодней шапочке' };
 
   /* ---------- локальный режим проверки ---------- */
-  function param(n) { try { return new URLSearchParams(location.search).get(n); } catch (e) { return null; } }
-  function sget(k) { try { return W.sessionStorage.getItem(k); } catch (e) { return null; } }
-  function sset(k, v) { try { if (v === null) W.sessionStorage.removeItem(k); else W.sessionStorage.setItem(k, v); } catch (e) { /* нет */ } }
-  var LOCAL = location.protocol === 'file:' ||
-    /^(localhost|127\.0\.0\.1|\[::1\]|[^.]+\.localhost|.+\.test|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2})$/.test(location.hostname);
-  var DEMO = false, TEST = false, SEED = null, P_OVR = null, DELAY_OVR = null;
-  if (LOCAL) {
-    var pd = param('mito-demo'); if (pd === '1' || pd === '0') sset('edu-mito-demo', pd === '1' ? '1' : null);
-    DEMO = sget('edu-mito-demo') === '1';
-    TEST = !DEMO && param('mito-test') === '1';
-    var ps = param('mito-seed'); if (ps && /^\d{1,9}$/.test(ps)) SEED = +ps;
-    if (TEST) {
-      var pp = parseFloat(param('mito-p')); if (pp >= 0 && pp <= 1) P_OVR = pp;
-      var dl = parseFloat(param('mito-delay')); if (dl >= 0 && dl <= 3600) DELAY_OVR = dl;
-    }
-  }
+
+  var LOCAL = false, DEMO = false, TEST = false, SEED = null, P_OVR = null, DELAY_OVR = null;   // опубликованная сборка: без демо-режима и параметров адреса
   var CF = MITO_CONFIG;
-  if (LOCAL && (DEMO || TEST) && param('mito-cfg')) {
-    param('mito-cfg').split(',').forEach(function (kv) { var m = /^(\w+):([\d.]+)$/.exec(kv); if (m && typeof CF[m[1]] === 'number') CF[m[1]] = +m[2]; });
-  }
   if (!CF.enabled) return;
   var diagLog = [];
   function diag(what) { diagLog.push({ t: new Date().toISOString().slice(11, 19), what: what }); if (diagLog.length > 50) diagLog.shift(); }
@@ -535,7 +514,7 @@
     injectCss();
     var root = el('div', 'mt-root mt-pal' + (C.isDark() ? ' mt-dark' : ''));
     var clip = el('div', 'mt-clip'), mover = el('div', 'mt-mover'), btn = el('button', 'mt-btn'), pose = el('div', 'mt-pose'), flip = el('div', 'mt-flip');
-    btn.type = 'button'; btn.tabIndex = -1; btn.setAttribute('aria-label', LINES.label);
+    btn.type = 'button'; btn.setAttribute('aria-label', LINES.label);   // обычный порядок фокуса (кнопка в конце страницы), Enter/Space — реплика
     clip.style.cssText = 'left:' + pl.clip.x + 'px;top:' + pl.clip.y + 'px;width:' + pl.clip.w + 'px;height:' + pl.clip.h + 'px';
     mover.style.cssText = 'width:' + pl.S + 'px;height:' + pl.H + 'px;left:' + (pl.x - pl.clip.x) + 'px;top:' + (pl.y - pl.clip.y) + 'px';
     flip.innerHTML = MASCOT.svg({ cls: 'mt-svg' });
@@ -546,7 +525,7 @@
       t0: Date.now(), sy: W.scrollY, sx: W.scrollX, prevFocus: null, hold: false, demo: !!opt.demo, phrase: opt.phrase, autoReact: opt.autoReact };
     btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); react(); });
     btn.addEventListener('keydown', onBtnKey);
-    btn.addEventListener('focus', function () { if (E) { E.hold = true; holdOn(); } });
+    btn.addEventListener('focus', function (e) { if (E) { if (e.relatedTarget && e.relatedTarget !== btn) E.prevFocus = e.relatedTarget; E.hold = true; holdOn(); } });   // откуда пришёл фокус — туда он вернётся при исчезновении
     btn.addEventListener('blur', function () { if (E) { E.hold = false; holdOff(); } });
     E.rm = reduced();
     phase = 'show'; stats.shown++;
@@ -650,7 +629,6 @@
   function onBtnKey(e) {
     if (!E) return;
     if (e.key === 'Escape') { e.preventDefault(); restoreFocus(); leave(true); }
-    else if (e.key === 'Tab') restoreFocus();   // без preventDefault: Tab продолжает обход страницы от прежнего элемента
   }
   function restoreFocus() {
     if (!E) return;
@@ -659,13 +637,6 @@
       try { if (p && p !== D.body && D.contains(p)) p.focus({ preventScroll: true }); else E.btn.blur(); } catch (er) { E.btn.blur(); }
     }
   }
-  D.addEventListener('keydown', function (e) {   // клавиатурный путь к митохондрии: первое нажатие Tab, пока она видна
-    if (!E || !CF.keyboardTab || E.reacted || E.step === 'out' || e.key !== 'Tab' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (D.activeElement === E.btn || isField(D.activeElement) || E.tabbed) return;
-    E.tabbed = true; e.preventDefault();
-    E.prevFocus = D.activeElement;
-    try { E.btn.focus({ preventScroll: true }); } catch (er) { E.btn.focus(); }
-  }, true);
   function onScroll() {   // прокрутка: содержимое под персонажем меняется — он быстро прячется
     if (!E || E.step === 'out') return;
     if (Math.abs(W.scrollY - E.sy) > 28 || Math.abs(W.scrollX - E.sx) > 28) { if (E.reacted) E.bubble.classList.remove('is-on'); leave(true); }
@@ -746,16 +717,6 @@
   /* =====================================================================
      6. Демонстрация (только локально, ?mito-demo=1) и программный интерфейс для проверки
      ===================================================================== */
-  function demoShow(sc, opt) {
-    opt = opt || {};
-    if (E) hardStop('демо: новый показ');
-    if (C.events.current && C.events.current !== 'mitochondria') return { ok: false, why: 'идёт событие: ' + C.events.current };
-    var ch = choose(sc || null, { only: !!sc, force: true });
-    if (!ch.pl) return { ok: false, why: ch.why };
-    if (!C.events.claim('mitochondria', { ignoreQuiet: true })) return { ok: false, why: 'координатор занят' };
-    begin(ch.pl, { demo: true, phrase: opt.phrase, autoReact: opt.autoReact });
-    return { ok: true, scenario: ch.pl.sc, kind: ch.pl.kind };
-  }
   function state() {
     var st = STORE ? read() : null;
     return {
@@ -766,82 +727,6 @@
     };
   }
   var api = { state: state, config: CF, svg: function (o) { return MASCOT.svg(o); }, mascot: MASCOT };
-  if (LOCAL) {
-    api.show = demoShow;
-    api.react = function () { react(); return !!E; };
-    api.stop = function () { hardStop('стоп'); };
-    api.scan = function () { var s = scan(); return { V: s.V, hard: s.hard.length, text: s.text.length, cards: s.cards.length, overlay: s.overlay, raw: s }; };
-    api.candidates = function (sc) { return candidates(scan(), sc).map(function (c) { return { kind: c.kind, rect: c.rect, pen: c.pen }; }); };
-    api.pickPhrases = function (n) { var c = [0, 0, 0, 0]; for (var i = 0; i < n; i++) c[pickPhrase()]++; return c; };
-    api.tick = tick;
-    api.css = function () { return CSS; };
-  }
   WT.mitochondria = api;
-  if (DEMO) { if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', demoPanel); else demoPanel(); }
 
-  function demoPanel() {
-    injectCss();
-    var css = '.mt-demo{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:2147483000;width:212px;box-sizing:border-box;padding:10px;border-radius:12px;' +
-      'background:rgba(255,253,248,.97);color:#2A1A10;border:1.5px solid #E2A46C;box-shadow:0 8px 26px rgba(0,0,0,.2);font:500 12.5px/1.3 system-ui,-apple-system,sans-serif}' +
-      '.mt-demo h4{margin:0 0 6px;font-size:13px}.mt-demo .g{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px}' +
-      '.mt-demo button{font:inherit;padding:5px 6px;border-radius:7px;border:1px solid #D9B08C;background:#fff;color:inherit;cursor:pointer}.mt-demo button:hover{background:#FFF1E2}' +
-      '.mt-demo .w{grid-column:1/-1}.mt-demo .st{font:11px/1.3 ui-monospace,Menlo,monospace;white-space:pre-wrap;color:#6B4A33;max-height:120px;overflow:auto}' +
-      '.mt-demo.min .body{display:none}.mt-demo .x{float:right;padding:0 6px}' +
-      '.mt-demo-view{position:fixed;inset:0;z-index:2147483001;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center}' +
-      '.mt-demo-view .card{background:#fff;border-radius:16px;padding:14px;max-width:96vw;max-height:94vh;overflow:auto;font:500 13px system-ui,sans-serif;color:#1F2A36}' +
-      '.mt-demo-view .tiles{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.mt-demo-view .tile{border-radius:14px;padding:16px 26px;display:flex;flex-direction:column;align-items:center;gap:8px}' +
-      '.mt-demo-view .tile.l{background:#F7F8FA;border:1px solid #E3E7EC}.mt-demo-view .tile.d{background:#0F172A;color:#E6EDF5}' +
-      '.mt-demo-view .tile .mt-btn{width:min(230px,38vw);height:auto;aspect-ratio:140/180;cursor:default}.mt-demo-view .tile .sm{width:48px;height:62px}' +
-      '.mt-demo-view .ctl{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:10px}.mt-demo-view .ctl button{font:inherit;padding:5px 9px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;cursor:pointer}';
-    var st = D.createElement('style'); st.textContent = css; D.head.appendChild(st);
-    var P = el('div', 'mt-demo'); P.setAttribute('role', 'region'); P.setAttribute('aria-label', 'Митохондрия — демо');
-    P.innerHTML = '<h4>Митохондрия — демо <button class="x" data-a="min" title="Свернуть">–</button></h4><div class="body">' +
-      '<div class="g"><button data-a="peek">Выглядывает</button><button data-a="run">Перебегает</button><button data-a="pause">Переводит дух</button><button data-a="rand">Случайно</button></div>' +
-      '<div class="g"><button data-a="p0">Реплика 1</button><button data-a="p1">Реплика 2</button><button data-a="p2">Реплика 3</button><button data-a="p3">Реплика 4</button></div>' +
-      '<div class="g"><button data-a="big">Крупно</button><button data-a="theme">Тема</button><button data-a="phone">Окно 390 px</button><button data-a="zones">Зоны</button></div>' +
-      '<div class="st" aria-live="polite"></div></div>';
-    D.body.appendChild(P);
-    var out = P.querySelector('.st');
-    var say = function (t) { out.textContent = t; };
-    P.addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
-      var a = b.getAttribute('data-a'), r;
-      if (a === 'min') { P.classList.toggle('min'); return; }
-      if (a === 'peek' || a === 'run' || a === 'pause') { r = demoShow(a); say(r.ok ? 'сценарий: ' + r.scenario + ' · место: ' + r.kind : 'нет показа: ' + r.why); }
-      else if (a === 'rand') { r = demoShow(null); say(r.ok ? 'сценарий: ' + r.scenario + ' · место: ' + r.kind : 'нет показа: ' + r.why); }
-      else if (/^p\d$/.test(a)) { r = demoShow(pick(['peek', 'pause']), { phrase: +a.slice(1), autoReact: true }); if (!r.ok) r = demoShow(null, { phrase: +a.slice(1), autoReact: true }); say(r.ok ? 'реплика ' + (+a.slice(1) + 1) + ' · ' + r.scenario + ' · ' + r.kind : 'нет показа: ' + r.why); }
-      else if (a === 'theme') { var h = D.documentElement, dark = C.isDark(); h.setAttribute('data-theme', dark ? 'light' : 'dark'); say('тема страницы: ' + (dark ? 'светлая' : 'тёмная')); }
-      else if (a === 'phone') { W.open(location.href, 'mito-phone', 'width=390,height=844'); }
-      else if (a === 'zones') { zones(); }
-      else if (a === 'big') { bigView(); }
-    });
-    setInterval(function () { if (!P.isConnected) return; var s = state(); if (s.visible) say('видна: ' + s.visible.scenario + ' · ' + s.visible.kind + ' · ' + s.visible.step + (s.visible.reacted ? ' · реплика' : '')); }, 500);
-  }
-  function zones() {   // наглядно: что считается препятствием и где можно появиться
-    var old = D.querySelector('.mt-zones'); if (old) { old.remove(); return; }
-    var sn = scan(), z = el('div', 'mt-zones'); z.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147482999';
-    var box = function (r, c, b) { var d = el('div'); d.style.cssText = 'position:absolute;left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px;background:' + c + ';' + (b || ''); z.appendChild(d); };
-    sn.cards.forEach(function (r) { box(r, 'transparent', 'outline:1.5px dashed rgba(37,99,235,.7)'); });
-    sn.text.forEach(function (r) { box(r, 'rgba(234,179,8,.22)'); });
-    sn.hard.forEach(function (r) { box(r, 'rgba(220,38,38,.18)', 'outline:1px solid rgba(220,38,38,.6)'); });
-    ['peek', 'run', 'pause'].forEach(function (sc) { candidates(sn, sc).slice(0, 6).forEach(function (c) { box(c.rect, 'rgba(22,163,74,.16)', 'outline:2px solid rgba(22,163,74,.85)'); }); });
-    D.body.appendChild(z);
-    setTimeout(function () { if (z.isConnected) z.remove(); }, 8000);
-  }
-  function bigView() {
-    var v = el('div', 'mt-demo-view');
-    var tile = function (cls, pal) { return '<div class="tile ' + cls + ' mt-pal' + (pal === 'dark' ? ' mt-dark' : '') + '"><div class="mt-btn big">' + MASCOT.svg({ cls: 'mt-svg' }) + '</div>' +
-      '<div class="mt-btn sm">' + MASCOT.svg({ cls: 'mt-svg' }) + '</div><span>' + (pal === 'dark' ? 'тёмная тема' : 'светлая тема') + ' · справа — реальный размер</span></div>'; };
-    v.innerHTML = '<div class="card" role="dialog" aria-label="Митохондрия крупно"><div class="tiles">' + tile('l', 'light') + tile('d', 'dark') + '</div><div class="ctl">' +
-      ['обычная:', 'машет:mt-armR-up mt-wave', 'бежит:mt-run', 'переводит дух:mt-pant mt-armL-hip mt-armR-hip', 'смотрит по сторонам:mt-look',
-        'реплика 1:mt-f-annoyed mt-armR-up mt-react', 'реплика 2:mt-f-determined mt-armR-up mt-react', 'реплика 3:mt-f-tired mt-react', 'реплика 4:mt-f-proud mt-armL-hip mt-armR-hip mt-react']
-        .map(function (s) { var i = s.indexOf(':'); return '<button data-c="' + s.slice(i + 1) + '">' + s.slice(0, i) + '</button>'; }).join('') +
-      '<button data-close="1">Закрыть</button></div></div>';
-    D.body.appendChild(v);
-    v.addEventListener('click', function (e) {
-      if (e.target === v || e.target.getAttribute('data-close')) { v.remove(); return; }
-      var b = e.target.closest('button[data-c]'); if (!b) return;
-      v.querySelectorAll('.mt-btn').forEach(function (m) { m.className = 'mt-btn ' + (m.classList.contains('big') ? 'big ' : 'sm ') + b.getAttribute('data-c'); });
-    });
-  }
 })();
