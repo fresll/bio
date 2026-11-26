@@ -3,9 +3,8 @@
    Без сети, библиотек и звука. Декор — aria-hidden, pointer-events:none; интерактивна только кнопка «Зимнее оформление».
 
    Приоритеты (сверху вниз):
-     1) режим просмотра владельца: ?winter=1 / ?winter=0 — действует на странице всегда (в памяти), а если браузер позволяет —
-        держится в sessionStorage до закрытия вкладки; ?winter=auto — вернуть календарь. Выбор посетителя в просмотре не сохраняется.
-        ?winter-date=ГГГГ-ММ-ДД — фиксированная тестовая дата (без ожидания границ); ?winter-sleigh=1 — проезд саней сразу;
+
+     1) в опубликованной сборке режима просмотра нет: только календарь устройства и выбор посетителя;
      2) ручное выключение посетителем (кнопка) — localStorage 'edu-winter-off' = год начала сезона (в следующем сезоне снова включено);
      3) календарь: CONFIG.start … CONFIG.end включительно, по локальному времени устройства.
    Вне сезона без режима просмотра — ни кнопки, ни стилей, ни слоёв, ни анимации; только таймер до ближайшей границы сезона
@@ -46,11 +45,6 @@
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function ls(k, v) { try { if (v === undefined) return W.localStorage.getItem(k); if (v === null) W.localStorage.removeItem(k); else W.localStorage.setItem(k, v); } catch (e) { return null; } }
   function ss(k, v) { try { if (v === undefined) return W.sessionStorage.getItem(k); if (v === null) W.sessionStorage.removeItem(k); else W.sessionStorage.setItem(k, v); } catch (e) { return null; } }
-  function param(n) {
-    var m = new RegExp('[?&]' + n.replace(/-/g, '\\-') + '=([^&#]*)').exec(location.search);
-    if (!m) return null;
-    try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return null; }   // повреждённое %-кодирование — как нет параметра
-  }
   function seeded(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   var NS = 'http://www.w3.org/2000/svg';
   function svgEl(vb, cls, html) { var s = D.createElementNS(NS, 'svg'); s.setAttribute('viewBox', vb); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false'); if (cls) s.setAttribute('class', cls); s.innerHTML = html; return s; }
@@ -65,7 +59,7 @@
     if (m < e.m || (m === e.m && d <= e.d)) return y - 1;
     return 0;
   }
-  var fixedDate = (function () { var p = param('winter-date'), m = p && /^(\d{4})-(\d{2})-(\d{2})$/.exec(p); return m ? new Date(+m[1], +m[2] - 1, +m[3], 12) : null; })();
+var fixedDate = null;
   function today() { return fixedDate ? new Date(fixedDate.getTime()) : new Date(); }
   function nextBoundary(now) {   // ближайшая локальная полночь, в которую меняется сезон
     var y = now.getFullYear(), c = [new Date(y, CONFIG.start.m - 1, CONFIG.start.d), new Date(y, CONFIG.end.m - 1, CONFIG.end.d + 1),
@@ -75,13 +69,7 @@
     return best;
   }
 
-  // режим просмотра: валидный параметр адреса действует в памяти страницы независимо от доступности storage
-  var preview = (function () {
-    var pv = param('winter');
-    if (pv === '1' || pv === '0') { ss(CONFIG.previewKey, pv); return pv; }
-    if (pv === 'auto') { ss(CONFIG.previewKey, null); return null; }
-    var st = ss(CONFIG.previewKey); return st === '1' || st === '0' ? st : null;
-  })();
+  var preview = null;   // опубликованная сборка: досрочного включения нет
   var season = seasonOf(today()), lastSeason = season;
   var memToggle = null;          // выбор кнопкой на этой странице (в просмотре — единственное место, где он живёт)
   function active() { return WINTER_FEATURES.winterTheme && (!!season || preview !== null); }
@@ -727,7 +715,6 @@
     timers.push(id);
   }
   function sleighFirstDelay() {
-    if (param('winter-sleigh') === '1') return 800;
     var last = +ss(CONFIG.sleighKey) || 0, gap = CONFIG.sleighGap[0] * 1000, first = rnd(CONFIG.sleighFirst[0], CONFIG.sleighFirst[1]) * 1000;
     return last ? Math.max(first, last + gap - Date.now()) : first;
   }
@@ -755,13 +742,14 @@
     [250, 1200].forEach(function (ms) { timers.push(setTimeout(place, ms)); });
     if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { if (mounted) place(); });
     syncIdle();
+    watchActivity(); lastAct = Date.now(); quietWatch();
     bus.emit('change'); loadModules();
   }
   function unmount() {
     if (!mounted) return;
     if (snowMode) { var sm = snowMode; snowMode = null; if (sm.drop) { try { sm.drop(); } catch (e) { /* нет */ } } }
     mounted = false; snowStop(); sleighStop();
-    timers.forEach(clearTimeout); timers = []; clearTimeout(tPlace);
+    timers.forEach(clearTimeout); timers = []; clearTimeout(tPlace); clearTimeout(qTimer); qTimer = 0;
     if (ro) { ro.disconnect(); ro = null; }
     if (els.tree) els.tree.remove(); if (root) root.remove(); if (cv) cv.remove();
     root = cv = ctx = null; els = {}; flakes = [];
@@ -847,13 +835,19 @@
   }
   function quietTick() {   // раз в 2 с, только пока тишина не набрана; засчитывается видимая вкладка с признаками присутствия
     qTimer = 0;
+    if (!mounted) return;                                          // вне сезона и при выключенном оформлении — без таймеров
     var q = quietRead(); if (!q || q.acc >= CONFIG.eventQuietMin * 60 || Date.now() - q.end > 864e5) return;
     if (!D.hidden && !bus.current && ((D.hasFocus && D.hasFocus()) || Date.now() - lastAct < 120000)) {
       q.acc = Math.min(q.acc + 2, CONFIG.eventQuietMin * 60); quietMem = q; ls(QUIET, JSON.stringify(q));
     }
     qTimer = setTimeout(quietTick, 2000);
   }
-  function quietWatch() { if (!qTimer && quietRead()) qTimer = setTimeout(quietTick, 2000); }
+  function quietWatch() { if (!qTimer && mounted && quietRead()) qTimer = setTimeout(quietTick, 2000); }
+  var actOn = false;
+  function watchActivity() {   // признаки присутствия — только когда оформление включено (вне сезона обработчиков нет)
+    if (actOn) return; actOn = true;
+    ['pointerdown', 'keydown', 'touchstart', 'scroll', 'wheel'].forEach(function (ev) { D.addEventListener(ev, function () { lastAct = Date.now(); }, { capture: true, passive: true }); });
+  }
   var bus = {
     current: null, fns: {}, tab: TAB,
     on: function (ev, f) { (bus.fns[ev] = bus.fns[ev] || []).push(f); },
@@ -887,11 +881,11 @@
     // «Замёрзший семинар»: практикумы и «Объяснения» всех семинаров; на устройствах без сенсорного ввода файл даже не загружается
     // (окончательное решение об устройстве — в самом модуле); демо-параметр работает только на локальных адресах (проверка в модуле)
     { flag: 'frozenSeminar', src: 'frozen-seminar.js', pages: /^seminar-\d+(?:-route)?(?:\.html)?$/,
-      when: function () { return (navigator.maxTouchPoints || 0) > 0 || /[?&]frozen-demo=1/.test(location.search); } },
+      when: function () { return (navigator.maxTouchPoints || 0) > 0; } },
     // «Снежный шар»: все страницы курсов, где есть оформление; файл загружается только там, где есть сенсорный ввод и датчик движения
     // (окончательное решение об устройстве и о данных датчика — в самом модуле); демо-параметр работает только на локальных адресах
     { flag: 'snowGlobe', src: 'winter-snowglobe.js', pages: /^/,
-      when: function () { return !RM.matches && (((navigator.maxTouchPoints || 0) > 0 && typeof W.DeviceMotionEvent !== 'undefined') || /[?&]snowglobe-demo=1/.test(location.search)); } },
+      when: function () { return !RM.matches && (((navigator.maxTouchPoints || 0) > 0 && typeof W.DeviceMotionEvent !== 'undefined')); } },
     // «Митохондрия в шапочке»: все страницы курсов, где есть оформление; частота, безопасный момент и место — в самом модуле
     { flag: 'mitochondria', src: 'winter-mitochondria.js', pages: /^/ }
   ];
@@ -909,7 +903,6 @@
 
   function init() {
     W.EDUWinter = {   // для проверки и демонстрации владельцу (в консоли)
-      sleigh: function () { return sleighRun(); },
       state: function () { return { season: season, preview: preview, on: wanted(), level: mounted ? LV : null, course: course, flakes: flakes.length, reducedMotion: !!RM.matches, dark: isDark(), css: css.state }; },
       stats: function () { return { spawned: STATS.all, rare: STATS.rare, big: STATS.big, frames: STATS.frames, running: !!raf, sleigh: !!sleighAnim }; },
       seasonOf: seasonOf, config: CONFIG, features: WINTER_FEATURES,
@@ -923,8 +916,6 @@
       }
     };
     onMq(DARK, onTheme);
-    ['pointerdown', 'keydown', 'touchstart', 'scroll', 'wheel'].forEach(function (ev) { D.addEventListener(ev, function () { lastAct = Date.now(); }, { capture: true, passive: true }); });
-    quietWatch();
     if (W.MutationObserver) new MutationObserver(onTheme).observe(D.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     onMq(RM, function () { if (mounted) { unmount(); apply(); } });
     W.addEventListener('resize', function () { if (mounted) schedPlace(); });
@@ -940,7 +931,6 @@
     W.addEventListener('pagehide', function () { snowStop(); sleighStop(); clearTimeout(bTimer); });
     W.addEventListener('pageshow', function (e) {
       if (!e.persisted) return;
-      var st = ss(CONFIG.previewKey); if (param('winter') === null) preview = st === '1' || st === '0' ? st : null;
       evaluate(); if (mounted) { schedPlace(); snowStart(); }
     });
     W.addEventListener('storage', function (e) { if (e.key === CONFIG.offKey && preview === null) { memToggle = null; apply(); } });

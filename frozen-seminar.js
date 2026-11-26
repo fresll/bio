@@ -18,13 +18,7 @@
    сезоне — снова можно). localStorage 'edu-frozen:v1' — только метка времени и год сезона; ни имён, ни жестов, ни сети. Без надёжного localStorage — автоматического запуска нет.
 
    Локально (file://, localhost, адреса локальной сети; на edu.mazunin.science параметры игнорируются):
-     ?frozen-demo=1      — демо: панель управления, мышь стирает как палец, проверка устройства не применяется, ключи 'edu-frozen-demo';
-     ?frozen-autostart=1 — (с демо) начать сразу после загрузки;  ?frozen-seed=N — воспроизводимый узор;
-     ?frozen-pause=3.5   — (с демо) остановить рост на 3,5-й секунде (кадр для скриншота);
-     ?frozen-fault=throw|context|css|storage — (с демо) искусственный сбой: проверка аварийного снятия слоя;
-     ?frozen-cfg=inactivitySec:3,… — (с демо или проверкой) короткие защитные пределы;
-     ?frozen-test=1      — рабочий путь (устройство, сеанс, безопасный момент, частота) на отдельном ключе 'edu-frozen-test:v1';
-                           ?frozen-p=1 и ?frozen-delay=3 — вероятность и задержка только для этой проверки. */
+     Опубликованная сборка: без демо-режима, режима проверки и параметров адреса. */
 (function () {
   'use strict';
   var W = window, D = document;
@@ -59,32 +53,9 @@
   };
 
   /* ---------- локальный режим проверки ---------- */
-  function param(n) { try { return new URLSearchParams(location.search).get(n); } catch (e) { return null; } }
-  function sget(k) { try { return W.sessionStorage.getItem(k); } catch (e) { return null; } }
-  function sset(k, v) { try { if (v === null) W.sessionStorage.removeItem(k); else W.sessionStorage.setItem(k, v); } catch (e) { /* нет */ } }
-  var LOCAL = location.protocol === 'file:' ||
-    /^(localhost|127\.0\.0\.1|\[::1\]|[^.]+\.localhost|.+\.test|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2})$/.test(location.hostname);
-  var DEMO = false, TEST = false, SEED = null, FAULT = null, PAUSE_AT = null, AUTOSTART = false, P_OVR = null, DELAY_OVR = null;
-  if (LOCAL) {
-    var pd = param('frozen-demo'); if (pd === '1' || pd === '0') sset('edu-frozen-demo', pd === '1' ? '1' : null);
-    DEMO = sget('edu-frozen-demo') === '1';
-    TEST = !DEMO && param('frozen-test') === '1';
-    var ps = param('frozen-seed'); if (ps && /^\d{1,9}$/.test(ps)) SEED = +ps;
-    if (DEMO) {
-      FAULT = param('frozen-fault');
-      var pp = parseFloat(param('frozen-pause')); if (pp >= 0 && pp < 30) PAUSE_AT = pp;
-      AUTOSTART = param('frozen-autostart') === '1';
-    }
-    if (TEST) {
-      FAULT = param('frozen-fault');
-      var pr = parseFloat(param('frozen-p')); if (pr >= 0 && pr <= 1) P_OVR = pr;
-      var dl = parseFloat(param('frozen-delay')); if (dl >= 0 && dl <= 600) DELAY_OVR = dl;
-    }
-  }
+
+  var LOCAL = false, DEMO = false, TEST = false, SEED = null, FAULT = null, PAUSE_AT = null, AUTOSTART = false, P_OVR = null, DELAY_OVR = null;
   var CF = FROZEN_CONFIG;
-  if (LOCAL && (DEMO || TEST) && param('frozen-cfg')) {   // только локальная проверка: короткие пределы, например frozen-cfg=inactivitySec:3,hiddenResumeSec:2
-    param('frozen-cfg').split(',').forEach(function (kv) { var m = /^(\w+):([\d.]+)$/.exec(kv); if (m && typeof CF[m[1]] === 'number') CF[m[1]] = +m[2]; });
-  }
   var PROB = P_OVR !== null ? P_OVR : Math.min(0.10, Math.max(0.05, +CF.probability || 0.08));
 
   var diagLog = [];
@@ -882,20 +853,8 @@
   }
 
   /* ---------- демо-панель (только локально и только в демо-режиме) ---------- */
-  function demoPanel() {
-    if (!DEMO || D.querySelector('.fz-demo')) return;
-    var p = h('div', 'fz-demo', { 'aria-label': 'Демо «Замёрзший семинар»' });
-    p.setAttribute('style', 'position:fixed;top:8px;right:8px;z-index:2147483450;display:flex;flex-wrap:wrap;gap:4px;max-width:300px;padding:6px;border-radius:8px;background:rgba(20,30,45,.88);color:#fff;font:12px/1.3 system-ui,sans-serif');
-    var st = h('span', null, { style: 'flex-basis:100%' }, ''); p.appendChild(h('b', null, { style: 'flex-basis:100%' }, 'Демо «Замёрзший семинар»')); p.appendChild(st);
-    var btn = function (t, f) { var b = h('button', null, { type: 'button', style: 'font:12px system-ui;padding:3px 6px' }, t); b.addEventListener('click', f); p.appendChild(b); };
-    btn('Заморозить', function () { demoStart(); });
-    btn('Растаять', function () { melt('демо'); });
-    btn('Сбой', function () { abort('демо: искусственный сбой'); });
-    btn('Тема', function () { var r = D.documentElement; r.setAttribute('data-theme', C.isDark() ? 'light' : 'dark'); });
-    btn('Скрыть', function () { p.remove(); });
-    D.body.appendChild(p);
-    setInterval(function () { st.textContent = 'фаза: ' + phase + (ev ? ' · ' + Math.round(ev.cleared / ev.total * 100) + ' % · t=' + ev.gt.toFixed(1) + ' с' : '') + ' · устройство: ' + (device.ok ? device.kind : 'нет (' + device.why + ')'); }, 300);
-  }
+
+  function demoPanel() {}
 
   /* ---------- API для проверки (на публичном сайте — только чтение состояния) ---------- */
   var api = {
@@ -909,13 +868,6 @@
     },
     classify: classify, signals: signals
   };
-  if (LOCAL) {
-    api.start = function (opt) { return demoStart(opt); };
-    api.melt = function () { melt('API'); };
-    api.abort = function (why) { abort(why || 'API'); };
-    api.reset = function () { try { if (STORE) STORE.removeItem(KEY); } catch (e) { /* нет */ } mem = {}; };
-    api.tick = function () { tick(); };
-  }
   WT.frozen = api;
 
   /* ---------- запуск ---------- */
