@@ -23,6 +23,7 @@
   'use strict';
   var W = window, D = document;
   var WT = W.EDUWinter, C = WT && WT.ctx;
+  function acq(n, o) { return C.events.acquire ? C.events.acquire(n, o) : Promise.resolve(false); }   // тема прежней версии (окно кэша) — событие не начинается
   if (!C || W.__eduFrozen) return;
   W.__eduFrozen = true;
 
@@ -461,13 +462,13 @@
       on(W, 'orientationchange', onResize);
       on(D, 'visibilitychange', onVis);
       lockPage();
-      E.timers.push(setInterval(guard(watch), 1000));
-      E.timers.push(setInterval(function () { C.events.renew && C.events.renew('frozen'); }, 10000));
+      E.timers.push(setInterval(guard(watch), 1000));   // запись о событии продлевает сам координатор (RC3)
       if (E.rm) {   // статический вариант: без роста кристаллов и частиц
         while (!E.rime.run(0)) { /* целиком */ }
         E.rimeReady = true; E.gt = CF.freezeDurationSec + 1;
       }
       kick();
+      E.mounted = true;   // слой построен и показан — только теперь событие считается состоявшимся (R-01)
       diag('старт (' + mode + (E.rm ? ', статический' : '') + ', seed ' + E.seed + ', ' + E.W + '×' + E.H + ' @' + dpr.toFixed(2) + ', ветвей ' + E.segs.n + ')');
     } catch (e) { abort('старт: ' + (e && e.message || e), e); }
   }
@@ -733,7 +734,7 @@
     if (ev === E) ev = null;
     try { C.holdSnow && C.holdSnow(false); } catch (x) { /* нет */ }
     dropCss();
-    C.events.release('frozen', DEMO ? { quiet: false } : undefined);
+    C.events.release('frozen', DEMO || !E.mounted ? { quiet: false } : undefined);   // несостоявшийся старт — без паузы для других событий
   }
 
   /* ---------- окружение во время события ---------- */
@@ -791,14 +792,14 @@
      ===================================================================== */
   var lastTick = Date.now(), busyStart = false, tickN = 0;
   function present() { return !D.hidden && ((D.hasFocus && D.hasFocus()) || Date.now() - lastAct < 120000); }
+  function offNow() {   // оформление выключено: ожидающий запуск отменяется (один раз — таймеров вне оформления нет)
+    update(function (st) { if (st.sess && st.sess.res === 'win' && !st.sess.done) { st.sess.res = 'off'; return st; } return null; });
+    if (phase === 'scheduled') phase = 'idle';
+  }
   function tick() {
     var now = Date.now(), dt = Math.min(Math.max(now - lastTick, 0), 2000) / 1000; lastTick = now; tickN++;
     if (ev || busyStart || DEMO) return;
-    if (!C.on()) {   // оформление выключено: ожидающий запуск отменяется
-      update(function (st) { if (st.sess && st.sess.res === 'win' && !st.sess.done) { st.sess.res = 'off'; return st; } return null; });
-      if (phase === 'scheduled') phase = 'idle';
-      return;
-    }
+    if (!C.on()) { offNow(); return; }
     if (!present()) return;
     var want = false, preload = false;
     update(function (st) {
@@ -828,26 +829,30 @@
     if (ev || busyStart) return;
     var why = unsafe(); if (why) { if (tickN % 10 === 0) diag('ждём безопасного момента: ' + why); return; }
     if (!cssOk()) { loadCss(); return; }
-    if (!C.events.claim('frozen')) return;
     busyStart = true;
-    update(function (st) {
-      var s = st.sess, now = Date.now();
-      if (!s || s.res !== 'win' || s.done || blocked(st, now)) return null;
-      st.last = now; st.season = C.seasonId(); s.done = true; s.res = 'shown'; return st;   // факт показа — в момент фактического старта
-    }).then(function (st) {
-      busyStart = false;
-      var s = st && st.sess;
-      if (!s || s.res !== 'shown' || st.last < Date.now() - 5000 || unsafe(true)) { C.events.release('frozen', { quiet: false }); return; }
+    // RC3 (R-01): сначала общая блокировка события (одно на весь origin), затем свежая проверка частоты и безопасного момента,
+    // затем монтаж; метка показа (раз за сезон) пишется ТОЛЬКО после успешного монтажа. Несостоявшийся старт лимит не расходует.
+    acq('frozen', { onLost: function () { if (ev) melt('событие перехвачено'); } }).then(function (ok) {
+      if (!ok) { busyStart = false; return; }
+      var st = read(), s = st.sess;
+      if (!s || s.res !== 'win' || s.done || blocked(st, Date.now()) || unsafe(true)) { busyStart = false; C.events.release('frozen', { quiet: false }); return; }
       begin('auto');
-    }, function (e) { busyStart = false; C.events.release('frozen', { quiet: false }); diag('хранилище', e); });
+      if (!ev || !ev.mounted) { busyStart = false; return; }   // монтаж не удался: abort уже освободил координатор, метки показа нет
+      update(function (st2) {
+        var s2 = st2.sess; if (!s2 || s2.done) return null;
+        st2.last = Date.now(); st2.season = C.seasonId(); s2.done = true; s2.res = 'shown'; return st2;   // факт показа — после старта
+      }).then(function () { busyStart = false; }, function (e) { busyStart = false; diag('хранилище', e); });
+    }, function (e) { busyStart = false; diag('координатор', e); });
   }
   function demoStart(opt) {   // только локально: без ожидания, розыгрыша и проверки устройства
     if (ev) return false;
     if (C.events.current && C.events.current !== 'frozen') return false;
-    if (!C.events.claim('frozen', { ignoreQuiet: true })) return false;
-    loadCss(function (ok) {
-      if (!ok) { C.events.release('frozen', { quiet: false }); abort('стили не загрузились'); return; }
-      begin('demo', opt);
+    acq('frozen', { ignoreQuiet: true }).then(function (ok) {
+      if (!ok) { diag('демо: координатор занят'); return; }
+      loadCss(function (ok2) {
+        if (!ok2) { C.events.release('frozen', { quiet: false }); abort('стили не загрузились'); return; }
+        begin('demo', opt);
+      });
     });
     return true;
   }
@@ -878,23 +883,25 @@
       if (!STORE) { diag('localStorage недоступен — автоматический запуск выключен'); return; }
       if (!W.PointerEvent || !W.requestAnimationFrame || !W.Path2D) { diag('нет Pointer Events / Path2D — не запускается'); return; }
     }
+    var S = C.scope ? C.scope() : null;   // таймеры и обработчики — только пока оформление включено (IA-04)
+    var listen = function (t, n, f, o) { if (S) S.listen(t, n, f, o); else t.addEventListener(n, f, o); };
     ['pointerdown', 'keydown', 'input', 'wheel', 'touchstart', 'scroll'].forEach(function (n) {
-      D.addEventListener(n, function (e) {
+      listen(D, n, function (e) {
         if (ev && ev.root && ev.root.contains(e.target)) return;
         lastAct = Date.now();
         if (n === 'pointerdown') { pointerDown = true; lastPtrType = e.pointerType || ''; if (e.pointerType === 'touch' && e.isTrusted) touchSeen = true; }
         if (n === 'touchstart' && e.isTrusted && !lastPtrType) lastPtrType = 'touch';
       }, { capture: true, passive: true });
     });
-    ['pointerup', 'pointercancel', 'dragend', 'drop'].forEach(function (n) { D.addEventListener(n, function () { pointerDown = false; lastAct = Date.now(); }, { capture: true, passive: true }); });
-    W.addEventListener('blur', function () { pointerDown = false; });
-    W.addEventListener('hashchange', function () { lastNav = Date.now(); });
-    W.addEventListener('popstate', function () { lastNav = Date.now(); });
-    W.addEventListener('pagehide', function () { if (ev) abort('уход со страницы'); });          // bfcache: слой не переживает уход
-    W.addEventListener('pageshow', function (e) { if (e.persisted) { lastTick = Date.now(); if (ev) abort('возврат из bfcache'); } });   // начатое не запускается повторно
+    ['pointerup', 'pointercancel', 'dragend', 'drop'].forEach(function (n) { listen(D, n, function () { pointerDown = false; lastAct = Date.now(); }, { capture: true, passive: true }); });
+    listen(W, 'blur', function () { pointerDown = false; });
+    listen(W, 'hashchange', function () { lastNav = Date.now(); });
+    listen(W, 'popstate', function () { lastNav = Date.now(); });
+    listen(W, 'pagehide', function () { if (ev) abort('уход со страницы'); });          // bfcache: слой не переживает уход
+    listen(W, 'pageshow', function (e) { if (e.persisted) { lastTick = Date.now(); if (ev) abort('возврат из bfcache'); } });   // начатое не запускается повторно
     C.events.on('theme', function () { try { onTheme(); } catch (e) { abort('смена темы', e); } });
-    C.events.on('change', function () { if (ev && !C.on()) abort('оформление выключено'); });
-    setInterval(tick, 1000);
+    C.events.on('change', function () { if (!C.on()) { if (ev) abort('оформление выключено'); if (!DEMO) offNow(); } });
+    if (S) { S.every(tick, 1000); S.add(function () { lastTick = Date.now(); }); } else setInterval(tick, 1000);
     if (DEMO) { demoPanel(); if (AUTOSTART) setTimeout(function () { demoStart(); }, 1200); }
     diag('готов: ' + (DEMO ? 'демо' : TEST ? 'проверка (тестовый ключ)' : 'рабочий режим') + ', устройство — ' + (device.ok ? device.kind + ' (' + device.os + ')' : 'нет'));
   }

@@ -26,6 +26,7 @@
   'use strict';
   var W = window, D = document;
   var WT = W.EDUWinter, C = WT && WT.ctx;
+  function acq(n, o) { return C.events.acquire ? C.events.acquire(n, o) : Promise.resolve(false); }   // тема прежней версии (окно кэша) — событие не начинается
   if (!C || typeof C.snowMode !== 'function' || W.__eduSnowGlobe) return;
   W.__eduSnowGlobe = true;
 
@@ -421,7 +422,7 @@
   /* =====================================================================
      5. Событие: начало, усиление, завершение
      ===================================================================== */
-  var leaseTimer = 0, hiddenTimer = 0, STATS = { events: 0, shakes: 0, ignored: 0, last: null };
+  var hiddenTimer = 0, starting = null, STATS = { events: 0, shakes: 0, ignored: 0, last: null };
   function shake(I) {
     STATS.shakes++;
     if (ev) {   // повторное встряхивание — то же событие: снег снова поднимается
@@ -429,13 +430,20 @@
       if (ev.t > CF.maxEventSec) { STATS.ignored++; return 'предел длительности'; }
       boost(I); return 'усилено';
     }
+    if (starting) { starting.I = Math.max(starting.I, I); return 'начато'; }   // ответ координатора ещё не пришёл (доли миллисекунды)
     var why = unsafe();
     if (why) { STATS.ignored++; STATS.last = why; diag('встряхивание пропущено: ' + why); return why; }
-    if (!C.events.claim('snowGlobe', DEMO || !CF.respectQuiet ? { ignoreQuiet: true } : undefined)) { STATS.ignored++; STATS.last = 'координатор занят'; return STATS.last; }
-    ev = { t: 0, E: 0, plume: 0, plumePh: 0, plumeN: 1.5, P: [], V: [], W: 0, H: 0, melt: 0, pileK: 1, lastShake: 0, shakes: 0, maxI: 0, firstI: I, phase: 'буря', perfAcc: 0, perfN: 0, avgMs: 0, trimmed: 0, cap: peakCount(), col: null };
-    if (!C.snowMode(MODE)) { ev = null; C.events.release('snowGlobe', { quiet: false }); STATS.ignored++; STATS.last = 'снег сейчас не идёт'; return STATS.last; }
-    leaseTimer = setInterval(function () { if (ev) C.events.renew('snowGlobe'); }, 20000);
-    diag('событие начато, сила ' + I.toFixed(2));
+    // RC3: захват общей блокировки события (одно на весь origin); пока событие другой вкладки держит её — шар не начинается
+    var st = starting = { I: I };
+    acq('snowGlobe', DEMO || !CF.respectQuiet ? { ignoreQuiet: true } : undefined).then(function (ok) {
+      starting = null;
+      if (!ok) { STATS.ignored++; STATS.last = 'координатор занят'; diag('встряхивание пропущено: координатор занят'); return; }
+      var why2 = unsafe();
+      if (why2) { C.events.release('snowGlobe', { quiet: false }); STATS.ignored++; STATS.last = why2; return; }
+      ev = { t: 0, E: 0, plume: 0, plumePh: 0, plumeN: 1.5, P: [], V: [], W: 0, H: 0, melt: 0, pileK: 1, lastShake: 0, shakes: 0, maxI: 0, firstI: st.I, phase: 'буря', perfAcc: 0, perfN: 0, avgMs: 0, trimmed: 0, cap: peakCount(), col: null };
+      if (!C.snowMode(MODE)) { ev = null; C.events.release('snowGlobe', { quiet: false }); STATS.ignored++; STATS.last = 'снег сейчас не идёт'; return; }
+      diag('событие начато, сила ' + st.I.toFixed(2));
+    }, function () { starting = null; });
     return 'начато';
   }
   function readColors(api) {
@@ -450,7 +458,7 @@
   function endEvent(why) {
     if (!ev) return;
     var e = ev; ev = null; STATS.events++; STATS.last = why;
-    clearInterval(leaseTimer); leaseTimer = 0; clearTimeout(hiddenTimer); hiddenTimer = 0;
+    clearTimeout(hiddenTimer); hiddenTimer = 0;
     lastEnd = Date.now(); if (!DEMO) sset(CD_KEY, String(lastEnd));
     C.events.release('snowGlobe', { quiet: !!CF.quietAfter && !DEMO });
     diag('событие завершено: ' + why + ' (встряхиваний ' + e.shakes + ', ' + e.t.toFixed(1) + ' с)');
@@ -469,9 +477,12 @@
     listen(ok);
   }
   C.events.on('change', sync);
-  D.addEventListener('pointerdown', function () { pointerDown = true; }, { capture: true, passive: true });
-  ['pointerup', 'pointercancel'].forEach(function (n) { D.addEventListener(n, function () { pointerDown = false; }, { capture: true, passive: true }); });
-  D.addEventListener('visibilitychange', function () {
+  var S = C.scope ? C.scope() : null;   // обработчики — только пока оформление включено (IA-04); датчик снимается в sync()
+  function listenS(t, n, f, o) { if (S) S.listen(t, n, f, o); else t.addEventListener(n, f, o); }
+  if (S) S.add(function () { return function () { finishNow('оформление выключено'); listen(false); clearTimeout(hiddenTimer); hiddenTimer = 0; }; });
+  listenS(D, 'pointerdown', function () { pointerDown = true; }, { capture: true, passive: true });
+  ['pointerup', 'pointercancel'].forEach(function (n) { listenS(D, n, function () { pointerDown = false; }, { capture: true, passive: true }); });
+  listenS(D, 'visibilitychange', function () {
     if (D.hidden) {
       listen(false); peaks = [];
       if (ev) { clearTimeout(hiddenTimer); hiddenTimer = setTimeout(function () { finishNow('вкладка скрыта долго'); }, CF.hiddenEndSec * 1000); }
@@ -481,8 +492,8 @@
       sync();
     }
   });
-  W.addEventListener('pagehide', function () { finishNow('уход со страницы'); listen(false); });
-  W.addEventListener('pageshow', function (e) { if (e.persisted) sync(); });
+  listenS(W, 'pagehide', function () { finishNow('уход со страницы'); listen(false); });
+  listenS(W, 'pageshow', function (e) { if (e.persisted) sync(); });
 
   /* =====================================================================
      7. Демонстрационный режим (только локально): имитация датчика через тот же распознаватель

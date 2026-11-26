@@ -37,7 +37,8 @@
     sleighFirst: [20, 40],           // первый проезд через 20–40 с на главной
     sleighGap: [240, 420],           // затем не чаще раза в 4–7 мин (и не при каждом переходе)
     eventQuietMin: 15,               // между концом одного сюжетного события и началом другого — не меньше 15 мин активного занятия
-    eventLeaseSec: 75                // «аренда» события для других вкладок: продлевается модулем, пока событие идёт
+    eventLeaseSec: 60                // запись о событии без продления устаревает через 60 с; продлевает координатор держателя каждые 5 с
+                                     // (с Web Locks взаимное исключение держит блокировка — всё событие, независимо от длительности)
   };
 
   /* ---------- утилиты ---------- */
@@ -746,7 +747,9 @@ var fixedDate = null;
     [250, 1200].forEach(function (ms) { timers.push(setTimeout(place, ms)); });
     if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { if (mounted) place(); });
     syncIdle();
-    watchActivity(); lastAct = Date.now(); quietWatch();
+    lastAct = Date.now();
+    scopes.forEach(function (s) { s._arm(); });   // таймеры и обработчики координатора и модулей — только пока оформление включено (IA-04)
+    quietWatch();
     bus.emit('change'); loadModules();
   }
   function unmount() {
@@ -758,7 +761,8 @@ var fixedDate = null;
     if (els.tree) els.tree.remove(); if (root) root.remove(); if (cv) cv.remove();
     root = cv = ctx = null; els = {}; flakes = [];
     D.documentElement.classList.remove('wt-on', 'wt-paused', 'wt-idle', 'wt-bgt');
-    bus.emit('change');
+    bus.emit('change');                               // модули сначала завершают свои события (освобождают координатор)…
+    scopes.forEach(function (s) { s._disarm(); });   // …затем снимаются все их таймеры и обработчики (IA-04)
   }
 
   /* ---------- кнопка ---------- */
@@ -782,9 +786,28 @@ var fixedDate = null;
     });
   }
   function removeButton() { if (btn) btn.remove(); btn = null; }
+  /* Модальное событие (Гринч) делает фон страницы inert, а вместе с ним и кнопку в шапке. Чтобы общий выключатель оставался
+     доступен мышью, касанием и клавиатурой (IA-01), модуль на время диалога «одалживает» ЭТУ ЖЕ кнопку в свой слой: тот же элемент,
+     тот же обработчик и сохранение выбора, вид — штатный плавающий вариант кнопки (wt-btn-fix). back() возвращает её на место
+     и сообщает, был ли на ней фокус. Если кнопку за это время сняли (конец сезона, сбой стилей) — она не остаётся в слое. */
+  function lendToggle(host, before) {
+    var b = btn; if (!b || !host) return null;
+    var home = b.parentNode, next = b.nextSibling, cls = b.className;
+    b.className = 'wt-btn wt-btn-fix wt-btn-lent';
+    host.insertBefore(b, before && before.parentNode === host ? before : null);
+    var done = false;
+    return function back() {
+      if (done) return false; done = true;
+      var had = D.activeElement === b;
+      if (btn === b && home && home.isConnected) { b.className = cls; home.insertBefore(b, next && next.parentNode === home ? next : null); }
+      else if (b.parentNode === host) b.remove();
+      return had;
+    };
+  }
   var applyGen = 0;
   function apply() {
     var gen = ++applyGen;
+    if (btn && !btn.isConnected) btn = null;                       // кнопку удалили со страницы — создать заново
     if (!active()) { unmount(); removeButton(); dropCss(); return; }
     makeButton();
     var on = wanted();
@@ -824,56 +847,189 @@ var fixedDate = null;
 
   /* ---------- координатор новогодних модулей ----------
      Один лёгкий общий узел: сезон, выбор посетителя, тема, reduced motion и пауза берутся отсюда; одновременно идёт не больше
-     одного сюжетного события (claim/release). Модули загружаются только при включённом оформлении и своём флаге. */
-  /* Межвкладочная координация (общий origin обоих курсов): «аренда» события — {name, tab, until} в localStorage; пока она действует,
-     другое событие ни в какой вкладке не начнётся (то же событие в другой вкладке — может: передача викторины Гринча).
-     Тишина после события — {by, end, acc}: acc копит секунды активного видимого занятия; другое событие начнётся, когда
-     acc ≥ eventQuietMin (или через сутки по часам — чтобы запись не блокировала навсегда). Без localStorage — только эта вкладка. */
+     одного сюжетного события на весь origin — во всех вкладках обеих дисциплин. Модули загружаются только при включённом
+     оформлении и своём флаге.
+
+     RC3 (ответ на независимый аудит 26.11.2026, IA-02 / IA-03 / IA-07):
+     • Захват события — асинхронный acquire(name, opt) → Promise<boolean>. Взаимное исключение между вкладками — Web Lock
+       LOCK: вкладка держит его ВСЁ событие (сколько бы ни длилась викторина, вместе с финальной сценой) и отдаёт в release();
+       при закрытии, перезагрузке или аварии вкладки браузер снимает его сам. Захват — только ifAvailable (без очереди).
+     • Запись LEASE {name, inst, group, course, tab, beat, until} — кто держит событие: её пишет и продлевает (каждые 5 с) сам
+       координатор держателя, не модуль. По ней же разрешается перенос ОДНОГО И ТОГО ЖЕ экземпляра события между вкладками
+       (inst — напр. конкретная викторина Гринча своего курса): такая вкладка становится «соучастником» и встаёт в очередь
+       блокировки; другой экземпляр (другая викторина, другой курс, другое событие) не начнётся, пока блокировка занята.
+     • Без Web Locks (старые браузеры) — запасной способ: LEASE как аренда (срок LEASE_TTL, продление каждые 5 с, захват «записал —
+       подождал — перечитал»); если аренду всё же перехватили, держатель получает onLost и уступает. Без localStorage и Web Locks —
+       только эта вкладка (как и прежде).
+     • Тишина после события — QUIET {by: группа, end, acc, t}: acc — секунды активного видимого занятия; зачёт идёт по одной общей
+       временной оси (t — момент последнего зачёта любой вкладкой; за такт прибавляется не больше прошедшего времени), поэтому
+       15 минут остаются 15 минутами при любом числе открытых окон. Группа — модуль (у Гринча — модуль + курс): своя же
+       группа тишиной не задерживается (продолжение той же викторины, повторный шар), любая другая ждёт eventQuietMin.
+       Вкладка, закрывшаяся или упавшая во время события, оставляет запись — тишина отсчитывается от её последнего продления. */
   var TAB = Math.random().toString(36).slice(2) + Date.now().toString(36), LEASE = 'edu-winter-event:v1', QUIET = 'edu-winter-quiet:v1';
+  var LOCK = 'edu-winter-event:v1', QLOCK = 'edu-winter-quiet:v1', LEASE_TTL = CONFIG.eventLeaseSec * 1000, HB_MS = 5000, Q_STEP = 2000;
+  var LOCKS = !!(W.navigator && navigator.locks && typeof navigator.locks.request === 'function');
   function jget(k) { var v = ls(k); if (!v) return null; try { return JSON.parse(v); } catch (e) { return null; } }
+  function lsOk() { try { W.localStorage.setItem('__edu_w', '1'); W.localStorage.removeItem('__edu_w'); return true; } catch (e) { return false; } }
+  function present() { return (D.hasFocus && D.hasFocus()) || Date.now() - lastAct < 120000; }
   var quietMem = null, lastAct = Date.now(), qTimer = 0;
   function quietRead() { var q = jget(QUIET) || quietMem; return q && typeof q.end === 'number' && typeof q.acc === 'number' ? q : null; }
-  function quietLeft(name) {   // секунды тишины, которые ещё нужны событию name (0 — можно)
-    var q = quietRead(); if (!q || q.by === name || Date.now() - q.end > 864e5) return 0;
+  function quietLeft(group) {   // секунды тишины, которые ещё нужны событию группы group (0 — можно)
+    var q = quietRead(); if (!q || q.by === group || Date.now() - q.end > 864e5) return 0;
     return Math.max(0, CONFIG.eventQuietMin * 60 - q.acc);
+  }
+  function quietStart(group, end) { quietMem = { by: group, end: end, acc: 0, t: end }; ls(QUIET, JSON.stringify(quietMem)); quietWatch(); }
+  function accrue() {   // один такт зачёта тишины: по общей оси времени, атомарно между вкладками (Web Lock), где он есть
+    var run = function () {
+      var q = quietRead(), now = Date.now(); if (!q || q.acc >= CONFIG.eventQuietMin * 60 || now - q.end > 864e5) return;
+      var gap = now - (typeof q.t === 'number' ? q.t : now);   // запись прежнего формата — отсчёт с этого такта
+      if (gap > 0 && gap <= 2 * Q_STEP) q.acc = Math.min(q.acc + Math.min(gap, Q_STEP) / 1000, CONFIG.eventQuietMin * 60);   // после перерыва — без зачёта
+      q.t = now; quietMem = q; ls(QUIET, JSON.stringify(q));
+    };
+    if (LOCKS) { try { navigator.locks.request(QLOCK, run).catch(function () { run(); }); return; } catch (e) { /* запасной путь */ } }
+    run();
   }
   function quietTick() {   // раз в 2 с, только пока тишина не набрана; засчитывается видимая вкладка с признаками присутствия
     qTimer = 0;
     if (!mounted) return;                                          // вне сезона и при выключенном оформлении — без таймеров
     var q = quietRead(); if (!q || q.acc >= CONFIG.eventQuietMin * 60 || Date.now() - q.end > 864e5) return;
-    if (!D.hidden && !bus.current && ((D.hasFocus && D.hasFocus()) || Date.now() - lastAct < 120000)) {
-      q.acc = Math.min(q.acc + 2, CONFIG.eventQuietMin * 60); quietMem = q; ls(QUIET, JSON.stringify(q));
-    }
-    qTimer = setTimeout(quietTick, 2000);
+    if (!D.hidden && !bus.current && present()) accrue();
+    qTimer = setTimeout(quietTick, Q_STEP);
   }
-  function quietWatch() { if (!qTimer && mounted && quietRead()) qTimer = setTimeout(quietTick, 2000); }
-  var actOn = false;
-  function watchActivity() {   // признаки присутствия — только когда оформление включено (вне сезона обработчиков нет)
-    if (actOn) return; actOn = true;
-    ['pointerdown', 'keydown', 'touchstart', 'scroll', 'wheel'].forEach(function (ev) { D.addEventListener(ev, function () { lastAct = Date.now(); }, { capture: true, passive: true }); });
+  function quietWatch() { if (!qTimer && mounted && quietRead()) qTimer = setTimeout(quietTick, Q_STEP); }
+
+  /* --- жизненный цикл таймеров и обработчиков (IA-04): всё, что зарегистрировано через scope(), работает только пока
+     оформление смонтировано; при выключении, в конце сезона и при сбое стилей — снимается, при повторном включении — ставится снова */
+  var scopes = [];
+  function makeScope() {
+    var items = [], armed = false;
+    function run(it) { if (it.on) return; it.on = true; try { it.stop = it.start() || null; } catch (e) { it.stop = null; if (W.console) console.warn('[EDU winter] модуль:', e); } }
+    var S = {
+      add: function (start) { var it = { start: start, stop: null, on: false }; items.push(it); if (armed) run(it); return S; },
+      every: function (fn, ms) { return S.add(function () { var id = setInterval(fn, ms); return function () { clearInterval(id); }; }); },
+      listen: function (t, type, fn, o) { return S.add(function () { t.addEventListener(type, fn, o); return function () { t.removeEventListener(type, fn, o); }; }); },
+      armed: function () { return armed; },
+      _arm: function () { if (armed) return; armed = true; items.forEach(run); },
+      _disarm: function () {
+        if (!armed) return; armed = false;
+        items.forEach(function (it) { if (!it.on) return; it.on = false; var s = it.stop; it.stop = null; if (s) { try { s(); } catch (e) { /* нет */ } } });
+      }
+    };
+    scopes.push(S); if (mounted) S._arm();
+    return S;
+  }
+  var core = makeScope();   // собственные обработчики координатора: признаки присутствия, чужая запись тишины
+  ['pointerdown', 'keydown', 'touchstart', 'scroll', 'wheel'].forEach(function (ev) { core.listen(D, ev, function () { lastAct = Date.now(); }, { capture: true, passive: true }); });
+  core.listen(W, 'storage', function (e) { if (e.key === QUIET) quietWatch(); });   // тишину начала другая вкладка — копить и здесь
+
+  /* --- событие --- */
+  var held = null, pend = null, hbTimer = 0;
+  function leaseRec() { var l = jget(LEASE); return l && typeof l.name === 'string' ? l : null; }
+  function foreign() { var l = leaseRec(); return l && l.tab !== TAB && l.until > Date.now() ? l : null; }   // действующая запись другой вкладки
+  function writeLease() {
+    if (!held || held.mode === 'co') return;
+    var now = Date.now();
+    ls(LEASE, JSON.stringify({ name: held.name, inst: held.inst, group: held.group, course: course, tab: TAB, nonce: held.nonce, beat: now, until: now + LEASE_TTL }));
+  }
+  function staleQuiet(r) {   // запись вкладки, которая закрылась или упала во время события: тишина — от её последнего продления
+    if (!r || r.tab === TAB) return;
+    var end = Math.min(Date.now(), typeof r.beat === 'number' ? r.beat : (r.until || 0) - LEASE_TTL), q = quietRead();
+    if (end > 0 && (!q || q.end < end)) quietStart(r.group || r.name, end);
+  }
+  function hb() {   // продление записи держателем; в запасном режиме — проверка, не перехвачено ли событие
+    if (!held) { clearInterval(hbTimer); hbTimer = 0; return; }
+    if (held.mode === 'ls') {
+      var r = leaseRec();
+      if (r && r.tab !== TAB && r.until > Date.now()) { lost('событие перехвачено другой вкладкой'); return; }
+    }
+    writeLease();
+  }
+  function lost(why) {
+    var h = held; if (!h) return;
+    if (h.onLost) { try { h.onLost(why); } catch (e) { if (W.console) console.warn('[EDU winter] модуль:', e); } }
+    if (held === h) bus.release(h.name, { quiet: false });
+  }
+  function take(h) {
+    held = h; h.since = Date.now(); bus.current = h.name; D.documentElement.setAttribute('data-wt-event', h.name);
+    writeLease(); clearInterval(hbTimer); hbTimer = setInterval(hb, HB_MS);
+  }
+  function acquire(name, opt) {
+    opt = opt || {};
+    var group = opt.group || name, inst = opt.inst || null;
+    return new Promise(function (resolve) {
+      if (held) { resolve(held.name === name && (!inst || !held.inst || held.inst === inst)); return; }   // уже наше (повторный вызов)
+      if (pend) { resolve(false); return; }
+      var f = foreign(), same = !!(inst && f && f.inst === inst);
+      if (f && !same) { resolve(false); return; }
+      if (!same && !opt.ignoreQuiet && quietLeft(group) > 0) { resolve(false); return; }
+      var tok = pend = {};
+      var h = { name: name, inst: inst, group: group, onLost: opt.onLost || null, nonce: Math.random().toString(36).slice(2) };
+      var done = function (ok) { if (pend !== tok) return false; pend = null; if (ok) take(h); resolve(ok); return true; };
+      var viaLs = function () {   // запасной способ: аренда в localStorage
+        var r0 = leaseRec();
+        if (r0 && r0.tab !== TAB && r0.until > Date.now() && !(inst && r0.inst === inst)) { done(false); return; }
+        if (!lsOk()) { h.mode = 'local'; done(true); return; }   // нет ни Web Locks, ни localStorage — только эта вкладка
+        if (r0 && r0.tab !== TAB && !(inst && r0.inst === inst)) staleQuiet(r0);
+        h.mode = 'ls'; ls(LEASE, JSON.stringify({ name: name, inst: inst, group: group, course: course, tab: TAB, nonce: h.nonce, beat: Date.now(), until: Date.now() + LEASE_TTL }));
+        setTimeout(function () {
+          var r = leaseRec();
+          if (!r || r.nonce !== h.nonce) { done(false); return; }
+          if (!opt.ignoreQuiet && !(inst && r0 && r0.inst === inst) && quietLeft(group) > 0) { ls(LEASE, null); done(false); return; }
+          done(true);
+        }, 60);
+      };
+      if (!LOCKS) { viaLs(); return; }
+      var p;
+      try {
+        p = navigator.locks.request(LOCK, { ifAvailable: true }, function (lock) {
+          if (pend !== tok) return;                                  // запрос устарел
+          var r = leaseRec();
+          if (!lock) {
+            // занято другой вкладкой: продолжить можно только тот же экземпляр (перенос викторины) — соучастником в очереди
+            if (inst && r && r.inst === inst && r.tab !== TAB) {
+              h.mode = 'co'; h.ac = W.AbortController ? new AbortController() : null;
+              if (!done(true)) return;
+              navigator.locks.request(LOCK, h.ac ? { signal: h.ac.signal } : {}, function () {
+                if (held !== h) return;                              // событие здесь уже закончено — сразу отдать
+                h.mode = 'lock'; writeLease();
+                return new Promise(function (rel) { h.rel = rel; });
+              }).catch(function () { /* отменено: событие закончилось раньше */ });
+              return;
+            }
+            done(false); return;
+          }
+          // блокировка наша; чужая запись здесь может остаться только от закрытой или упавшей вкладки
+          if (r && r.tab !== TAB && !(inst && r.inst === inst)) staleQuiet(r);
+          if (!opt.ignoreQuiet && !(inst && r && r.inst === inst) && quietLeft(group) > 0) { done(false); return; }
+          h.mode = 'lock';
+          return new Promise(function (rel) { h.rel = rel; if (!done(true)) rel(); });
+        });
+      } catch (e) { p = Promise.reject(e); }
+      p.catch(function () { if (pend === tok) { LOCKS = false; viaLs(); } });   // Web Locks отказали (запрет хранилища) — запасной способ
+    });
   }
   var bus = {
     current: null, fns: {}, tab: TAB,
     on: function (ev, f) { (bus.fns[ev] = bus.fns[ev] || []).push(f); },
     off: function (ev, f) { bus.fns[ev] = (bus.fns[ev] || []).filter(function (x) { return x !== f; }); },
     emit: function (ev) { (bus.fns[ev] || []).slice().forEach(function (f) { try { f(); } catch (e) { if (W.console) console.warn('[EDU winter] модуль:', e); } }); },
-    lease: function () { var l = jget(LEASE); return l && l.tab !== TAB && l.until > Date.now() ? l : null; },   // событие другой вкладки
-    claim: function (name, opt) {
-      if (bus.current && bus.current !== name) return false;
-      if (bus.current !== name) {
-        var l = bus.lease(); if (l && l.name !== name) return false;
-        if (!(opt && opt.ignoreQuiet) && quietLeft(name) > 0) return false;
-      }
-      bus.current = name; D.documentElement.setAttribute('data-wt-event', name); bus.renew(name); return true;
-    },
-    renew: function (name) { if (bus.current === name) ls(LEASE, JSON.stringify({ name: name, tab: TAB, until: Date.now() + CONFIG.eventLeaseSec * 1000 })); },
+    lease: foreign,                                               // событие другой вкладки (быстрая предварительная проверка)
+    acquire: acquire,
+    claim: function () { return false; },                        // модуль прежней версии (смешение файлов в окне кэша CDN) событие не начинает
+    setInst: function (name, inst) { if (held && held.name === name) { held.inst = inst; writeLease(); } },
+    renew: function (name) { if (held && held.name === name) hb(); },   // совместимость: продлевает сам координатор
     release: function (name, opt) {
-      if (bus.current !== name) return;
-      bus.current = null; D.documentElement.removeAttribute('data-wt-event');
-      var l = jget(LEASE); if (l && l.tab === TAB) ls(LEASE, null);
-      if (!(opt && opt.quiet === false)) { quietMem = { by: name, end: Date.now(), acc: 0 }; ls(QUIET, JSON.stringify(quietMem)); quietWatch(); }
+      if (!held || held.name !== name) return;
+      var h = held; held = null; bus.current = null; D.documentElement.removeAttribute('data-wt-event');
+      clearInterval(hbTimer); hbTimer = 0;
+      if (!(opt && opt.quiet === false)) quietStart(h.group, Date.now());   // тишина пишется ДО снятия блокировки: следующий держатель её увидит
+      var r = leaseRec(); if (r && r.tab === TAB) ls(LEASE, null);
+      if (h.rel) { try { h.rel(); } catch (e) { /* нет */ } }
+      if (h.ac) { try { h.ac.abort(); } catch (e) { /* нет */ } }
     },
-    quietLeft: quietLeft
+    held: function () { return held ? { name: held.name, inst: held.inst, group: held.group, mode: held.mode, since: held.since } : null; },
+    quietLeft: quietLeft,
+    locks: function () { return LOCKS; }
   };
   function seasonId() {   // единый идентификатор сезона; в режиме просмотра вне сезона — ближайший по календарю
     if (season) return season;
@@ -916,7 +1072,9 @@ var fixedDate = null;
         seasonId: seasonId, today: today, isDark: isDark, reducedMotion: function () { return !!RM.matches; }, phone: phone, pageName: pageName,
         holdSnow: function (on) { snowHeld = !!on; if (snowHeld) { setSnowMode(null); snowStop(); } else if (mounted) snowStart(); },   // пауза снега на время события
         snowMode: setSnowMode,                                   // временный режим снегопада (снежный шар); null — вернуть обычный
-        snowModeOn: function () { return !!snowMode; }
+        snowModeOn: function () { return !!snowMode; },
+        scope: makeScope,                                        // таймеры и обработчики модуля — только пока оформление включено (IA-04)
+        lendToggle: lendToggle                                   // общий выключатель — в слой модального события (IA-01)
       }
     };
     onMq(DARK, onTheme);
@@ -928,6 +1086,7 @@ var fixedDate = null;
     D.addEventListener('visibilitychange', function () {
       syncIdle();
       if (D.hidden) { snowStop(); sleighStop(); return; }
+      if (held) hb();                                              // вернулись на вкладку: продлить запись события сразу
       evaluate(); if (mounted) snowStart();
     });
     W.addEventListener('focus', function () { if (!D.hidden) evaluate(); });

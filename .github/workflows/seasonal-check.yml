@@ -1,9 +1,10 @@
-# Проверка наследования сезонного оформления MAZUNIN / EDU (итоговая приёмка 26.11.2026).
-# Каждая страница курса — ровно одна строка <!--winter:start-->…<!--winter:end--> перед </head> с верным путём; файлы модулей
-# на месте; в опубликованной сборке нет отладочного кода (?winter=1, демо); Гринч — только seminar-12*.
+# Проверка наследования сезонного оформления MAZUNIN / EDU (итоговая приёмка 26.11.2026; RC3 — ответ на независимый аудит, IA-05).
+# Каждая учебная страница курса (перечень course_pages — тот же код, что в kit/зимняя_тема/сезонные_страницы.py; включает
+# подкаталоги) — ровно одна строка <!--winter:start-->…<!--winter:end--> перед </head> с верным путём; файлы модулей на месте;
+# в опубликованной сборке нет отладочного кода (?winter=1, демо); Гринч — только seminar-12*.
 # Только чтение: не публикует, не меняет файлы, секреты не нужны. Красный статус = на сайт ушла страница без оформления —
 # исправить локально: bash _Каркас_Биология/инструменты/после_правок.sh и опубликовать заново.
-# Источник проверки — _Каркас_Биология/kit/зимняя_тема/ (зимняя_тема.py --проверка — та же логика локально).
+# Зелёный статус НЕ подтверждает выпуск целиком: точные SHA и указатель подмодуля сверяет проверка_после_публикации.sh (kit).
 name: Seasonal theme check
 # fresll/bio: исходная ветка main и публикуемая gh-pages (GitHub Pages; push в gh-pages запускает также Sync Biology to EDU).
 on:
@@ -22,23 +23,40 @@ jobs:
         env:
           PYTHONUTF8: "1"
         run: |
-          import pathlib, re, sys
-          # Проверка наследования сезонного оформления (MAZUNIN / EDU, приёмка 26.11.2026). Только чтение файлов.
+          import pathlib, re, subprocess, sys
+          # Проверка наследования сезонного оформления (MAZUNIN / EDU; RC3 — ответ на независимый аудит 26.11.2026, IA-05). Только чтение.
           BLOCK = re.compile(r'<!--winter:start-->(.*?)<!--winter:end-->', re.S)
           MODS = ['winter-theme.js', 'winter-theme.css', 'grinch.js', 'grinch.css', 'frozen-seminar.js', 'frozen-seminar.css',
                   'winter-snowglobe.js', 'winter-mitochondria.js']
           DEBUG = re.compile(r"location\.search|URLSearchParams|@dev\*/|/\*@prod|\[\[/?(dev|prod)\]\]")
           GRINCH = "pages: /^seminar-12(?:-route)?(?:\\.html)?$/"
+          # --- course_pages: начало ---
+          import pathlib
+
+
+          def course_pages(root, course):
+              """Все *.html курса в клоне (включая подкаталоги). Не входят: каталоги с точкой (.git, .github), node_modules;
+              в fresll/molbio (course='mb') — главная домена EDU (index.html и 404.html в корне) и подмодуль bio/ (это другой курс)."""
+              root = pathlib.Path(root)
+              out = []
+              for p in sorted(root.rglob('*.html')):
+                  rel = p.relative_to(root).parts
+                  if any(x.startswith('.') or x == 'node_modules' for x in rel[:-1]):
+                      continue
+                  if course == 'mb' and ((len(rel) > 1 and rel[0] == 'bio') or (len(rel) == 1 and rel[0] in ('index.html', '404.html'))):
+                      continue
+                  out.append(p)
+              return out
+          # --- course_pages: конец ---
+
 
           def check(root, course):
-              bad = []
-              if not (root / 'winter-theme.js').exists() and not any(BLOCK.search(p.read_text(encoding='utf-8')) for p in root.glob('*.html')):
-                  # оформления нет совсем: до выпуска, полный откат (--снять) или подмодуль bio/ ещё не синхронизирован — не ошибка
-                  print(f'::notice::{course} ({root}): сезонное оформление не подключено (до выпуска, откат или ожидание синхронизации)')
-                  return []
-              pages = sorted(root.glob('*.html'))
-              if course == 'mb':
-                  pages = [p for p in pages if p.name not in ('index.html', '404.html')] + [root / 'molbio' / 'index.html']
+              """Состояние курса: 'тема' (всё подключено), 'нет' (оформления нет совсем — до выпуска или полный откат), 'ошибка'."""
+              bad, pages = [], course_pages(root, course)
+              themed = [p for p in pages if BLOCK.search(p.read_text(encoding='utf-8'))]
+              if not (root / 'winter-theme.js').exists() and not themed:
+                  print(f'{course} ({root}): страниц {len(pages)}, сезонного оформления нет (до выпуска или полный откат)')
+                  return 'нет', []
               for p in pages:
                   s = p.read_text(encoding='utf-8'); f = BLOCK.findall(s)
                   rel = '../' * (len(p.relative_to(root).parts) - 1)
@@ -51,14 +69,12 @@ jobs:
                   if not f.exists(): bad.append(f'{root}: нет {m}')
                   elif m.endswith('.js') and 'bank' not in m and DEBUG.search(f.read_text(encoding='utf-8')):
                       bad.append(f'{f}: отладочный код в опубликованной сборке')
-              if GRINCH not in (root / 'winter-theme.js').read_text(encoding='utf-8'):
+              if (root / 'winter-theme.js').exists() and GRINCH not in (root / 'winter-theme.js').read_text(encoding='utf-8'):
                   bad.append(f'{root}: Гринч разрешён не только на семинаре № 12')
-              print(f'{course} ({root}): страниц {len(pages)}, расхождений {len(bad)}')
-              return bad
+              print(f'{course} ({root}): страниц {len(pages)}, с подключением {len(themed)}, расхождений {len(bad)}')
+              return ('ошибка' if bad else 'тема'), bad
 
-          bad = []
-          for spec in ['.:bio']:
-              path, course = spec.split(':')
-              bad += check(pathlib.Path(path), course)
+          state, bad = check(pathlib.Path('.'), 'bio')
           for b in bad: print('::error::' + b)
+          print(f'::notice::Биология: {state}; коммит {subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()}')
           sys.exit(1 if bad else 0)

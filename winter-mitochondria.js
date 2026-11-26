@@ -134,6 +134,7 @@
   W.EDUMascot = W.EDUMascot || MASCOT;   // основа персонажа для будущих сезонных образов (без побочных эффектов)
 
   var WT = W.EDUWinter, C = WT && WT.ctx;
+  function acq(n, o) { return C.events.acquire ? C.events.acquire(n, o) : Promise.resolve(false); }   // тема прежней версии (окно кэша) — событие не начинается
   if (!C || !C.events || W.__eduMito) return;
   W.__eduMito = true;
 
@@ -214,11 +215,13 @@
      2. Присутствие, жесты и безопасный момент
      ===================================================================== */
   var lastAct = Date.now(), lastGesture = 0, lastScroll = 0, pointerDown = false;
-  ['pointerdown', 'touchstart', 'mousedown'].forEach(function (t) { D.addEventListener(t, function (e) { if (E && E.btn && E.btn.contains(e.target)) return; lastAct = lastGesture = Date.now(); pointerDown = true; }, { capture: true, passive: true }); });
-  ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'mouseup'].forEach(function (t) { D.addEventListener(t, function () { pointerDown = false; lastGesture = Date.now(); }, { capture: true, passive: true }); });
-  D.addEventListener('keydown', function () { lastAct = Date.now(); }, { capture: true, passive: true });
-  W.addEventListener('scroll', function () { lastAct = lastScroll = Date.now(); if (E) onScroll(); }, { capture: true, passive: true });
-  W.addEventListener('wheel', function () { lastAct = lastScroll = Date.now(); }, { capture: true, passive: true });
+  var S = C.scope ? C.scope() : null;   // таймеры и обработчики модуля — только пока оформление включено (IA-04)
+  function listen(t, n, f, o) { if (S) S.listen(t, n, f, o); else t.addEventListener(n, f, o); }
+  ['pointerdown', 'touchstart', 'mousedown'].forEach(function (t) { listen(D, t, function (e) { if (E && E.btn && E.btn.contains(e.target)) return; lastAct = lastGesture = Date.now(); pointerDown = true; }, { capture: true, passive: true }); });
+  ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'mouseup'].forEach(function (t) { listen(D, t, function () { pointerDown = false; lastGesture = Date.now(); }, { capture: true, passive: true }); });
+  listen(D, 'keydown', function () { lastAct = Date.now(); }, { capture: true, passive: true });
+  listen(W, 'scroll', function () { lastAct = lastScroll = Date.now(); if (E) onScroll(); }, { capture: true, passive: true });
+  listen(W, 'wheel', function () { lastAct = lastScroll = Date.now(); }, { capture: true, passive: true });
   function isField(el) {
     if (!el || el.nodeType !== 1) return false;
     if (el.isContentEditable) return true;
@@ -641,7 +644,7 @@
     if (!E || E.step === 'out') return;
     if (Math.abs(W.scrollY - E.sy) > 28 || Math.abs(W.scrollX - E.sx) > 28) { if (E.reacted) E.bubble.classList.remove('is-on'); leave(true); }
   }
-  function finish(why) {
+  function finish(why, failed) {
     if (!E) return;
     var x = E;
     x.timers.forEach(clearTimeout); x.timers = [];
@@ -651,17 +654,24 @@
     E = null; phase = 'idle';
     lastEnd = { why: why, scenario: x.sc, kind: x.pl.kind, clicked: x.reacted, phrase: x.said, ms: Date.now() - x.t0 };
     diag('конец: ' + why);
-    C.events.release('mitochondria', x.demo || !CF.quietAfter ? { quiet: false } : undefined);
+    C.events.release('mitochondria', x.demo || !CF.quietAfter || failed ? { quiet: false } : undefined);   // несостоявшееся появление — без паузы
   }
   function hardStop(why) { if (E) finish(why); }
-  W.addEventListener('resize', function () { if (E && Date.now() - E.t0 > 150) hardStop('изменился размер окна'); });
-  W.addEventListener('orientationchange', function () { hardStop('поворот экрана'); });
-  D.addEventListener('visibilitychange', function () { if (D.hidden) hardStop('вкладка скрыта'); });
-  W.addEventListener('pagehide', function () { hardStop('уход со страницы'); });
+  listen(W, 'resize', function () { if (E && Date.now() - E.t0 > 150) hardStop('изменился размер окна'); });
+  listen(W, 'orientationchange', function () { hardStop('поворот экрана'); });
+  listen(D, 'visibilitychange', function () { if (D.hidden) hardStop('вкладка скрыта'); });
+  listen(W, 'pagehide', function () { hardStop('уход со страницы'); });
   C.events.on('change', function () { if (E && (!C.on() || C.paused())) hardStop('оформление выключено или пауза'); });
   function syncDark() { if (E) E.root.classList.toggle('mt-dark', C.isDark()); var v = D.querySelector('.mt-demo-view'); if (v) v.classList.toggle('mt-dark-page', C.isDark()); }
-  if (W.MutationObserver) new MutationObserver(syncDark).observe(D.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
-  try { W.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncDark); } catch (e) { /* старые браузеры */ }
+  (function () {   // наблюдение за темой страницы — тоже только пока оформление включено
+    var on = function () {
+      var mo = W.MutationObserver ? new MutationObserver(syncDark) : null, mql = null;
+      if (mo) mo.observe(D.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+      try { mql = W.matchMedia('(prefers-color-scheme: dark)'); mql.addEventListener('change', syncDark); } catch (e) { mql = null; }
+      return function () { if (mo) mo.disconnect(); if (mql) { try { mql.removeEventListener('change', syncDark); } catch (e) { /* нет */ } } };
+    };
+    if (S) S.add(on); else on();
+  })();
 
   /* =====================================================================
      5. Планировщик: сеанс, розыгрыш, случайный момент, частота
@@ -698,21 +708,30 @@
     if (Date.now() - lastPlaceTry < CF.placeEverySec * 1000) return;
     lastPlaceTry = Date.now();
     var ch = choose(null); if (!ch.pl) { if (ch.why !== lastSkip) diag('ждём: ' + ch.why); lastSkip = ch.why; return; }
-    if (!C.events.claim('mitochondria', CF.respectQuiet ? undefined : { ignoreQuiet: true })) { lastSkip = 'координатор занят'; return; }
     busy = true;
-    update(function (st) {
-      var s = st.sess, now = Date.now();
-      if (!s || s.res !== 'win' || s.done || blocked(st, now)) return null;
-      st.last = now; st.n = (st.n || 0) + 1; s.done = true; s.res = 'shown'; return st;   // факт показа — в момент старта
-    }).then(function (st) {
-      busy = false;
-      if (!st.sess || st.sess.res !== 'shown' || st.last < Date.now() - 5000 || unsafe()) { C.events.release('mitochondria', { quiet: false }); return; }
+    // RC3 (R-01): сначала общая блокировка события (одно на весь origin), затем свежая проверка частоты, момента и места,
+    // затем монтаж; метка показа пишется ТОЛЬКО после успешного монтажа — несостоявшееся появление лимит не расходует.
+    var no = function (why) { busy = false; C.events.release('mitochondria', { quiet: false }); if (why) diag(why); };
+    acq('mitochondria', CF.respectQuiet ? undefined : { ignoreQuiet: true }).then(function (ok) {
+      if (!ok) { busy = false; lastSkip = 'координатор занят'; return; }
+      var st = read(), s = st.sess;
+      if (!s || s.res !== 'win' || s.done || blocked(st, Date.now()) || unsafe()) { no(); return; }
       var again = choose(ch.pl.sc, { only: false });   // место — по свежему снимку (между поиском и стартом могла пройти доля секунды)
-      if (!again.pl) { C.events.release('mitochondria', { quiet: false }); diag('место исчезло'); return; }
-      begin(again.pl);
-    }, function () { busy = false; C.events.release('mitochondria', { quiet: false }); });
+      if (!again.pl) { no('место исчезло'); return; }
+      try { begin(again.pl); } catch (e) {
+        diag('появление не удалось: ' + (e && e.message || e));
+        if (E) finish('сбой монтажа', true); else C.events.release('mitochondria', { quiet: false });
+        try { Array.prototype.forEach.call(D.querySelectorAll('.mt-root'), function (n) { n.remove(); }); } catch (x) { /* нет */ }
+        busy = false; return;
+      }
+      if (!E) { busy = false; return; }
+      update(function (st2) {
+        var s2 = st2.sess; if (!s2 || s2.done) return null;
+        st2.last = Date.now(); st2.n = (st2.n || 0) + 1; s2.done = true; s2.res = 'shown'; return st2;   // факт показа — после появления
+      }).then(function () { busy = false; }, function () { busy = false; diag('хранилище недоступно'); });
+    }, function () { busy = false; });
   }
-  setInterval(tick, 2000);
+  if (S) { S.every(tick, 2000); S.add(function () { lastTick = Date.now(); }); } else setInterval(tick, 2000);
 
   /* =====================================================================
      6. Демонстрация (только локально, ?mito-demo=1) и программный интерфейс для проверки
