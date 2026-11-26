@@ -525,17 +525,28 @@
   /* ---------- ввод: стирание пальцем ---------- */
   function accept(e) { return e.pointerType === 'touch' || e.pointerType === 'pen' || (DEMO && e.pointerType === 'mouse' && (e.buttons & 1)); }
   function pt(e) { var r = ev.rect || (ev.rect = ev.root.getBoundingClientRect()); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; }
+  /* Фазы строго разделены (RC3, по итогам проверки на физическом iPhone): пока лёд растёт и ещё WIPE_DELAY_MS после окончания
+     роста, касания только отслеживаются (захват указателя, текущая точка) — ничего не стирают и не копятся; лёд формируется
+     полностью при любых прикосновениях. Затем стирание разрешено, и уже лежащий на экране палец стирает следующим же движением —
+     новым штрихом от своей текущей точки (без повторного касания). Escape, скрытая кнопка доступности, общий выключатель
+     и аварийное снятие действуют в любой фазе. */
+  var WIPE_DELAY_MS = 500;
+  function wipeOpen(E) { return phase === 'wiping' && E.wipeAt && Date.now() >= E.wipeAt; }
   function onDown(e) {
     var E = ev; if (!E || (phase !== 'freezing' && phase !== 'wiping')) return;
     if (!accept(e)) return;
     e.preventDefault(); E.hadPtr = true;
     try { E.cap.setPointerCapture(e.pointerId); } catch (x) { /* не критично */ }
-    var p = pt(e); E.ptrs[e.pointerId] = p; E.queue.push([p.x, p.y, p.x, p.y]); E.lastWipe = Date.now(); kick();
+    var p = pt(e);
+    if (!wipeOpen(E)) { p.hold = true; E.ptrs[e.pointerId] = p; return; }   // рост льда или пауза: только запомнить палец
+    E.ptrs[e.pointerId] = p; E.queue.push([p.x, p.y, p.x, p.y]); E.lastWipe = Date.now(); kick();
   }
   function onMove(e) {
     var E = ev; if (!E) return; var last = E.ptrs[e.pointerId]; if (!last) return;
     e.preventDefault();
     var list = e.getCoalescedEvents ? e.getCoalescedEvents() : null; if (!list || !list.length) list = [e];
+    if (!wipeOpen(E)) { var q = pt(list[list.length - 1]); q.hold = true; E.ptrs[e.pointerId] = q; return; }   // движение до разрешения не стирает
+    if (last.hold) { last = pt(list[0]); E.queue.push([last.x, last.y, last.x, last.y]); }   // палец лежал с фазы роста: новый штрих отсюда
     for (var i = 0; i < list.length; i++) { var p = pt(list[i]); E.queue.push([last.x, last.y, p.x, p.y]); last = p; }
     E.ptrs[e.pointerId] = last; E.lastWipe = Date.now(); kick();
   }
@@ -655,7 +666,7 @@
   function finishGrowth(E) {
     E.gM.setTransform(1, 0, 0, 1, 0, 0); E.gM.globalAlpha = 1; E.gM.fillStyle = '#000'; E.gM.fillRect(0, 0, E.Mg.width, E.Mg.height);
     E.dirty = true; composite(E);
-    if (phase === 'freezing') phase = 'wiping';
+    if (phase === 'freezing') { phase = 'wiping'; E.queue = []; E.wipeAt = Date.now() + WIPE_DELAY_MS; E.lastWipe = E.wipeAt; }   // стирание — после паузы; самотаяние считается от неё
   }
   function ui() { /* видимого интерфейса нет: доля очищенного считается только внутри (E.cleared / E.total) */ }
 
