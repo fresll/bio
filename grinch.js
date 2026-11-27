@@ -625,6 +625,7 @@
     var ended = false;
     var end = outroEnd = function () { if (ended) return; ended = true; outroEnd = null; removeVisual(u); finalLive.remove(); winning = false; C.events.release('grinch'); tickSoon(); };   // тишина — только отсюда: после финальной сцены
     setTimeout(end, Math.min(CFG.toast + 600, CFG.outroMax));   // реплика ~5,5 с, затем всё убрано; предохранитель — 7 с
+    if (!C.on()) end();   // RC4: оформление выключили между «Вернуть семинар» и началом финала — сцена не показывается
     quiz = null;
   }
   function removeVisual(u) { if (u && u.root && u.root.parentNode) u.root.remove(); if (ui === u) ui = null; }
@@ -670,7 +671,10 @@
       try {
         BANK = checkBank(b);
         if (!BANK) { dead = true; diag('банк не прошёл проверку — событие не запускается'); return; }
-        C.events.on('change', function () { if (!C.on() && ui && !winning) close('off'); else if (C.on()) tickSoon(); });
+        C.events.on('change', function () {
+          if (!C.on()) { if (outroEnd) outroEnd(); else if (ui && !winning) close('off'); }   // RC4 (P2 повторного аудита): выключение во время финала снимает его сразу
+          else tickSoon();
+        });
         C.events.on('theme', onTheme);
         listen(D, 'visibilitychange', function () {
           if (D.hidden) { dropTimer(); update(function (st) { var ch = false; if (st.owner === TAB) { st.owner = null; st.beat = 0; ch = true; } if (st.quiz && st.quiz.owner === TAB) { st.quiz.beat = 0; ch = true; } return ch ? st : null; }).catch(function () {}); }
