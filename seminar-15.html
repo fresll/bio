@@ -677,9 +677,20 @@ window.rnGl=function(code,id,label){var an=D.node&&D.node[id];if(!an||D.only)ret
  return'<p class="rn-gl"><a class="rn-gl-link" href="glossary.html?from='+code+'#'+an+'">'+label+'</a></p>';};
 window.rnGlList=function(code,ids,lab){if(D.only||!ids)return'';var o=[];ids.forEach(function(id){var an=D.node&&D.node[id];if(an)o.push('<a class="rn-gl-link" href="glossary.html?from='+code+'#'+an+'">'+String((lab&&lab[id])||id).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})+'</a>');});
  return o.length?'<p class="rn-gl">Словарь курса: '+o.join(', ')+'</p>':'';};
-function bar(){if(!code||document.getElementById('rn-bar'))return;var d=dest(code);if(!d)return;
+/* 27.11.2026 (семинар 10, пакет Г): та же полоса для переходов внутри страницы «Объяснений» — статья словаря или метода,
+   открытая из шага: страница вызывает window.rnInPage(текст, действие) или window.rnInPage(null); полоса возврата с другой
+   страницы (код from) при этом временно уступает место и возвращается, когда переход внутри страницы закончен */
+var inp=null;
+function unbar(){var o=document.getElementById('rn-bar');if(o)o.remove();document.documentElement.classList.remove('rn-on');}
+window.rnInPage=function(t,go){inp=t?{t:t,go:go}:null;unbar();if(inp)barIn();else bar();};
+function barIn(){var b=document.createElement('div');b.className='rn-bar';b.id='rn-bar';b.setAttribute('role','navigation');b.setAttribute('aria-label','Возврат');
+ var a=document.createElement('a');a.href='#';a.textContent=inp.t;a.onclick=function(e){e.preventDefault();var g=inp&&inp.go;if(g)g();};
+ var x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Убрать полосу возврата');x.title='Убрать';
+ x.onclick=function(){inp=null;unbar();};
+ b.appendChild(a);b.appendChild(x);document.body.appendChild(b);document.documentElement.classList.add('rn-on');}
+function bar(){if(!code||inp||document.getElementById('rn-bar'))return;var d=dest(code);if(!d)return;
  var b=document.createElement('div');b.className='rn-bar';b.id='rn-bar';b.setAttribute('role','navigation');b.setAttribute('aria-label','Возврат');
- var a=document.createElement('a');a.href=d.h;a.textContent=d.t;
+ var a=document.createElement('a');a.href=d.h;a.textContent=d.t;a.onclick=function(){ss.s('rn:ret',d.h);};
  var x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Убрать полосу возврата');x.title='Убрать';
  x.onclick=function(){b.remove();document.documentElement.classList.remove('rn-on');ss.r(KEY);code=null;
   try{var p=new URLSearchParams(location.search);if(p.has('from')){p.delete('from');var s=p.toString();history.replaceState(history.state,'',location.pathname+(s?'?'+s:'')+location.hash);}}catch(e){}};
