@@ -1,4 +1,4 @@
-/* MAZUNIN / EDU — пасхалка «Снежный шар» (Snow Globe) v1.0.
+/* MAZUNIN / EDU — пасхалка «Снежный шар» (Snow Globe) v1.1 (1.12.2026: доступ к датчику на iPhone/iPad, без «сна» до перезагрузки).
    Источник: _Каркас_Биология/kit/зимняя_тема/ (копии на сайтах обновляет зимняя_тема.py; руками не править).
    Загружается только зимней оболочкой (winter-theme.js) на страницах курсов «Биология» и «Молекулярная биология», если оформление
    включено (сезон 1.12–15.01, выбор посетителя), флаг WINTER_FEATURES.snowGlobe = true, нет prefers-reduced-motion, а у устройства
@@ -12,9 +12,12 @@
    Снег — тот же: холст, цикл кадров, спрайты и цвета темы winter-theme.js (режим EDUWinter.ctx.snowMode). Модуль только
    задаёт частицам движение; второго генератора снега нет. После события тема сама возвращает свои параметры.
 
-   Устройства: только смартфоны и планшеты (классификатор — тот же, что у «Замёрзшего семинара»), и только если браузер УЖЕ отдаёт
-   данные датчика движения. Разрешение на датчики модуль не запрашивает никогда (на iPhone/iPad Safari оно требует отдельного
-   согласия — без него событие просто не случается). Если за 6 с после подключения данных нет — обработчик снимается до перезагрузки.
+   Устройства: только смартфоны и планшеты (классификатор — тот же, что у «Замёрзшего семинара»). Android и другие браузеры, которые
+   отдают данные датчика без разрешения, — обработчик подключается сразу при загрузке. iPhone/iPad (браузер требует
+   DeviceMotionEvent.requestPermission по действию пользователя; решение владельца 1.12.2026) — запрос один раз при первом обычном
+   касании страницы (не ссылка, не поле ввода, не кнопка оформления, не во время другого события); отказ запоминается на сезон,
+   повторно не спрашиваем. Нет данных 6 с — обработчик снимается до следующего естественного повода (разрешение, возвращение на
+   вкладку, восстановление страницы из кэша, повторное включение оформления); опроса по таймеру нет.
 
    Частота: только реальное встряхивание (никаких случайных таймеров), не во время другого праздничного события и не раньше общего
    интервала тишины координатора; между завершёнными «шарами» — короткий перерыв (cooldownSec). Ограничения «раз за сезон» нет.
@@ -42,7 +45,9 @@
     shakeWindowMs: 1000,        // …за это окно — встряхивание (одиночный толчок, телефон положили или уронили на кровать — нет)
     shakePeaksActive: 2,        // во время события для повторного подъёма снега достаточно двух
     minPeakGapMs: 30,           // противоположный пик раньше — дребезг того же рывка
-    noDataSec: 6,               // нет данных датчика за это время — обработчик снимается (браузер не даёт доступа)
+    noDataSec: 6,               // нет данных датчика за это время — обработчик снимается до следующего повода (не навсегда)
+    askPermission: true,        // iPhone/iPad: запросить доступ к датчику при первом обычном касании (только где браузер этого требует)
+    askTries: 3,                // попыток за страницу, если браузер не принял касание как действие пользователя
     // событие
     cooldownSec: 20,            // после полного возвращения обычного снегопада следующий «шар» — не раньше
     calmSec: 12,                // покой после последнего встряхивания до возвращения обычного снегопада (10–15 с)
@@ -131,7 +136,7 @@
   }
   var device = classify(signals());
   var motionApi = typeof W.DeviceMotionEvent !== 'undefined';
-  var permissionApi = motionApi && typeof W.DeviceMotionEvent.requestPermission === 'function';   // есть requestPermission (iOS 13+; новые Chrome тоже) — модуль его не вызывает никогда
+  var permissionApi = motionApi && typeof W.DeviceMotionEvent.requestPermission === 'function';   // есть requestPermission (iOS 13+) — вызывается только если данных нет (раздел 2а)
 
   /* =====================================================================
      2. Датчик: встряхивание и наклон
@@ -171,7 +176,10 @@
     var last = peaks[peaks.length - 1], dir = { x: x / m, y: y / m, z: z / m };
     var same = last && (last.d.x * dir.x + last.d.y * dir.y + last.d.z * dir.z) > -0.2;
     if (last && (same || t - last.t < CF.minPeakGapMs)) {   // то же направление (или дребезг в пределах нескольких мс) — один пик
-      if (same && m > last.m) { last.m = m; last.d = dir; } last.t = t; return;
+      // время пика продлевает только отсчёт того же направления: иначе при энергичной тряске, когда ускорение не опускается ниже
+      // порога, каждый встречный отсчёт попадал в «дребезг» и встряхивание не распознавалось (исправлено 1.12.2026)
+      if (same) { if (m > last.m) { last.m = m; last.d = dir; } last.t = t; }
+      return;
     }
     peaks.push({ t: t, m: m, d: dir });
     var need = ev ? CF.shakePeaksActive : CF.shakePeaks;
@@ -208,7 +216,9 @@
         clearTimeout(noDataTimer);
         noDataTimer = setTimeout(function () {   // браузер не отдаёт данные (нет датчика, нет разрешения, небезопасный адрес)
           if (gotData) return;
-          motionState = 'недоступен'; diag('данных датчика нет — модуль спит до перезагрузки' + (permissionApi ? ' (доступ к датчику — по разрешению, модуль его не запрашивает)' : ''));
+          // обработчик снимается, но не навсегда: его снова ставит sync() по естественному поводу — разрешение получено (раздел 2а),
+          // вкладка снова видна, страница восстановлена из кэша, оформление включено снова; опроса по таймеру нет
+          motionState = 'нет данных'; diag('данных датчика нет — ждём разрешения или возвращения на страницу' + (permissionApi ? ' (доступ — по разрешению браузера)' : ''));
           listen(false);
         }, CF.noDataSec * 1000);
       }
@@ -216,6 +226,50 @@
       listening = false; clearTimeout(noDataTimer); peaks = []; lastSample = 0;
       W.removeEventListener('devicemotion', onMotion, { passive: true });
     }
+  }
+
+  /* =====================================================================
+     2а. Разрешение на датчик (iPhone/iPad: Safari и все браузеры iOS на WebKit) — решение владельца 1.12.2026.
+         Запрос — только если браузер этого требует (есть DeviceMotionEvent.requestPermission) и данных датчика нет; только из
+         обработчика обычного касания (touchend без прокрутки или click) — иначе браузер отклонит вызов (transient user activation).
+         Не при касании ссылки (уход со страницы), поля ввода, кнопки «Зимнее оформление», не во время другого события и диалога.
+         Один запрос на страницу; согласие не сохраняется (доказательство доступа — только пришедшие данные), отказ запоминается
+         до конца сезона — больше не спрашиваем. Обойти разрешение браузера нельзя и не пытаемся.
+     ===================================================================== */
+  var PERM_KEY = 'edu-snowglobe-motion';
+  var perm = permissionApi ? 'не запрошено' : 'не требуется', permBusy = false, permTries = 0, tapStart = null;
+  function seasonKey() { try { return String(C.seasonId ? C.seasonId() : ''); } catch (e) { return ''; } }
+  function refused() { try { return W.localStorage.getItem(PERM_KEY) === 'denied:' + seasonKey(); } catch (e) { return false; } }
+  function mayAsk() {
+    return CF.askPermission && permissionApi && device.ok && !DEMO && !gotData && !permBusy && perm !== 'разрешено' && perm !== 'отказано' &&
+      permTries < CF.askTries && eligible() && !refused();
+  }
+  function naturalTap(e) {   // обычное касание страницы, при котором системное окно разрешения никому не помешает
+    var t = e.target; if (t && t.nodeType !== 1) t = t.parentElement;
+    if (t && t.closest && t.closest('a[href],.wt-btn,select,[contenteditable],dialog,[role=dialog],[role=alertdialog]')) return false;
+    if (isField(t) || isField(D.activeElement)) return false;
+    if (C.events.current) return false;   // Гринч, «Замёрзший семинар», «Митохондрия» и др. — не мешать
+    var l = C.events.lease && C.events.lease(); if (l && l.name !== 'snowGlobe') return false;
+    return !(D.fullscreenElement || D.webkitFullscreenElement || D.querySelector('dialog[open]'));
+  }
+  function askMotion(e) {
+    if (!mayAsk() || !naturalTap(e)) return;
+    permBusy = true; permTries++; perm = 'запрос';
+    var p;
+    try { p = W.DeviceMotionEvent.requestPermission(); } catch (err) { p = Promise.reject(err); }   // вызов — синхронно в обработчике касания
+    Promise.resolve(p).then(function (r) {
+      permBusy = false;
+      if (r === 'granted') { perm = 'разрешено'; diag('разрешение на датчик получено'); listen(false); sync(); }   // подключить заново и ждать данные
+      else {
+        perm = 'отказано'; diag('в доступе к датчику отказано — до конца сезона не спрашиваем');
+        try { W.localStorage.setItem(PERM_KEY, 'denied:' + seasonKey()); } catch (err2) { /* нет хранилища — не спросим до перезагрузки */ }
+      }
+    }, function (err) { permBusy = false; perm = 'не запрошено'; diag('браузер не принял запрос разрешения (нужно касание)', err); });
+  }
+  function onTapStart(e) { var t = e.touches && e.touches.length === 1 ? e.touches[0] : null; tapStart = t ? { x: t.clientX, y: t.clientY, t: now() } : null; }
+  function onTapEnd(e) {   // касание без прокрутки и долгого удержания
+    var s = tapStart, c = e.changedTouches && e.changedTouches[0]; tapStart = null;
+    if (s && c && Math.abs(c.clientX - s.x) < 12 && Math.abs(c.clientY - s.y) < 12 && now() - s.t < 1000) askMotion(e);
   }
 
   /* =====================================================================
@@ -482,6 +536,11 @@
   if (S) S.add(function () { return function () { finishNow('оформление выключено'); listen(false); clearTimeout(hiddenTimer); hiddenTimer = 0; }; });
   listenS(D, 'pointerdown', function () { pointerDown = true; }, { capture: true, passive: true });
   ['pointerup', 'pointercancel'].forEach(function (n) { listenS(D, n, function () { pointerDown = false; }, { capture: true, passive: true }); });
+  if (permissionApi && CF.askPermission && device.ok && !DEMO) {   // раздел 2а: только там, где браузер требует разрешения; компьютеры — никогда
+    listenS(D, 'touchstart', onTapStart, { capture: true, passive: true });
+    listenS(D, 'touchend', onTapEnd, { capture: true, passive: true });
+    listenS(D, 'click', askMotion, { capture: true, passive: true });
+  }
   listenS(D, 'visibilitychange', function () {
     if (D.hidden) {
       listen(false); peaks = [];
@@ -511,7 +570,7 @@
           walls: ev && ev.W ? (function () { var fl = ev.P.filter(function (p) { return !p.rest; }); if (!fl.length) return 0; return +(fl.filter(function (p) { return p.x < ev.W * 0.1 || p.x > ev.W * 0.9; }).length / fl.length).toFixed(3); })() : 0,
           spread: ev && ev.W ? (function () { var c = [0, 0, 0, 0, 0], fl = ev.P.filter(function (p) { return !p.rest; }); fl.forEach(function (p) { c[Math.min(4, Math.floor(p.x / ev.W * 5))]++; }); return c; })() : null, pile: ev ? Math.round(Math.max.apply(null, Array.prototype.slice.call(ev.pile)) * ev.pileK) : 0,
           melt: ev ? ev.melt : 0, cap: ev ? ev.cap : peakCount(), avgMs: ev ? ev.avgMs : 0, trimmed: ev ? ev.trimmed : 0,
-          tilt: { x: +tiltDir.x.toFixed(3), y: +tiltDir.y.toFixed(3) }, listening: listening, motion: motionState, permissionApi: permissionApi,
+          tilt: { x: +tiltDir.x.toFixed(3), y: +tiltDir.y.toFixed(3) }, listening: listening, motion: motionState, permissionApi: permissionApi, permission: perm, permTries: permTries,
           stats: STATS, last: STATS.last, unsafe: unsafe(), mode: C.snowModeOn(), coordinator: C.events.current };
       },
       diag: function () { return diagLog.slice(); },
