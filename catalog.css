@@ -138,3 +138,26 @@ body.cat .mini-art [fill="#DCEBF5"]{fill:var(--sc-soft)}
 body.cat .mini-art [fill="#F4F8FB"]{fill:var(--sc-soft-2)}
 body.cat .mini-art [fill="#E62E29"]{fill:var(--sc-acc-2)}
 body.cat .mini-art [stroke="#E62E29"]{stroke:var(--sc-acc-2)}
+
+/* 30.11.2026 (автор): миниатюры разделов без внешней рамки — остаётся сам рисунок (клетка, схема); фон под рисунком = фон карточки,
+   поэтому и в тёмной теме не видно прямоугольника. Карточки одного ряда выровнены по строкам: номер, название, текст с рисунком,
+   примечание, кнопки — на одной высоте у соседних карточек (subgrid; без поддержки — прежняя раскладка). */
+body.cat .tile .mini-art{border:0;padding:0;border-radius:0;background:var(--c-paper);--sc-bg:var(--c-paper)}
+@supports (grid-template-rows:subgrid){
+ body.cat .catalog>.tile{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 5;row-gap:0}
+ body.cat .catalog>.tile>.kick{grid-row:1}
+ body.cat .catalog>.tile>h2{grid-row:2;align-self:start}
+ body.cat .catalog>.tile>.inside{grid-row:3}
+ body.cat .catalog>.tile>.status{grid-row:4;align-self:start}
+ body.cat .catalog>.tile>.actions{grid-row:5;align-self:start;margin-top:0}
+ body.cat .catalog>.tile>.inside>.mini{align-self:start}
+ body.cat .catalog>.tile>.inside>p{align-self:center}
+ @media (min-width:761px) and (max-width:1000px){   /* две колонки карточек, текст над рисунком: текст и рисунок — общие строки ряда */
+  body.cat .catalog>.tile{grid-row:span 6}
+  body.cat .catalog>.tile>.inside{grid-row:3/span 2;grid-template-rows:subgrid}
+  body.cat .catalog>.tile>.inside>p{grid-row:1;align-self:start}
+  body.cat .catalog>.tile>.inside>.mini{grid-row:2}
+  body.cat .catalog>.tile>.status{grid-row:5}
+  body.cat .catalog>.tile>.actions{grid-row:6}
+ }
+}
