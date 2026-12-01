@@ -874,12 +874,16 @@ var fixedDate = null;
   function lsOk() { try { W.localStorage.setItem('__edu_w', '1'); W.localStorage.removeItem('__edu_w'); return true; } catch (e) { return false; } }
   function present() { return (D.hasFocus && D.hasFocus()) || Date.now() - lastAct < 120000; }
   var quietMem = null, lastAct = Date.now(), qTimer = 0;
-  function quietRead() { var q = jget(QUIET) || quietMem; return q && typeof q.end === 'number' && typeof q.acc === 'number' ? q : null; }
+  /* 1.12.2026 (решение владельца): «Снежный шар» запускается встряхиванием телефона — он не начинает и не продлевает общую паузу;
+     пауза — только после самостоятельно активируемых событий (Гринч, «Замёрзший семинар», митохондрия). Запись паузы от шара,
+     оставшаяся в браузере от прежней версии, не учитывается. Ограничения частоты самих событий и запрет одновременных — без изменений. */
+  var QUIET_FREE = { snowGlobe: true };
+  function quietRead() { var q = jget(QUIET) || quietMem; return q && typeof q.end === 'number' && typeof q.acc === 'number' && !QUIET_FREE[q.by] ? q : null; }
   function quietLeft(group) {   // секунды тишины, которые ещё нужны событию группы group (0 — можно)
     var q = quietRead(); if (!q || q.by === group || Date.now() - q.end > 864e5) return 0;
     return Math.max(0, CONFIG.eventQuietMin * 60 - q.acc);
   }
-  function quietStart(group, end) { quietMem = { by: group, end: end, acc: 0, t: end }; ls(QUIET, JSON.stringify(quietMem)); quietWatch(); }
+  function quietStart(group, end) { if (QUIET_FREE[group]) return; quietMem = { by: group, end: end, acc: 0, t: end }; ls(QUIET, JSON.stringify(quietMem)); quietWatch(); }
   function accrue() {   // один такт зачёта тишины: по общей оси времени, атомарно между вкладками (Web Lock), где он есть
     var run = function () {
       var q = quietRead(), now = Date.now(); if (!q || q.acc >= CONFIG.eventQuietMin * 60 || now - q.end > 864e5) return;
