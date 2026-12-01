@@ -1049,7 +1049,7 @@ var fixedDate = null;
       when: function () { return (navigator.maxTouchPoints || 0) > 0; } },
     // «Снежный шар»: все страницы курсов, где есть оформление; файл загружается только там, где есть сенсорный ввод и датчик движения
     // (окончательное решение об устройстве и о данных датчика — в самом модуле); демо-параметр работает только на локальных адресах
-    { flag: 'snowGlobe', src: 'winter-snowglobe.js?v=20261201', pages: /^/,   // ?v= — версия файла: после правки модуля браузер не берёт старый из кэша
+    { flag: 'snowGlobe', src: 'winter-snowglobe.js?v=20261201b', pages: /^/,   // ?v= — версия файла: после правки модуля браузер не берёт старый из кэша
       when: function () { return !RM.matches && (((navigator.maxTouchPoints || 0) > 0 && typeof W.DeviceMotionEvent !== 'undefined')); } },
     // «Митохондрия в шапочке»: все страницы курсов, где есть оформление; частота, безопасный момент и место — в самом модуле
     { flag: 'mitochondria', src: 'winter-mitochondria.js', pages: /^/ }

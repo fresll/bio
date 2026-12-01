@@ -112,6 +112,16 @@
 .gr-btn[disabled] { opacity: .6; cursor: default; }
 .gr-btn.gr-back { background: var(--gr-ok-line); border-color: var(--gr-ok-line); color: #fff; }
 .gr-dark .gr-btn.gr-back { color: #06200f; }
+/* 1.12.2026: тёмная тема «Объяснений» задаёт фон всем кнопкам правилом «:root:not([data-theme="light"]) button» (специфичность 0,2,1) —
+   оно перебивало фон кнопок Гринча («Следующий вопрос» / «Вернуть семинар» не видны, нет подложки верного/неверного ответа).
+   Те же фоновые значения, что выше, с удвоенным классом корня (0,3,0 и выше); порядок правил между собой прежний. */
+.gr-root.gr-root .gr-opt { background: var(--gr-btn); }
+.gr-root.gr-root .gr-opt:hover { background: var(--gr-btn-h); }
+.gr-root.gr-root .gr-opt[aria-disabled="true"]:hover { background: var(--gr-btn); }
+.gr-root.gr-root .gr-opt.gr-no { background: var(--gr-no-bg); }
+.gr-root.gr-root .gr-opt.gr-ok { background: var(--gr-ok-bg); }
+.gr-root.gr-root .gr-btn { background: var(--gr-acc); }
+.gr-root.gr-root .gr-btn.gr-back { background: var(--gr-ok-line); }
 
 .gr-sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
