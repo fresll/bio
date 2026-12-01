@@ -2743,7 +2743,10 @@ if (typeof practiceRow === 'function') { const _prow = practiceRow;
 /* запуск (v1.8: без #шаг в адресе открывается тот шаг, на котором читатель остановился) */
 (function () {
   const h = location.hash.slice(1), L = store.last ? Object.assign({}, store.last) : null;
-  const fresh = !!(L && L.id && Date.now() - (L.t || 0) < LAST_TTL);
+  /* 01.12.2026: переход по ссылке с другой страницы сайта (раздел, главная, практикум) открывает начальную страницу;
+     место чтения восстанавливается при перезагрузке, возврате в приложение и открытии не со страниц сайта */
+  const byLink = (() => { try { const n = performance.getEntriesByType('navigation')[0], r = document.referrer ? new URL(document.referrer) : null; return !!(r && r.origin === location.origin && r.pathname !== location.pathname && (!n || n.type === 'navigate')); } catch (e) { return false; } })();
+  const fresh = !byLink && !!(L && L.id && Date.now() - (L.t || 0) < LAST_TTL);
   if (!h && fresh && L.id !== 'home') { try { history.replaceState(null, '', '#' + L.id); } catch (e) {} navigate(L.id); }
   else navigate(h || 'home');
   if (fresh && L.y > 0 && (h || L.id) === L.id) { [0, 150, 500].forEach(ms => setTimeout(() => window.scrollTo({top: L.y, behavior: 'instant'}), ms)); }
