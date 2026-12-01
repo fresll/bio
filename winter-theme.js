@@ -32,6 +32,7 @@
     previewKey: 'edu-winter-preview',
     sleighKey: 'edu-winter-sleigh',
     flakes: { full: [48, 20], section: [26, 12], light: [12, 7] },  // [широкий экран, телефон]
+    snowLevel: 'full',               // 1.12.2026 (решение владельца): обычный снег на всех страницах — как на главной курса (плотность, крупные снежинки, вся ширина экрана); уровни full/section/light прочего декора не меняются
     bigShare: 0.1,                   // крупные переднеплановые снежинки на главных (≈10 %)
     rareEvery: [25, 40],             // особая «молекулярная» снежинка — 1 из 25–40 новых
     sleighFirst: [20, 40],           // первый проезд через 20–40 с на главной
@@ -434,13 +435,13 @@ var fixedDate = null;
     }, 4);
     return out;
   }
-  function counts() { var c = CONFIG.flakes[LV] || CONFIG.flakes.light, n = phone() ? c[1] : c[0]; var low = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2); return Math.round(n * (low ? 0.6 : 1)); }
+  function counts() { var c = CONFIG.flakes[CONFIG.snowLevel || LV] || CONFIG.flakes.light, n = phone() ? c[1] : c[0]; var low = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2); return Math.round(n * (low ? 0.6 : 1)); }
   function newFlake(f, top) {
     f = f || {};
     var z = Math.pow(Math.random(), 0.8);       // глубина: дальние мельче и медленнее
     spawnCount++;
     var rare = spawnCount >= nextRare && !flakes.some(function (o) { return o.k === 'mol'; });
-    var big = !rare && LV === 'full' && Math.random() < CONFIG.bigShare;
+    var big = !rare && (CONFIG.snowLevel || LV) === 'full' && Math.random() < CONFIG.bigShare;
     STATS.all++; if (rare) STATS.rare++; if (big) STATS.big++;
     if (rare) { spawnCount = 0; nextRare = Math.round(rnd(CONFIG.rareEvery[0], CONFIG.rareEvery[1])); }
     if (big) {   // крупная переднеплановая: 13–18 px (телефон 10–14), быстрее, плавно вращается
@@ -658,7 +659,7 @@ var fixedDate = null;
     var study = $('body.cat .catalog') || $('body.cat .cards') || $('body.cat .goal');
     zone.hb = study ? rectDoc(study).t : (hdr ? rectDoc(hdr).b : 0);
     zone.maxS = 0;
-    if (LV === 'light') {   // внутренние страницы: снег только в свободных полях за учебной колонкой
+    if (LV === 'light' && !CONFIG.snowLevel) {   // (до 1.12.2026) внутренние страницы: снег только в свободных полях за учебной колонкой; теперь — по всей ширине, над колонкой приглушён (zone.fade)
       var cont = $('.shell main') || $('main') || $('.wrap'), mgL = 0, mgR = 0;
       if (cont) { var rr = cont.getBoundingClientRect(), cs = getComputedStyle(cont); mgL = rr.left + (parseFloat(cs.paddingLeft) || 0); mgR = vw - rr.right + (parseFloat(cs.paddingRight) || 0); }
       var sl = Math.min(72, mgL - 2), sr = Math.min(72, mgR - 2), strips = [];
