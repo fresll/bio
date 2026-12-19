@@ -712,7 +712,7 @@
     // RC3 (R-01): сначала общая блокировка события (одно на весь origin), затем свежая проверка частоты, момента и места,
     // затем монтаж; метка показа пишется ТОЛЬКО после успешного монтажа — несостоявшееся появление лимит не расходует.
     var no = function (why) { busy = false; C.events.release('mitochondria', { quiet: false }); if (why) diag(why); };
-    acq('mitochondria', CF.respectQuiet ? undefined : { ignoreQuiet: true }).then(function (ok) {
+    acq('mitochondria', { ignoreQuiet: !CF.respectQuiet, onLost: function () { hardStop('прервано приоритетным событием'); } }).then(function (ok) {   // 18.12.2026: «Полночный салют» прерывает появление
       if (!ok) { busy = false; lastSkip = 'координатор занят'; return; }
       var st = read(), s = st.sess;
       if (!s || s.res !== 'win' || s.done || blocked(st, Date.now()) || unsafe()) { no(); return; }

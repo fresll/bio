@@ -293,6 +293,7 @@
     }
     if (DEMO) return '';
     if (CF.respectQuiet && C.events.quietLeft && C.events.quietLeft('snowGlobe') > 0) return 'пауза после другого события';
+    if (C.events.quietStrict && C.events.quietStrict('snowGlobe') > 0) return 'пауза после салюта';   // 18.12.2026: после салюта 15 минут ждут все
     var last = Math.max(lastEnd, +sget(CD_KEY) || 0, 0);
     if (Date.now() - last < CF.cooldownSec * 1000 && last > 0) return 'перерыв после прошлого шара';
     if (pointerDown) return 'идёт жест на экране';
@@ -489,7 +490,7 @@
     if (why) { STATS.ignored++; STATS.last = why; diag('встряхивание пропущено: ' + why); return why; }
     // RC3: захват общей блокировки события (одно на весь origin); пока событие другой вкладки держит её — шар не начинается
     var st = starting = { I: I };
-    acq('snowGlobe', DEMO || !CF.respectQuiet ? { ignoreQuiet: true } : undefined).then(function (ok) {
+    acq('snowGlobe', { ignoreQuiet: DEMO || !CF.respectQuiet, onLost: function () { finishNow('прервано приоритетным событием'); } }).then(function (ok) {   // 18.12.2026: «Полночный салют» прерывает шар
       starting = null;
       if (!ok) { STATS.ignored++; STATS.last = 'координатор занят'; diag('встряхивание пропущено: координатор занят'); return; }
       var why2 = unsafe();

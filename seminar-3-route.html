@@ -228,6 +228,90 @@ button.primary:hover,button[aria-pressed=true]:hover{background:var(--u-ui-2)}
 :root:not([data-theme="light"]) :is(main svg){--ink:#152c45;--blue:#145c96;--navy:#103a61;--muted:#50657a;--line:#d4dfe9;--paper:#f4f6f8;--teal:#007b72;--amber:#8a5119;--red:#ae3347;--wash:#eaf2f9;--orange:#c3662f;--u-blue:#0090D0;--u-red:#E62E29;--u-ui:#006CA3;--u-ui-2:#00507A;--u-soft:#E2F0F8;--surface:#fff;color-scheme:light;color:#152c45}
 :root:not([data-theme="light"]) .widget svg{background:#fff;border-color:#2E3A46}
 }
+/*night:start — копия тёмных правил выше для data-theme="dark"; ставит ночная_тема_объяснений.py*/
+@media screen{
+:root[data-theme="dark"]{--ink:#E4E9EF;--blue:#5AB4E8;--navy:#9FD0F0;--muted:#A3AFBC;--line:#2E3A46;--paper:#0D1217;--teal:#3FC1AE;--amber:#E0A260;--red:#FF7A7A;--wash:#16242F;--orange:#EC9A62;--u-blue:#3DB0E6;--u-red:#FF5A52;--u-ui:#4DB6EA;--u-ui-2:#0E3A55;--u-soft:#0E2B3B;color-scheme:dark;--surface:#151C23}
+:root[data-theme="dark"] button:focus-visible,:root[data-theme="dark"] a:focus-visible,:root[data-theme="dark"] input:focus-visible,:root[data-theme="dark"] select:focus-visible,:root[data-theme="dark"] summary:focus-visible{outline:3px solid #D88F64}
+:root[data-theme="dark"] button{background:#151C23}
+:root[data-theme="dark"] button:hover{background:#151C23}
+:root[data-theme="dark"] .skip{background:#151C23}
+:root[data-theme="dark"] .toolbar{background:#151C23}
+:root[data-theme="dark"] .progress{background:#151C23}
+:root[data-theme="dark"] .card{background:#151C23}
+:root[data-theme="dark"] .hero .primary{background:#151C23;border-color:#4C4C4C}
+:root[data-theme="dark"] .mechanism div:before{background:#1C3F37;color:#A5E9E2}
+:root[data-theme="dark"] .widget{background:#172B3C;border:1px solid #325067}
+:root[data-theme="dark"] .widget .status{border:1px solid #334E66;background:#151C23}
+:root[data-theme="dark"] .controls select{background:#151C23;border:1px solid #324E67}
+:root[data-theme="dark"] .result{background:#151C23}
+:root[data-theme="dark"] .metrics div{background:#151C23}
+:root[data-theme="dark"] .quiz{background:#151C23;border:1px solid #3A5F4E}
+:root[data-theme="dark"] .answers button{background:#151C23}
+:root[data-theme="dark"] .answers button.correct{background:#193B2C}
+:root[data-theme="dark"] .answers button.wrong{background:#3B1616}
+:root[data-theme="dark"] .answers button.correct:hover{background:#193B2C}
+:root[data-theme="dark"] .answers button.wrong:hover{background:#3B1616}
+:root[data-theme="dark"] .feedback{background:#151C23}
+:root[data-theme="dark"] table{background:#151C23}
+:root[data-theme="dark"] th{background:#1A3245}
+:root[data-theme="dark"] .mini{background:#151C23}
+:root[data-theme="dark"] .path .node{background:#151C23;border:1px solid #325167}
+:root[data-theme="dark"] .answer-notes{background:#151C23}
+@media(max-width:760px){:root[data-theme="dark"] .sidebar{background:#151C23}}
+:root[data-theme="dark"] .brand-logo{background:#151C23}
+:root[data-theme="dark"] .kv div{background:#151C23}
+:root[data-theme="dark"] .lvl{background:#151C23}
+:root[data-theme="dark"] .lvl0{border-color:#424D57}
+:root[data-theme="dark"] .lvl1{background:#182F3F}
+:root[data-theme="dark"] .lvl2{background:#1D394C}
+:root[data-theme="dark"] .lvlx{border-color:#424D57}
+:root[data-theme="dark"] .practice-row{background:#151C23}
+:root[data-theme="dark"] .practice-link.alt{background:#151C23}
+:root[data-theme="dark"] .practice-link.alt:hover{background:#151C23}
+:root[data-theme="dark"] .jump a{background:#151C23}
+:root[data-theme="dark"] .jump a:hover{background:#151C23}
+@keyframes flash{0%,40%{background:#4A3E1C}100%{background:transparent}}
+:root[data-theme="dark"] table.plain th[scope=row]{background:#151C23}
+:root[data-theme="dark"] table.plain tr.sel th,:root[data-theme="dark"] table.plain tr.sel td{background:#172C3D}
+:root[data-theme="dark"] table.plain tr.sel th[scope=row]{background:#1A3344}
+:root[data-theme="dark"] .stage{border:1px solid #325067;background:#151C23}
+:root[data-theme="dark"] .stage select{background:#151C23;border:1px solid #324E67}
+:root[data-theme="dark"] .tag{border:1px solid #334E66;background:#151C23}
+:root[data-theme="dark"] tr.miss th,:root[data-theme="dark"] tr.miss td{background:#3A2B16}
+:root[data-theme="dark"] .no-color tr.miss th,:root[data-theme="dark"] .no-color tr.miss td{background:#151C23}
+:root[data-theme="dark"] .all-seminars{color:var(--u-ui,#A5D2E9)}
+:root[data-theme="dark"] .mx td.mx-sel{background:#483C1B}
+:root[data-theme="dark"] .qbars{background:#151C23}
+:root[data-theme="dark"] .qb-t{background:#151C23;border:1px solid #354E64}
+:root[data-theme="dark"] .sidebar button .lvl{border:1px solid #674D32;color:#E9BFA5;background:#3A2816}
+:root[data-theme="dark"] .sidebar button.active .lvl{border-color:#674E32}
+:root[data-theme="dark"] .top{background:#151C23}
+:root[data-theme="dark"] .hero .primary{background:#151C23;border-color:#4C4C4C}
+:root[data-theme="dark"] .hero button.primary:hover,:root[data-theme="dark"] .hero button.primary:focus-visible{background:#192F42;border-color:#4C4C4C}
+:root[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+:root[data-theme="dark"] .top{background:#111921;color:var(--ink)}
+:root[data-theme="dark"] .brand,:root[data-theme="dark"] .version{color:#7CCAF0}
+:root[data-theme="dark"] .brand strong{color:#E4E9EF}
+:root[data-theme="dark"] a{color:#6CC4F0}
+:root[data-theme="dark"] .primary,:root[data-theme="dark"] button[aria-pressed=true],:root[data-theme="dark"] .practice-link,:root[data-theme="dark"] .toolbar a.seminar-back,:root[data-theme="dark"] .lvl3{background:#1D6A9E;border-color:#1D6A9E;color:#fff}
+:root[data-theme="dark"] button.primary:hover,:root[data-theme="dark"] button[aria-pressed=true]:hover,:root[data-theme="dark"] .practice-link:hover,:root[data-theme="dark"] .toolbar a.seminar-back:hover{background:#2A80BA;border-color:#2A80BA}
+:root[data-theme="dark"] .practice-link.alt{background:var(--surface);color:#6CC4F0}
+:root[data-theme="dark"] .hero{background:#0E3550;color:#fff}
+:root[data-theme="dark"] .hero .primary{background:#E4E9EF;color:#0E3550;border-color:#E4E9EF}
+:root[data-theme="dark"] .hero button.primary:hover,:root[data-theme="dark"] .hero button.primary:focus-visible{background:#fff;color:#0E3550;border-color:#fff}
+:root[data-theme="dark"] .sidebar button.active{background:#1D4E72;color:#fff}
+:root[data-theme="dark"] .answers button.correct,:root[data-theme="dark"] .answers button.wrong{color:var(--ink)}
+:root[data-theme="dark"] .answers button.correct{border-color:var(--teal)}
+:root[data-theme="dark"] .answers button.wrong{border-color:var(--red)}
+:root[data-theme="dark"] .search,:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:var(--surface);color:var(--ink);border-color:#3A4754}
+:root[data-theme="dark"] .practice-row a:not(.practice-link){color:#6CC4F0}
+:root[data-theme="dark"] .practice-link.alt{color:#6CC4F0}
+:root[data-theme="dark"] button:hover,:root[data-theme="dark"] .jump a:hover,:root[data-theme="dark"] .practice-link.alt:hover{background:#1C2833}
+:root[data-theme="dark"] .sidebar button:hover{background:#1C2833}
+:root[data-theme="dark"] :is(main svg){--ink:#152c45;--blue:#145c96;--navy:#103a61;--muted:#50657a;--line:#d4dfe9;--paper:#f4f6f8;--teal:#007b72;--amber:#8a5119;--red:#ae3347;--wash:#eaf2f9;--orange:#c3662f;--u-blue:#0090D0;--u-red:#E62E29;--u-ui:#006CA3;--u-ui-2:#00507A;--u-soft:#E2F0F8;--surface:#fff;color-scheme:light;color:#152c45}
+:root[data-theme="dark"] .widget svg{background:#fff;border-color:#2E3A46}
+}
+/*night:end*/
 </style>
 <style>
 /* пакет 5 (20.11.2026): телефон — подписи < 7 px скрыты до увеличения; ширина увеличенной схемы — по самой мелкой подписи (≥ 11 px) */
