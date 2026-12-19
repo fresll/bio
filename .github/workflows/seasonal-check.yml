@@ -27,7 +27,7 @@ jobs:
           # Проверка наследования сезонного оформления (MAZUNIN / EDU; RC3 — ответ на независимый аудит 26.11.2026, IA-05). Только чтение.
           BLOCK = re.compile(r'<!--winter:start-->(.*?)<!--winter:end-->', re.S)
           MODS = ['winter-theme.js', 'winter-theme.css', 'grinch.js', 'grinch.css', 'frozen-seminar.js', 'frozen-seminar.css',
-                  'winter-snowglobe.js', 'winter-mitochondria.js']
+                  'winter-snowglobe.js', 'winter-mitochondria.js', 'winter-salute.js']
           DEBUG = re.compile(r"location\.search|URLSearchParams|@dev\*/|/\*@prod|\[\[/?(dev|prod)\]\]")
           GRINCH = "pages: /^seminar-12(?:-route)?(?:\\.html)?$/"
           # --- course_pages: начало ---
