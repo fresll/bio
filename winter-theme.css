@@ -2,7 +2,7 @@
    Источник: _Каркас_Биология/kit/зимняя_тема/ (копии на сайтах обновляет зимняя_тема.py; руками не править).
    Все правила действуют только при html.wt-on; вне сезона и при выключенной теме файл ничего не меняет
    (файл вообще подключается скриптом только в сезон). --wt-loaded — признак для скрипта, что стили применились. */
-:root{--wt-loaded:1}
+:root{--wt-loaded:1;--wt-scene:1}
 
 html.wt-on{
   --wt-snow-1:#8FB6D0; --wt-snow-2:#DDECF5; --wt-snow-3:#FFFFFF;
@@ -87,3 +87,24 @@ html.wt-idle .wt-bulb{animation-play-state:paused}   /* вкладка скры�
 .wt-btn-tb svg{width:15px;height:15px}
 .wt-btn-fix{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:5;padding:6px;border-radius:8px;border:1px solid rgba(120,140,160,.45);background:rgba(255,255,255,.85);color:#1F2A36}
 .wt-btn .wt-flake{color:currentColor}
+
+/* --- объёмная сцена на главной курса (22.12.2026; html.wt-3d ставит winter-theme.js, рисует winter-scene.js) --- */
+.wt-scene{position:absolute;left:0;top:0;width:100%;z-index:0;pointer-events:none;display:block;opacity:0;transition:opacity .7s ease}
+.wt-scene.is-on{opacity:1}
+.wt-cap{position:absolute;display:block;pointer-events:none;z-index:2;transform-origin:50% 72%}
+html.wt-paused .wt-scene,html.wt-paused .wt-cap{display:none}
+html.wt-3d{--wt-halo:rgba(255,255,255,.75)}
+html.wt-3d.wt-night{--wt-halo:rgba(6,12,34,.7)}
+@media screen{
+  html.wt-3d body.cat{position:relative;overflow-x:clip}
+  html.wt-3d body.cat .cat-head,html.wt-3d body.cat .cat-main,html.wt-3d body.cat .cat-foot{position:relative;z-index:1}
+  html.wt-3d body.cat .cat-head{padding-top:64px}
+  html.wt-3d body.cat .catalog{margin-top:clamp(130px,22vh,205px)}
+  html.wt-3d body.cat .cat-main>.affil,html.wt-3d body.cat .cat-main>.kick{color:var(--c-ink)}
+  html.wt-3d body.cat .cat-main>.affil,html.wt-3d body.cat .cat-main>.kick,html.wt-3d body.cat .cat-main>h1,html.wt-3d body.cat .cat-brand{text-shadow:0 0 12px var(--wt-halo),0 0 3px var(--wt-halo)}
+  html.wt-3d body.cat .tile{position:relative}
+}
+@media (prefers-reduced-motion:no-preference){.wt-cap{animation:wt-grow 100s ease-out both}}
+@media (prefers-reduced-motion:reduce){.wt-scene{transition:none}}
+@keyframes wt-grow{from{transform:scaleY(.62)}to{transform:none}}
+@media print{.wt-scene,.wt-cap{display:none!important}}

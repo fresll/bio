@@ -1,4 +1,4 @@
-/* MAZUNIN / EDU — зимнее оформление v2.1 + координатор новогодних модулей (сезонная оболочка курсов «Биология» и «Молекулярная биология»).
+/* MAZUNIN / EDU — зимнее оформление v3.0 (объёмное, 22.12.2026) + координатор новогодних модулей (сезонная оболочка курсов «Биология» и «Молекулярная биология»).
    Источник: _Каркас_Биология/kit/зимняя_тема/ (копии на сайтах обновляет зимняя_тема.py; руками не править).
    Без сети, библиотек и звука. Декор — aria-hidden, pointer-events:none; интерактивна только кнопка «Зимнее оформление».
 
@@ -19,6 +19,8 @@
      winterTheme — сама зимняя оболочка; если false, не работает ничего (все модули наследуют её сезон и выбор посетителя). */
   var WINTER_FEATURES = {
     winterTheme: true,
+    scene3d: true,          // объёмное оформление (22.12.2026): сцена на главной курса (winter-scene.js), новый снегопад, объёмные шапка и ёлка;
+                            // false — прежнее плоское оформление целиком, модуль и картинки не загружаются
     grinch: true,           // «Гринч украл семинар № 12» (v3.0) — только семинар № 12 обоих курсов
     frozenSeminar: true,    // «Замёрзший семинар» (v1.0) — практикумы и «Объяснения» всех семинаров; только сенсорные телефоны и планшеты
     snowGlobe: true,        // «Снежный шар» (v1.1) — все страницы курсов; только смартфоны и планшеты с датчиком движения (iPhone/iPad — после разрешения по касанию)
@@ -34,6 +36,7 @@
     sleighKey: 'edu-winter-sleigh',
     flakes: { full: [48, 20], section: [26, 12], light: [12, 7] },  // [широкий экран, телефон]
     snowLevel: 'full',               // 1.12.2026 (решение владельца): обычный снег на всех страницах — как на главной курса (плотность, крупные снежинки, вся ширина экрана); уровни full/section/light прочего декора не меняются
+    flakes3d: [9000, 60, 190],       // снегопад объёмного оформления на всех страницах: одна снежинка на N px² экрана, но не меньше и не больше
     bigShare: 0.1,                   // крупные переднеплановые снежинки на главных (≈10 %)
     rareEvery: [25, 40],             // особая «молекулярная» снежинка — 1 из 25–40 новых
     sleighFirst: [20, 40],           // первый проезд через 20–40 с на главной
@@ -140,6 +143,21 @@ var fixedDate = null;
      ===================================================================== */
   var FLAKE_ICON = '<g class="wt-flake" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">' +
     '<path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8 12 6l2.5-2.2M9.5 20.2 12 18l2.5 2.2M3.6 10.4l3.1-1 .6-3.2M20.4 13.6l-3.1 1-.6 3.2M3.6 13.6l3.1 1 .6 3.2M20.4 10.4l-3.1-1-.6-3.2"/></g>';
+
+  /* --- объёмные картинки (winter-scene/*.webp): шапка на всех страницах, ёлка на страницах разделов; не загрузились — прежний рисунок --- */
+  var ART_V = '?v=20261222';
+  function artImg(name, cls, svg) {
+    var im = D.createElement('img'); im.alt = ''; im.decoding = 'async'; im.className = 'wt-el ' + cls; im.setAttribute('aria-hidden', 'true');
+    im.__art = name; im.src = artSrc(name);
+    im.onerror = function () { if (!mounted || (els.hat !== im && els.tree !== im)) return; var k = els.hat === im ? 'hat' : 'tree', el = svg(); artOff[k] = true; im.replaceWith(el); els[k] = el; schedPlace(); };
+    return im;
+  }
+  var artOff = {};
+  function artSrc(name) { return base + 'winter-scene/' + name.replace('*', isDark() ? 'night' : 'day') + '.webp' + ART_V; }
+  function artTheme() { [els.hat, els.tree].forEach(function (e) { if (e && e.__art) { var u = artSrc(e.__art); if (e.src !== u) e.src = u; } }); }
+  function makeHat() { return WINTER_FEATURES.scene3d && !artOff.hat ? artImg('hat-*', 'wt-hat wt-hat-3d', hatSvg) : hatSvg(); }
+  function makeTree() { return WINTER_FEATURES.scene3d && !artOff.tree ? artImg('tree-' + course + '-*-s', 'wt-tree wt-tree-3d', treeSvg) : treeSvg(); }
+  function treeAr() { return els.tree && els.tree.__art ? 332 / 500 : TREE_AR; }
 
   function hatSvg() {
     return svgEl('0 0 44 36', 'wt-el wt-hat',
@@ -398,6 +416,7 @@ var fixedDate = null;
   function makeSprites() {
     var dark = isDark(), c1 = cssVar('--wt-snow-1', '#8FB6D0'), c2 = cssVar('--wt-snow-2', '#DDECF5'), c3 = cssVar('--wt-snow-3', '#FFFFFF'), cg = cssVar('--wt-gold', '#C99B45');
     sprites = buildSprites(dark, c1, c2, c3, cg, false);
+    if (WINTER_FEATURES.scene3d) makeSprites3();
     spritesStrong = dark ? sprites : buildSprites(dark, darken(c1, 0.2), c2, c3, cg, true);
   }
   function buildSprites(dark, c1, c2, c3, cg, strong) {
@@ -445,15 +464,87 @@ var fixedDate = null;
     }, 4);
     return out;
   }
-  function counts() { var c = CONFIG.flakes[CONFIG.snowLevel || LV] || CONFIG.flakes.light, n = phone() ? c[1] : c[0]; var low = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2); return Math.round(n * (low ? 0.6 : 1)); }
+  /* --- снегопад объёмного оформления: дальняя мягкая крупа, гранёные кристаллы и редкие расфокусированные хлопья у самого «стекла»;
+     спрайты sprites/spritesStrong прежние — ими рисует «Снежный шар», из них же «молекулярная» снежинка --- */
+  var S3 = null;
+  function makeSprites3() {
+    var n = isDark();
+    function mk(sz, f) { var c = D.createElement('canvas'); c.width = c.height = sz; var g = c.getContext('2d'); if (g) { g.translate(sz / 2, sz / 2); f(g, sz / 2); } return c; }
+    function soft(a0, a1) {
+      return mk(96, function (g, r) {
+        var q;
+        if (!n) { q = g.createRadialGradient(0, 0, r * 0.25, 0, 0, r); q.addColorStop(0, 'rgba(96,136,176,.55)'); q.addColorStop(0.55, 'rgba(96,136,176,.30)'); q.addColorStop(1, 'rgba(96,136,176,0)'); g.fillStyle = q; g.fillRect(-r, -r, 2 * r, 2 * r); }
+        q = g.createRadialGradient(-r * 0.08, -r * 0.1, 0, 0, 0, r * 0.72); q.addColorStop(0, 'rgba(255,255,255,' + a0 + ')'); q.addColorStop(0.45, 'rgba(255,255,255,' + a1 + ')'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(-r, -r, 2 * r, 2 * r);
+      });
+    }
+    function crystal(seed) {
+      return mk(128, function (g, r) {
+        var sd = seed, L = r * 0.86, br = [], i, h;
+        function R() { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }
+        for (i = 0; i < 6; i++) br.push([0.18 + i * 0.135 + R() * 0.05, (0.40 - Math.abs(i - 1.6) * 0.075) * (0.55 + 0.7 * R())]);
+        h = L * (0.14 + 0.08 * R());
+        function path() {
+          var k, a; g.beginPath();
+          for (k = 0; k < 6; k++) {
+            g.save(); g.rotate(k * Math.PI / 3); g.moveTo(0, 0); g.lineTo(0, -L);
+            br.forEach(function (b) { [-1, 1].forEach(function (q) { var y = -L * b[0], l = b[1], ex = q * L * l * 0.866, ey = y - L * l * 0.5; g.moveTo(0, y); g.lineTo(ex, ey); if (l > 0.24) { g.moveTo(ex * 0.55, y + (ey - y) * 0.55); g.lineTo(ex * 0.55, y + (ey - y) * 0.55 - L * 0.11); } }); });
+            g.restore();
+          }
+          for (k = 0; k <= 6; k++) { a = k * Math.PI / 3; g[k ? 'lineTo' : 'moveTo'](Math.sin(a) * h, -Math.cos(a) * h); }
+        }
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        if (!n) { path(); g.strokeStyle = 'rgba(88,130,172,.55)'; g.lineWidth = 8; g.stroke(); } else { g.shadowColor = 'rgba(170,210,255,.9)'; g.shadowBlur = 9; }
+        path(); var q2 = g.createLinearGradient(-r, -r, r, r); q2.addColorStop(0, '#fff'); q2.addColorStop(1, n ? '#cfe4fb' : '#eaf3fb'); g.strokeStyle = q2; g.lineWidth = 3.6; g.stroke();
+      });
+    }
+    S3 = { far: soft(0.95, 0.6), near: soft(0.55, 0.38), cr: [7, 101, 5003, 777, 90210].map(crystal) };
+  }
+  function newFlake3(f, top, rare) {
+    var r = Math.random(), z, ph = phone();
+    if (rare) { f.k = 'mol'; f.s = rnd(12.5, 14); z = 0.8; f.al = 1; }
+    else if (r < 0.60) { f.k = 'far'; f.s = rnd(2.2, 5.2); z = rnd(0.25, 0.5); f.al = rnd(0.55, 0.95); }
+    else if (r < 0.945) { f.k = 'cr'; f.c = Math.random() * 5 | 0; f.s = rnd(8, 17) * (ph ? 0.85 : 1); z = rnd(0.6, 0.95); f.al = rnd(0.75, 1); }
+    else { f.k = 'near'; f.s = rnd(22, 46) * (ph ? 0.7 : 1); z = rnd(1.4, 2.0); f.al = rnd(0.22, 0.42); STATS.big++; }
+    f.z = z; f.big = f.k === 'near'; f.vy = (26 + 30 * z) * rnd(0.85, 1.15); f.a = rnd(6, 20) * z; f.w = rnd(0.5, 1.3); f.vr = f.k === 'cr' || rare ? rnd(-0.5, 0.5) : 0; f.t = rnd(0.5, 1.4);
+    f.ph = rnd(0, 6.28); f.rot = rnd(0, 6.28); f.x = rnd(-40, VW + 40); f.y = top ? -f.s - rnd(0, 60) : rnd(-20, VH);
+    return f;
+  }
+  var snowT = 0;
+  function frame3(dt) {
+    snowT += dt;
+    var t = snowT * 0.6, wd = (0.55 * Math.sin(t * 0.31) + 0.30 * Math.sin(t * 0.83 + 1.3) + 0.15 * Math.sin(t * 1.9 + 0.4)) * 22 - 9, y0 = W.pageYOffset, hb = zone.hb - y0, cards = zone.cards;
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.y += f.vy * dt; f.ph += f.w * dt; f.rot += f.vr * dt; f.x += wd * f.z * dt;
+      if (f.y > VH + f.s) { newFlake(f, true); continue; }
+      if (f.x < -50) f.x += VW + 90; else if (f.x > VW + 50) f.x -= VW + 90;
+      var x = f.x + Math.sin(f.ph) * f.a, al = f.al;
+      if (cards) {   // главная со сценой: над карточкой снежинка плавно гаснет
+        for (var j = 0; j < cards.length; j++) { var c = cards[j], d = f.y + y0 - c[1]; if (x > c[0] - 4 && x < c[2] + 4 && d > 0 && f.y + y0 < c[3]) { d = Math.min(1, d / 34); al *= 1 - (1 - zone.fade) * d * d * (3 - 2 * d); break; } }
+      } else if (x > zone.cl && x < zone.cr && f.y > hb) al *= zone.fade;
+      if (al < 0.03) continue;
+      ctx.globalAlpha = al;
+      if (f.k === 'cr') { var co = Math.cos(f.rot), si = Math.sin(f.rot), fy = 0.45 + 0.55 * Math.abs(Math.cos(snowT * f.t + f.ph)); ctx.setTransform(co * dpr, si * dpr, -si * dpr * fy, co * dpr * fy, x * dpr, f.y * dpr); ctx.drawImage(S3.cr[f.c], -f.s / 2, -f.s / 2, f.s, f.s); }
+      else {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (f.k === 'mol') { var m = f.s * BOX.mol; ctx.translate(x, f.y); ctx.rotate(f.rot); ctx.drawImage(sprites.mol, -m / 2, -m / 2, m, m); }
+        else ctx.drawImage(f.k === 'near' ? S3.near : S3.far, x - f.s / 2, f.y - f.s / 2, f.s, f.s);
+      }
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1;
+  }
+  // для «Снежного шара»: те же снежинки в прежних обозначениях
+  function flakeOld(f) { return f.k === 'far' ? ['dot', Math.max(2.6, f.s)] : f.k === 'cr' ? ['dend', Math.min(12, f.s)] : f.k === 'near' ? ['big', phone() ? 12 : 15] : [f.k, f.s]; }
+  function counts() { var c = CONFIG.flakes[CONFIG.snowLevel || LV] || CONFIG.flakes.light, n = phone() ? c[1] : c[0], a3 = CONFIG.flakes3d; if (WINTER_FEATURES.scene3d) n = Math.max(a3[1], Math.min(a3[2], VW * VH / a3[0])); var low = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2); return Math.round(n * (low ? 0.6 : 1)); }
   function newFlake(f, top) {
     f = f || {};
     var z = Math.pow(Math.random(), 0.8);       // глубина: дальние мельче и медленнее
     spawnCount++;
     var rare = spawnCount >= nextRare && !flakes.some(function (o) { return o.k === 'mol'; });
-    var big = !rare && (CONFIG.snowLevel || LV) === 'full' && Math.random() < CONFIG.bigShare;
+    var big = !WINTER_FEATURES.scene3d && !rare && (CONFIG.snowLevel || LV) === 'full' && Math.random() < CONFIG.bigShare;
     STATS.all++; if (rare) STATS.rare++; if (big) STATS.big++;
     if (rare) { spawnCount = 0; nextRare = Math.round(rnd(CONFIG.rareEvery[0], CONFIG.rareEvery[1])); }
+    if (WINTER_FEATURES.scene3d) return newFlake3(f, top, rare);
     if (big) {   // крупная переднеплановая: 13–18 px (телефон 10–14), быстрее, плавно вращается
       f.k = Math.random() < 0.4 ? 'bigG' : 'big'; f.s = phone() ? rnd(10, 14) : rnd(13, 18); f.vy = rnd(46, 62); f.a = rnd(10, 22); f.w = rnd(0.35, 0.7); f.vr = rnd(-0.35, 0.35); f.al = 0.9;
     } else {
@@ -506,6 +597,7 @@ var fixedDate = null;
       if (!keep) setSnowMode(null);
       return;
     }
+    if (S3) { frame3(dt); return; }
     var clip = zone.strips;
     if (clip) { ctx.save(); ctx.beginPath(); clip.forEach(function (s) { ctx.rect(s[0], 0, s[1] - s[0], VH); }); ctx.clip(); }   // геометрическое отсечение по полям
     var hb = zone.hb - W.pageYOffset;
@@ -559,7 +651,7 @@ var fixedDate = null;
     w: function () { return VW; }, h: function () { return VH; },
     content: function () { return { l: zone.cl, r: zone.cr }; },          // учебная колонка (над ней снег прозрачнее)
     flakes: function () {   // текущие снежинки темы в экранных координатах — с них начинается режим
-      return flakes.filter(function (f) { return f.s > 0; }).map(function (f) { return { k: f.k, s: f.s, al: f.al, vr: f.vr, rot: f.rot, x: f.x + Math.sin(f.ph) * f.a, y: f.y, z: f.big ? 1 : 0.5 }; });
+      return flakes.filter(function (f) { return f.s > 0; }).map(function (f) { var o = S3 ? flakeOld(f) : [f.k, f.s]; return { k: o[0], s: o[1], al: f.al, vr: f.vr, rot: f.rot, x: f.x + Math.sin(f.ph) * f.a, y: f.y, z: f.big ? 1 : 0.5 }; });
     },
     make: looseFlake,
     color: function (n, d) { return cssVar(n, d); },
@@ -610,6 +702,7 @@ var fixedDate = null;
     if (fl) {
       var hw = Math.max(18, Math.min(34, fl.fs * 1.55)), hh = hw * 36 / 44;
       var capTop = fl.t + fl.h / 2 - fl.fs * 0.36, l = Math.max(2, fl.l + fl.w * 0.42 - hw * 0.42), t = Math.max(1, capTop + fl.fs * 0.22 - hh);
+      if (els.hat.__art) { hw = Math.max(21, Math.min(40, fl.fs * 2.35)); hh = hw * 200 / 240; l = Math.max(2, fl.l + fl.w * 0.42 - hw * 0.40); t = Math.max(1, capTop - hh * 0.80); }
       els.hat.style.display = ''; els.hat.style.transform = 'rotate(-14deg)'; els.hat.style.transformOrigin = '30% 80%';
       pos(els.hat, l, t, hw, hh); hatBox = { l: l, t: t, r: l + hw, b: t + hh };
     } else els.hat.style.display = 'none';
@@ -620,10 +713,10 @@ var fixedDate = null;
     if (LV === 'section' && !ph) gx1 = gx0 + (gx1 - gx0) * 0.62;
     var gw = Math.max(0, gx1 - gx0);
     if (els.garland) els.garland.remove();
-    if (gw > 60) { els.garland = add(garlandSvg(gw, sag, br)); pos(els.garland, gx0, 0, gw, els.garland.viewBox.baseVal.height); } else els.garland = null;
+    if (gw > 60 && !three) { els.garland = add(garlandSvg(gw, sag, br)); pos(els.garland, gx0, 0, gw, els.garland.viewBox.baseVal.height); } else els.garland = null;
     // сугробы на нижней линии шапки и над подвалом (форма постоянная, высота — по свободному месту)
     ['driftH', 'driftF'].forEach(function (k) { if (els[k]) { els[k].remove(); els[k] = null; } });
-    if (hdr) {
+    if (hdr && !three) {
       var r2 = rectDoc(hdr), bw = parseFloat(getComputedStyle(hdr).borderBottomWidth) || 0, line = r2.b - bw;
       var dmax = LV === 'full' ? (ph ? 12 : 20) : (ph ? 9 : 12);
       var capsH = capsUnder(hdr, line, r2.l, dmax);
@@ -638,24 +731,24 @@ var fixedDate = null;
     }
     // ёлка (главные и разделы): рядом с заголовком, если там свободно; иначе — фоном за текстом шапки курса справа
     if (els.tree) {
-      var cm = $('body.cat .cat-main'), stop = cm && ($('body.cat .catalog') || $('body.cat .goal') || $('body.cat .cards')), best = null;
+      var cm = $('body.cat .cat-main'), ar = treeAr(), stop = cm && ($('body.cat .catalog') || $('body.cat .goal') || $('body.cat .cards')), best = null;
       var full = LV === 'full', maxH = full ? (ph ? 124 : 206) : (ph ? 96 : 150), minH = full ? (ph ? 64 : 84) : (ph ? 56 : 70);
       if (cm && stop) {
         var rm = rectDoc(cm), rc = rectDoc(stop), zb = rc.t - 8;
         Array.prototype.forEach.call(cm.children, function (ch) {
           if (ch === stop || ch.compareDocumentPosition(stop) & Node.DOCUMENT_POSITION_PRECEDING) return;
           var zt = rectDoc(ch).t - (ph ? 0 : 4), zh = zb - zt; if (zh < minH) return;
-          var tr = textRight(cm, zt, zb) || rm.l, free = rm.r - tr - (ph ? 12 : 28), th = Math.min(zh, maxH, free / TREE_AR);
+          var tr = textRight(cm, zt, zb) || rm.l, free = rm.r - tr - (ph ? 12 : 28), th = Math.min(zh, maxH, free / ar);
           if (th >= minH && (!best || th > best.h)) best = { h: th };
         });
         if (best) {   // свободно — обычная ёлка поверх, справа
-          var tw = best.h * TREE_AR; if (els.tree.parentNode !== root) root.appendChild(els.tree);
+          var tw = best.h * ar; if (els.tree.parentNode !== root) root.appendChild(els.tree);
           els.tree.classList.remove('wt-tree-bg'); D.documentElement.classList.remove('wt-bgt');
           pos(els.tree, rm.r - tw - (ph ? 0 : 12), zb - best.h, tw, best.h);
         } else {      // места нет — фоном за текстом (внутри .cat-main, z-index:-1), полупрозрачно
           var bh = Math.min(rc.t - rm.t - 6, full ? (ph ? 250 : 230) : (ph ? 190 : 170));
           if (bh >= 60) {
-            var bw = bh * TREE_AR; D.documentElement.classList.add('wt-bgt'); els.tree.classList.add('wt-tree-bg');
+            var bw = bh * ar; D.documentElement.classList.add('wt-bgt'); els.tree.classList.add('wt-tree-bg');
             if (els.tree.parentNode !== cm) cm.insertBefore(els.tree, cm.firstChild);
             pos(els.tree, rm.w - bw - (ph ? 0 : 8), rc.t - 6 - bh - rm.t, bw, bh); els.tree.style.display = '';
           } else els.tree.style.display = 'none';
@@ -668,6 +761,7 @@ var fixedDate = null;
     if (main) { var rm2 = main.getBoundingClientRect(); zone.cl = rm2.left; zone.cr = rm2.right; }
     var study = $('body.cat .catalog') || $('body.cat .cards') || $('body.cat .goal');
     zone.hb = study ? rectDoc(study).t : (hdr ? rectDoc(hdr).b : 0);
+    if (WINTER_FEATURES.scene3d && LV === 'section') { var gl0 = $('body.cat .goal'); if (gl0) zone.hb = Math.min(zone.hb, rectDoc(gl0).t); }   // снег приглушён и над вводным абзацем раздела
     zone.maxS = 0;
     if (LV === 'light' && !CONFIG.snowLevel) {   // (до 1.12.2026) внутренние страницы: снег только в свободных полях за учебной колонкой; теперь — по всей ширине, над колонкой приглушён (zone.fade)
       var cont = $('.shell main') || $('main') || $('.wrap'), mgL = 0, mgR = 0;
@@ -677,8 +771,10 @@ var fixedDate = null;
       zone.strips = strips; zone.maxS = Math.max(3, Math.min(12, Math.max(sl, sr) * 0.6));
     }
     // сани: коридор в шапке без надписей
+    zone.cards = three ? Array.prototype.map.call(D.querySelectorAll('body.cat .tile'), function (e) { var c = rectDoc(e); return [c.l, c.t, c.r, c.b]; }) : null;
     if (els.sbox || els.sStatic) placeSleighZone();
     sizeCanvas(); fitFlakes();
+    if (three && scene) scene.place();
     lastW = vw;
   }
   // свободный коридор для саней: на широком экране — между брендом и переключателем курсов; на телефоне — справа от бренда над кнопками
@@ -695,11 +791,37 @@ var fixedDate = null;
     if (els.sbox) { if (c) { els.sbox.style.display = sleighAnim ? '' : 'none'; pos(els.sbox, c.l, c.t, c.r - c.l, c.b - c.t); } else els.sbox.style.display = 'none'; els.sbox.__c = c; }
     if (els.sStatic) { if (c) { els.sStatic.style.display = ''; var w = Math.min(c.w, phone() ? 100 : 140), h = w / SLEIGH_AR; pos(els.sStatic, c.l + (c.r - c.l - w) / 2, c.t + (c.b - c.t - h) / 2, w, h); } else els.sStatic.style.display = 'none'; }
   }
+  /* --- сцена главной (winter-scene.js): оболочка включает её, передаёт ей место, тему, паузы и проезд саней ---
+     Класс wt-3d (отступы под сцену) ставится сразу, до загрузки картинок, — страница не прыгает. Отказ (нет WebGL 2, картинки не
+     загрузились, программная отрисовка) — прежний плоский вид на этой странице до её закрытия. */
+  var scene = null, sceneBad = false, three = false;
+  function sceneWanted() {
+    var nc = navigator.connection;
+    return WINTER_FEATURES.scene3d && LV === 'full' && !sceneBad && typeof W.WebGL2RenderingContext !== 'undefined' && location.protocol !== 'file:' && !(nc && nc.saveData) && cssVar('--wt-scene', '') === '1';
+  }
+  function sceneClass() { var c = D.documentElement.classList; c.toggle('wt-3d', three); c.toggle('wt-night', three && isDark()); }
+  function sceneFail(why) {
+    if (sceneBad) return; sceneBad = true;
+    if (W.console) console.warn('[EDU winter] объёмная сцена не запущена, показан плоский вид:', why);
+    if (mounted && three) remakeFlat();
+  }
+  function remakeFlat() {   // без unmount: идущее событие модуля (например, салют) не прерывается
+    if (scene) scene.unmount(); three = false; sceneClass(); zone.cards = null;
+    makeFull(); place();                       // расписание саней продолжается прежнее
+  }
+  function makeFull() {     // плоская главная: ёлка и коридор саней в шапке
+    els.tree = add(makeTree());
+    if (RM.matches) els.sStatic = add(sleighSvg());
+    else { els.sbox = add(D.createElement('div')); els.sbox.className = 'wt-el wt-sleigh-box'; els.sbox.style.display = 'none'; }
+  }
+  function sleighStart() { if (three ? !RM.matches : (els.sbox && W.Element && Element.prototype.animate)) sleighSchedule(sleighFirstDelay()); }
   function schedPlace() { clearTimeout(tPlace); tPlace = setTimeout(place, 120); }
 
   /* --- проезд саней --- */
   function sleighRun() {
-    if (!mounted || !els.sbox || RM.matches || D.hidden || paused || sleighAnim || bus.current) return false;
+    if (!mounted || RM.matches || D.hidden || paused || sleighAnim || bus.current) return false;
+    if (three) { if (!scene || !scene.ride()) return false; ss(CONFIG.sleighKey, String(Date.now())); return true; }
+    if (!els.sbox) return false;
     placeSleighZone(); var c = els.sbox.__c; if (!c) return false;
     var hdr = $('body.cat .cat-head'), rh = hdr.getBoundingClientRect(); if (rh.bottom < 0 || rh.top > W.innerHeight) return false;   // шапка не видна — не сейчас
     var s = sleighSvg(); if (!s.animate) return false;
@@ -719,9 +841,9 @@ var fixedDate = null;
     ss(CONFIG.sleighKey, String(Date.now()));
     return true;
   }
-  function sleighStop() { if (sleighAnim) sleighAnim.cancel(); }
+  function sleighStop() { if (sleighAnim) sleighAnim.cancel(); if (scene) scene.stopRide(); }
   function sleighSchedule(ms) {
-    if (!els.sbox) return;
+    if (!els.sbox && !three) return;
     var id = setTimeout(function () {
       timers = timers.filter(function (x) { return x !== id; });
       if (!mounted) return;
@@ -741,19 +863,18 @@ var fixedDate = null;
     D.documentElement.classList.add('wt-on');
     root = D.createElement('div'); root.className = 'wt-root'; root.setAttribute('aria-hidden', 'true'); root.setAttribute('data-winter', course + '-' + LV);
     D.body.appendChild(root);
-    els.hat = add(hatSvg());
-    if (LV === 'full' || LV === 'section') els.tree = add(treeSvg());
-    if (LV === 'full') {
-      if (RM.matches) els.sStatic = add(sleighSvg());
-      else { els.sbox = add(D.createElement('div')); els.sbox.className = 'wt-el wt-sleigh-box'; els.sbox.style.display = 'none'; }
-    }
+    three = sceneWanted(); sceneClass();
+    els.hat = add(makeHat());
+    if (LV === 'section') els.tree = add(makeTree());
+    if (LV === 'full' && !three) makeFull();
     cv = D.createElement('canvas'); cv.className = 'wt-canvas'; cv.setAttribute('aria-hidden', 'true');
     try { ctx = cv.getContext('2d'); } catch (e) { ctx = null; }
     if (ctx) { D.body.appendChild(cv); makeSprites(); } else cv = null;   // без canvas — без снега, остальное работает
     budget = 0; flakes = [];
     place();
     snowStart();
-    if (els.sbox && W.Element && Element.prototype.animate) sleighSchedule(sleighFirstDelay());
+    if (three && scene) scene.mount();
+    if (three || els.sbox) sleighStart();
     if (W.ResizeObserver) { ro = new ResizeObserver(function () { schedPlace(); }); ro.observe(D.body); }
     [250, 1200].forEach(function (ms) { timers.push(setTimeout(place, ms)); });
     if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { if (mounted) place(); });
@@ -767,6 +888,8 @@ var fixedDate = null;
     if (!mounted) return;
     if (snowMode) { var sm = snowMode; snowMode = null; if (sm.drop) { try { sm.drop(); } catch (e) { /* нет */ } } }
     mounted = false; snowStop(); sleighStop();
+    if (scene) scene.unmount();
+    three = false; sceneClass(); zone.cards = null;
     timers.forEach(clearTimeout); timers = []; clearTimeout(tPlace); clearTimeout(qTimer); qTimer = 0;
     if (ro) { ro.disconnect(); ro = null; }
     if (els.tree) els.tree.remove(); if (root) root.remove(); if (cv) cv.remove();
@@ -848,11 +971,11 @@ var fixedDate = null;
   }
 
   /* ---------- события страницы (подписка один раз) ---------- */
-  function onTheme() { if (mounted && ctx) makeSprites(); bus.emit('theme'); }
+  function onTheme() { if (mounted) { if (ctx) makeSprites(); sceneClass(); artTheme(); if (three && scene) scene.theme(); } bus.emit('theme'); }
   function syncIdle() { D.documentElement.classList.toggle('wt-idle', !!(mounted && D.hidden)); }   // скрытая вкладка: CSS-анимации на паузе
   function setPaused(p) {
     paused = p; D.documentElement.classList.toggle('wt-paused', p && mounted);
-    if (p) { snowStop(); sleighStop(); } else if (mounted) { snowStart(); schedPlace(); }
+    if (p) { snowStop(); sleighStop(); } else if (mounted) { snowStart(); schedPlace(); if (three && scene) scene.sync(); }
     bus.emit('change');
   }
   function fsCheck() { setPaused(!!(D.fullscreenElement || D.webkitFullscreenElement)); }
@@ -1074,6 +1197,8 @@ var fixedDate = null;
   }
   function pageName() { var p = location.pathname.replace(/\/+$/, ''); return decodeURIComponent(p.slice(p.lastIndexOf('/') + 1)); }
   var MODULES = [   // явный список: модуль → страницы, где он может работать
+    { flag: 'scene3d', src: 'winter-scene.js?v=20261222', pages: /^/, when: function () { return three; },
+      after: function () { if (!scene) sceneFail('модуль не запустился'); } },
     { flag: 'grinch', src: 'grinch.js', pages: /^seminar-12(?:-route)?(?:\.html)?$/ },
     // «Замёрзший семинар»: практикумы и «Объяснения» всех семинаров; на устройствах без сенсорного ввода файл даже не загружается
     // (окончательное решение об устройстве — в самом модуле); демо-параметр работает только на локальных адресах (проверка в модуле)
@@ -1097,15 +1222,16 @@ var fixedDate = null;
       try { if (m.when && !m.when()) return; } catch (e) { return; }
       loaded[m.flag] = true;
       var sc = D.createElement('script'); sc.src = base + m.src; sc.async = true;
-      sc.onerror = function () { if (W.console) console.warn('[EDU winter] модуль не загрузился:', m.src); };   // без модуля страница работает как прежде
+      if (m.after) sc.onload = m.after;
+      sc.onerror = function () { if (m.after) m.after(); if (W.console) console.warn('[EDU winter] модуль не загрузился:', m.src); };   // без модуля страница работает как прежде
       D.head.appendChild(sc);
     });
   }
 
   function init() {
     W.EDUWinter = {   // для проверки и демонстрации владельцу (в консоли)
-      state: function () { return { season: season, preview: preview, on: wanted(), level: mounted ? LV : null, course: course, flakes: flakes.length, reducedMotion: !!RM.matches, dark: isDark(), css: css.state }; },
-      stats: function () { return { spawned: STATS.all, rare: STATS.rare, big: STATS.big, frames: STATS.frames, running: !!raf, sleigh: !!sleighAnim }; },
+      state: function () { return { season: season, preview: preview, on: wanted(), level: mounted ? LV : null, course: course, flakes: flakes.length, reducedMotion: !!RM.matches, dark: isDark(), css: css.state, scene: three ? (scene && scene.ready() ? '3d' : 'loading') : (LV === 'full' ? 'flat' : null) }; },
+      stats: function () { return { spawned: STATS.all, rare: STATS.rare, big: STATS.big, frames: STATS.frames, running: !!raf, sleigh: !!sleighAnim || !!(scene && scene.riding()) }; },
       seasonOf: seasonOf, config: CONFIG, features: WINTER_FEATURES,
       ctx: {   // общий контекст для новогодних модулей
         course: course, base: base, features: WINTER_FEATURES, events: bus,
@@ -1114,6 +1240,7 @@ var fixedDate = null;
         holdSnow: function (on) { snowHeld = !!on; if (snowHeld) { setSnowMode(null); snowStop(); } else if (mounted) snowStart(); },   // пауза снега на время события
         snowMode: setSnowMode,                                   // временный режим снегопада (снежный шар); null — вернуть обычный
         snowModeOn: function () { return !!snowMode; },
+        scene: { attach: function (s) { scene = s; if (mounted && three) { s.mount(); } }, fail: sceneFail, state: function () { return { wanted: three, bad: sceneBad, scene: scene ? scene.state() : null }; } },
         scope: makeScope,                                        // таймеры и обработчики модуля — только пока оформление включено (IA-04)
         lendToggle: lendToggle                                   // общий выключатель — в слой модального события (IA-01)
       }
@@ -1128,7 +1255,7 @@ var fixedDate = null;
       syncIdle();
       if (D.hidden) { snowStop(); sleighStop(); return; }
       if (held) hb();                                              // вернулись на вкладку: продлить запись события сразу
-      evaluate(); if (mounted) snowStart();
+      evaluate(); if (mounted) { snowStart(); if (three && scene) scene.sync(); }
     });
     W.addEventListener('focus', function () { if (!D.hidden) evaluate(); });
     D.addEventListener('fullscreenchange', fsCheck); D.addEventListener('webkitfullscreenchange', fsCheck);
