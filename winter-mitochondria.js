@@ -237,14 +237,14 @@
     return el.tagName === 'INPUT' && !/^(button|checkbox|radio|range|submit|reset|color|file|image)$/i.test(el.type || '');
   }
   function shown(el) { if (!el || !el.getClientRects().length) return false; var cs = getComputedStyle(el); return cs.visibility !== 'hidden' && +cs.opacity > 0.05; }
-  var SEM12 = /^seminar-12(?:-route)?(?:\.html)?$/.test(C.pageName());
+  var QUIZ_PAGE = C.quizPage ? C.quizPage() : /^seminar-12(?:-route)?(?:\.html)?$/.test(C.pageName());
   function grinchPending() {   // сюжет Гринча идёт или вот-вот начнётся — не вмешиваться (как у «Замёрзшего семинара»)
     if (!C.features.grinch) return false;
     var sid = C.seasonId();
     for (var c of ['bio', 'mb']) {
       try { var g = JSON.parse(W.localStorage.getItem('edu-grinch:v1:' + c + ':' + sid) || 'null'); if (g && g.quiz) return true; } catch (e) { /* нет */ }
     }
-    if (!SEM12) return false;
+    if (!QUIZ_PAGE) return false;
     var G = WT.grinch; if (!G) return true;
     var s = G.state(); if (s.dead) return false;
     if (s.open || s.quiz) return true;

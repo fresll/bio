@@ -1,7 +1,7 @@
 # Проверка наследования сезонного оформления MAZUNIN / EDU (итоговая приёмка 26.11.2026; RC3 — ответ на независимый аудит, IA-05).
 # Каждая учебная страница курса (перечень course_pages — тот же код, что в kit/зимняя_тема/сезонные_страницы.py; включает
 # подкаталоги) — ровно одна строка <!--winter:start-->…<!--winter:end--> перед </head> с верным путём; файлы модулей на месте;
-# в опубликованной сборке нет отладочного кода (?winter=1, демо); Гринч — только seminar-12*.
+# в опубликованной сборке нет отладочного кода (?winter=1, демо); похититель семинаров — по правилу quizPage.
 # Только чтение: не публикует, не меняет файлы, секреты не нужны. Красный статус = на сайт ушла страница без оформления —
 # исправить локально: bash _Каркас_Биология/инструменты/после_правок.sh и опубликовать заново.
 # Зелёный статус НЕ подтверждает выпуск целиком: точные SHA и указатель подмодуля сверяет проверка_после_публикации.sh (kit).
@@ -29,10 +29,12 @@ jobs:
           MODS = ['winter-theme.js', 'winter-theme.css', 'grinch.js', 'grinch.css', 'frozen-seminar.js', 'frozen-seminar.css',
                   'winter-snowglobe.js', 'winter-mitochondria.js', 'winter-salute.js', 'winter-scene.js', 'winter-crack.js',
                   'winter-snowball.js', 'winter-snowball/hero.webp', 'winter-snowball/ball.webp', 'winter-snowball/hill.webp'] + [
+                  f'winter-thief/{n}.webp' for n in ('base', 'mood', 'final')] + [
                   f'winter-mitochondria/{n}.webp' for n in ('base', 'r1', 'r2', 'r3', 'r4')] + [
                   f'winter-scene/{n}.webp' for n in ('land-day', 'land-night', 'land-a', 'land-z', 'land-l', 'sleigh-day', 'sleigh-night', 'sleigh-a', 'hat-day', 'hat-night', 'bulbs-day', 'bulbs-night')]
           DEBUG = re.compile(r"location\.search|URLSearchParams|@dev\*/|/\*@prod|\[\[/?(dev|prod)\]\]")
-          GRINCH = "pages: /^seminar-12(?:-route)?(?:\\.html)?$/"
+          GRINCH = "pages: /^seminar-\\d+(?:-route)?(?:\\.html)?$/, when: quizPage }"
+          RULE = "return course === 'mb' || today().getMonth() === 0;"   # МБ — любой семинар; «Биология» — № 12, с 1 января любой
           # --- course_pages: начало ---
           import pathlib
 
@@ -72,8 +74,8 @@ jobs:
                   if not f.exists(): bad.append(f'{root}: нет {m}')
                   elif m.endswith('.js') and 'bank' not in m and DEBUG.search(f.read_text(encoding='utf-8')):
                       bad.append(f'{f}: отладочный код в опубликованной сборке')
-              if (root / 'winter-theme.js').exists() and GRINCH not in (root / 'winter-theme.js').read_text(encoding='utf-8'):
-                  bad.append(f'{root}: Гринч разрешён не только на семинаре № 12')
+              if (root / 'winter-theme.js').exists() and any(x not in (root / 'winter-theme.js').read_text(encoding='utf-8') for x in (GRINCH, RULE)):
+                  bad.append(f'{root}: изменилось правило, где появляется похититель семинаров')
               print(f'{course} ({root}): страниц {len(pages)}, с подключением {len(themed)}, расхождений {len(bad)}')
               return ('ошибка' if bad else 'тема'), bad
 
