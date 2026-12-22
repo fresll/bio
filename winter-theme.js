@@ -21,7 +21,7 @@
     winterTheme: true,
     scene3d: true,          // объёмное оформление (22.12.2026): сцена на главной курса (winter-scene.js), новый снегопад, объёмные шапка и ёлка;
                             // false — прежнее плоское оформление целиком, модуль и картинки не загружаются
-    grinch: true,           // «Гринч украл семинар № 12» (v3.0) — только семинар № 12 обоих курсов
+    grinch: true,           // «Пургаш украл семинар» (v4.0): МБ — любой семинар; «Биология» — № 12, с 1 января — любой
     frozenSeminar: true,    // «Замёрзший семинар» (v2.0) — практикумы и «Объяснения» всех семинаров; только сенсорные телефоны и планшеты
     snowGlobe: true,        // «Снежный шар» (v1.1) — все страницы курсов; только смартфоны и планшеты с датчиком движения (iPhone/iPad — после разрешения по касанию)
     mitochondria: true,     // «Митохондрия в шапочке» (v2.0, объёмная) — все страницы курсов, все устройства; редкое короткое появление
@@ -1281,26 +1281,30 @@ var fixedDate = null;
     var t = today(); return t.getMonth() + 1 >= 7 ? t.getFullYear() : t.getFullYear() - 1;
   }
   function pageName() { var p = location.pathname.replace(/\/+$/, ''); return decodeURIComponent(p.slice(p.lastIndexOf('/') + 1)); }
+  /* Где может появиться похититель семинаров (решение владельца 22.12.2026). МБ: любой семинар, вопросы по всем двенадцати.
+     «Биология»: до Нового года — только семинар № 12 и вопросы 1–11, с 1 января (местная дата) — как в МБ. */
+  function quizAll() { return course === 'mb' || today().getMonth() === 0; }
+  function quizPage() { var m = /^seminar-(\d+)(?:-route)?(?:\.html)?$/.exec(pageName()); return !!m && (m[1] === '12' || quizAll()); }
   var MODULES = [   // явный список: модуль → страницы, где он может работать
     { flag: 'scene3d', src: 'winter-scene.js?v=20261222b', pages: /^/, when: function () { return three; },
       after: function () { if (!scene) sceneFail('модуль не запустился'); } },
-    { flag: 'grinch', src: 'grinch.js', pages: /^seminar-12(?:-route)?(?:\.html)?$/ },
+    { flag: 'grinch', src: 'grinch.js?v=20261222', pages: /^seminar-\d+(?:-route)?(?:\.html)?$/, when: quizPage },
     // «Замёрзший семинар»: практикумы и «Объяснения» всех семинаров; на устройствах без сенсорного ввода файл даже не загружается
     // (окончательное решение об устройстве — в самом модуле); демо-параметр работает только на локальных адресах (проверка в модуле)
-    { flag: 'frozenSeminar', src: 'frozen-seminar.js?v=20261222', pages: /^seminar-\d+(?:-route)?(?:\.html)?$/,
+    { flag: 'frozenSeminar', src: 'frozen-seminar.js?v=20261222b', pages: /^seminar-\d+(?:-route)?(?:\.html)?$/,
       when: function () { return (navigator.maxTouchPoints || 0) > 0; } },
     // «Пургаш и три снежка»: те же страницы и устройства, что у «Замёрзшего семинара»; кадры скачиваются только перед показом
-    { flag: 'snowball', src: 'winter-snowball.js?v=20261222', pages: /^seminar-\d+(?:-route)?(?:\.html)?$/,
+    { flag: 'snowball', src: 'winter-snowball.js?v=20261222b', pages: /^seminar-\d+(?:-route)?(?:\.html)?$/,
       when: function () { return (navigator.maxTouchPoints || 0) > 0; } },
     // «Царапины на стекле»: те же страницы и устройства; событие начинает сам студент — листанием
-    { flag: 'iceCrack', src: 'winter-crack.js?v=20261222', pages: /^seminar-\d+(?:-route)?(?:\.html)?$/,
+    { flag: 'iceCrack', src: 'winter-crack.js?v=20261222b', pages: /^seminar-\d+(?:-route)?(?:\.html)?$/,
       when: function () { return !RM.matches && ((navigator.maxTouchPoints || 0) > 0); } },
     // «Снежный шар»: все страницы курсов, где есть оформление; файл загружается только там, где есть сенсорный ввод и датчик движения
     // (окончательное решение об устройстве и о данных датчика — в самом модуле); демо-параметр работает только на локальных адресах
     { flag: 'snowGlobe', src: 'winter-snowglobe.js?v=20261222', pages: /^/,   // ?v= — версия файла: после правки модуля браузер не берёт старый из кэша
       when: function () { return !RM.matches && (((navigator.maxTouchPoints || 0) > 0 && typeof W.DeviceMotionEvent !== 'undefined')); } },
     // «Митохондрия в шапочке»: все страницы курсов, где есть оформление; частота, безопасный момент и место — в самом модуле
-    { flag: 'mitochondria', src: 'winter-mitochondria.js?v=20261222', pages: /^/ },
+    { flag: 'mitochondria', src: 'winter-mitochondria.js?v=20261222b', pages: /^/ },
     // «Полночный салют»: все страницы курсов, где есть оформление; файл загружается только 31 декабря и 1 января (местная дата),
     // само окно показа (1 января 00:00–00:02) и уменьшение движения — в самом модуле
     { flag: 'midnightSalute', src: 'winter-salute.js', pages: /^/,
@@ -1332,6 +1336,7 @@ var fixedDate = null;
         snowMode: setSnowMode,                                   // временный режим снегопада (снежный шар); null — вернуть обычный
         snowModeOn: function () { return !!snowMode; },
         snowCap: snowCap, scene: { attach: function (s) { scene = s; if (mounted && three) { s.mount(); } }, fail: sceneFail, state: function () { return { wanted: three, bad: sceneBad, scene: scene ? scene.state() : null }; } },
+        quizAll: quizAll, quizPage: quizPage,                    // где и по каким семинарам спрашивает похититель
         scope: makeScope,                                        // таймеры и обработчики модуля — только пока оформление включено (IA-04)
         lendToggle: lendToggle                                   // общий выключатель — в слой модального события (IA-01)
       }

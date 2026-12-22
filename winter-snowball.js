@@ -103,7 +103,7 @@
 
   /* ---------- страница: только семинары (практикум и «Объяснения») ---------- */
   var PAGE_OK = /^seminar-\d+(?:-route)?(?:\.html)?$/.test(C.pageName()) && !!D.querySelector('main, .wrap, body');
-  var SEM12 = /^seminar-12(?:-route)?(?:\.html)?$/.test(C.pageName());
+  var QUIZ_PAGE = C.quizPage ? C.quizPage() : /^seminar-12(?:-route)?(?:\.html)?$/.test(C.pageName());
 
   /* ---------- хранилище (только метки времени; рабочие, тестовые и демо-ключи раздельны) ---------- */
   var KEY = DEMO ? 'edu-snowball-demo:v1' : TEST ? 'edu-snowball-test:v1' : 'edu-snowball:v1';
@@ -156,7 +156,7 @@
     for (var c of ['bio', 'mb']) {   // незавершённая викторина Гринча в любом курсе — его сюжет ещё идёт
       try { var g = JSON.parse(W.localStorage.getItem('edu-grinch:v1:' + c + ':' + sid) || 'null'); if (g && g.quiz) return true; } catch (e) { /* нет */ }
     }
-    if (!SEM12) return false;   // Гринч появляется только на семинаре № 12
+    if (!QUIZ_PAGE) return false;   // на этой странице похититель семинаров не появляется
     var G = WT.grinch; if (!G) return true;   // модуль ещё не готов — подождать
     var s = G.state(); if (s.dead) return false;
     if (s.open || s.quiz) return true;

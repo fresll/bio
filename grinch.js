@@ -1,9 +1,12 @@
-/* MAZUNIN / EDU — пасхалка «Гринч украл семинар № 12» v3.0 (сюжетная викторина для повторения семинаров 1–11).
+/* MAZUNIN / EDU — пасхалка «Пургаш украл семинар» v4.0 (сюжетная викторина для повторения семинаров).
+   22.12.2026: похититель — Пургаш, объёмные кадры winter-thief/*.webp. Файлы, ключи и классы сохранили прежние имена (grinch, gr-).
    Источник: _Каркас_Биология/kit/зимняя_тема/ (копии на сайтах обновляет зимняя_тема.py; руками не править).
-   Загружается только зимней оболочкой (winter-theme.js) на страницах seminar-12.html и seminar-12-route.html, если оформление
-   включено (сезон 1.12–15.01, выбор посетителя) и флаг WINTER_FEATURES.grinch = true. Без сети, библиотек, звука и телеметрии.
+   Загружается только зимней оболочкой (winter-theme.js), если оформление включено (сезон 1.12–15.01, выбор посетителя) и флаг
+   WINTER_FEATURES.grinch = true. Без библиотек, звука и телеметрии.
+   Где: «Молекулярная биология» — практикум и «Объяснения» любого семинара, вопросы по семинарам 1–12. «Биология» — до Нового года
+   только семинар № 12 и вопросы 1–11, с 1 января (местная дата) — любой семинар и вопросы 1–12.
 
-   Время: первое похищение — через 60 с активного пребывания в семинаре № 12 курса; следующее — через 3600 с после возврата.
+   Время: первое похищение — через 60 с активного пребывания на страницах семинаров курса; следующее — через 3600 с после возврата.
    Считается только видимая страница с признаками присутствия (фокус окна или действие посетителя за последние 2 мин).
    Состояние (накопленное время, незавершённая викторина, ID показанных вопросов) — localStorage, ключ
    edu-grinch:v1:<курс>:<сезон>; без localStorage — sessionStorage, без него — память страницы. На сервер ничего не уходит.
@@ -19,6 +22,8 @@
   W.__eduGrinch = true;
 
   var course = C.course;
+  var PAGE_NO = (/^seminar-(\d+)/.exec(C.pageName()) || [0, '12'])[1];   // какой семинар украден — номер на бирке мешка
+  var LAST_SEM = C.quizAll && C.quizAll() ? 12 : 11;                       // по какой семинар включительно задаются вопросы
   var LINES = {   // согласованные автором реплики — дословно
     steal: 'Посмотрим, чем вы занимались весь семестр!',
     wrong1: 'А кто-то, кажется, пропустил семинар…',
@@ -28,9 +33,9 @@
     win: 'Ладно, забирайте свой семинар. Но коллоквиум я за вас сдавать не буду!'
   };
   var T = {
-    title: 'Гринч украл семинар!', cond: 'Пять правильных ответов — и я верну ваш семинар!',
+    title: 'Пургаш украл семинар!', cond: 'Пять правильных ответов — и я верну ваш семинар!',
     next: 'Следующий вопрос', back: 'Вернуть семинар', saved: 'Семинар спасён!', right: 'Правильно!', wrong: 'Неверно',
-    expl: 'Объяснение', fb: 'Почему нет', tag1: 'СЕМИНАР', tag2: '№ 12', letters: ['А', 'Б', 'В', 'Г', 'Д', 'Е']
+    expl: 'Объяснение', fb: 'Почему нет', tag1: 'СЕМИНАР', tag2: '№ ' + PAGE_NO, letters: ['А', 'Б', 'В', 'Г', 'Д', 'Е']
   };
 
   /* ---------- локальный режим проверки (на публичном сайте параметры игнорируются) ---------- */
@@ -49,7 +54,7 @@
   function diag(what, e) {
     diagLog.push({ t: new Date().toISOString(), what: what, err: e ? String(e && e.message || e) : undefined });
     if (diagLog.length > 50) diagLog.shift();
-    if (W.console && console.warn) console.warn('[EDU Гринч] ' + what, e || '');
+    if (W.console && console.warn) console.warn('[EDU Пургаш] ' + what, e || '');
   }
 
   /* ---------- случайность: Fisher–Yates; в тестах — воспроизводимое зерно ---------- */
@@ -122,7 +127,7 @@
     if (!b || b.schemaVersion !== 1 || b.courseId !== course || !Array.isArray(b.questions)) return null;
     var byId = {}, bySem = {};
     b.questions.forEach(function (q) {
-      if (!q || typeof q.id !== 'string' || byId[q.id] || !(q.seminar >= 1 && q.seminar <= 11) || q.id.indexOf(course + '-') !== 0) return;
+      if (!q || typeof q.id !== 'string' || byId[q.id] || !(q.seminar >= 1 && q.seminar <= LAST_SEM) || q.id.indexOf(course + '-') !== 0) return;
       if (typeof q.prompt !== 'string' || !q.prompt.trim() || typeof q.explanation !== 'string' || !q.explanation.trim()) return;
       if (!Array.isArray(q.choices) || q.choices.length < 2) return;
       var ids = {}, good = q.choices.every(function (c) { if (!c || typeof c.id !== 'string' || ids[c.id] || typeof c.text !== 'string' || !c.text.trim()) return false; ids[c.id] = 1; return true; });
@@ -138,7 +143,7 @@
     if (have()) return cb(have());
     var s = D.createElement('script'), done = false, t = setTimeout(fin, 10000);
     function fin() { if (done) return; done = true; clearTimeout(t); cb(have() || null); }
-    s.src = C.base + 'grinch-bank-' + course + '.js'; s.async = true; s.onload = fin; s.onerror = fin;
+    s.src = C.base + 'grinch-bank-' + course + '.js?v=20261222'; s.async = true; s.onload = fin; s.onerror = fin;
     D.head.appendChild(s);
   }
   function quizValid(q) {
@@ -233,6 +238,7 @@
       if (h === false) return null;                                                  // время считает другая вкладка (Web Lock)
       if (h === null && st.owner && st.owner !== TAB && now - st.beat < CFG.beat) return null;   // то же без Web Locks
       st.owner = TAB; st.beat = now; st.acc = Math.min(st.acc + dt, 1e7);
+      if (st.acc >= dueSec(st) - 15) artLoad('base');   // кадры — за 15 с до похищения
       if (st.acc >= dueSec(st)) want = 'start';
       return st;
     }).then(function () {
@@ -254,7 +260,7 @@
       if (!C.on() || D.hidden || dead) { fail(); return; }
       loadCss(function (ok2) {
         if (!ok2) { opening = false; fault('стили не загрузились'); return; }
-        update(function (st) {
+        artSoon('base', 3000, function () { update(function (st) {
           if (!st.quiz) { if (mode !== 'start' || st.acc < dueSec(st)) return null; st.quiz = newQuiz(st.seen); }
           else if (qid && st.quiz.id !== qid) return null;                                       // викторину за это время заменили
           else if (st.quiz.owner !== TAB && Date.now() - st.quiz.beat < CFG.beat) return null;
@@ -265,7 +271,7 @@
           quiz = JSON.parse(JSON.stringify(st.quiz));
           try { show(mode === 'start' && quiz.cur === 0 && quiz.solved === 0 && !Object.keys(quiz.wrong).length); }
           catch (e) { opening = false; fault('построение диалога', e); }
-        }, function (e) { opening = false; fault('хранилище', e); });
+        }, function (e) { opening = false; fault('хранилище', e); }); });
       });
     }, function (e) { opening = false; fault('координатор', e); });
   }
@@ -276,7 +282,7 @@
   function loadCss(cb) {
     if (FAULT === 'css') return cb(false);
     if (cssOk()) return cb(true);
-    if (!cssLink) { cssLink = D.createElement('link'); cssLink.rel = 'stylesheet'; cssLink.href = C.base + 'grinch.css'; D.head.appendChild(cssLink); }
+    if (!cssLink) { cssLink = D.createElement('link'); cssLink.rel = 'stylesheet'; cssLink.href = C.base + 'grinch.css?v=20261222'; D.head.appendChild(cssLink); }
     var t0 = Date.now();
     (function wait() { if (cssOk()) return cb(true); if (Date.now() - t0 > 6000) return cb(false); setTimeout(wait, 60); })();
   }
@@ -301,9 +307,95 @@
     return e;
   }
 
-  /* ---------- персонаж: собственный векторный рисунок ---------- */
-  function grinchSvg() {
-    return '<svg class="gr-svg" viewBox="0 0 232 252" aria-hidden="true" focusable="false" data-mood="smug">' +
+  /* ---------- персонаж: Пургаш (v4.0) — тот же герой, что в «Пургаш и три снежка» ----------
+     Объёмные кадры winter-thief/*.webp нарисованы заранее; скачиваются только перед самим похищением. Номер семинара на бирке модуль
+     пишет сам: для каждого кадра записано положение бирки. Кадров нет (сеть, экономия трафика) — запасной плоский рисунок. */
+  var ART_V = '?v=20261222';
+  var A3 = { cell: [416, 384], cols: 8,
+    clips: {'idle':['base',0,12],'crawl':['base',12,10],'gloat':['base',22,12],'flinch':['base',34,10],'annoy':['mood',0,10],'worry':['mood',10,10],'beat':['mood',20,10],'drop':['final',0,8],'run':['final',8,10],'bag':['final',18,6]},
+    tag: {'idle':[[102.2,302.9,123,-7.5,9.4,119.2],[105.6,300.4,121.8,-11.8,13.5,120.3],[107.8,299.8,121.3,-16.3,17.8,119.8],[108.1,301.9,121.6,-19.4,21.3,117.9],[107.3,304.7,122.2,-20.6,22.8,116.2],[106.3,305.2,122.4,-19.7,22,116.3],[105.5,302.5,122,-17,18.9,118.2],[104.3,298.8,121.7,-12.9,14.6,120.2],[102.2,297.3,122.1,-8.5,10.3,120.6],[99.6,299.2,123.1,-5,7.1,119.4],[98.2,302.6,124,-3.5,5.7,118],[99.1,304.2,124,-4.4,6.6,117.9]],'crawl':[[162.8,292.5,111.3,-10.9,-2.7,123.2],[172.4,289.2,106.5,-31.8,17.3,121.2],[177.2,287.6,102.1,-45.7,30.1,116.9],[170.6,290.4,106.3,-35.1,20.7,119.8],[161,296.4,111.8,-14.7,0.9,122.2],[162.8,292.5,111.3,-10.9,-2.7,123.2],[174.1,284.9,107.3,-27.2,12.1,121.8],[180,281,104.2,-38.5,21.9,118.8],[173.4,283.4,107.7,-27.8,12.4,121.1],[162.6,291.6,111.8,-9.9,-4.2,122.2]],'gloat':[[102.2,302.9,123,-7.5,9.4,119.2],[105.4,305.7,122.4,-18.8,20.9,116.7],[106.4,303.9,123.3,-27,31,110.5],[95.5,292.1,124.6,6,-3.8,117.1],[101.3,292.3,119.9,4.3,-1.9,125.3],[108.8,308.1,120.8,-29.7,32.2,113.2],[106.4,303.9,123.3,-27,31,110.5],[95.5,292.1,124.6,6,-3.8,117.1],[101.3,292.3,119.9,4.3,-1.9,125.3],[108.8,308.1,120.8,-29.7,32.2,113.2],[106.1,303.9,123.4,-25.6,29.4,111.2],[99.6,298.9,123.8,-2.4,4.5,118.6]],'flinch':[[102.2,302.9,123,-7.5,9.4,119.2],[95.2,305.4,128.1,-7,9.9,111],[89.6,286.2,123.3,13.3,-11.2,117.9],[84.3,264.5,115.6,35.5,-30.6,121.1],[82.7,262.8,114.2,40.5,-35.1,119.7],[97.5,293.2,125.2,-6,8.3,116],[113.6,315.1,120,-44.8,55,97],[106.9,308.9,123.6,-24.4,28.1,111.5],[100.2,300,121.9,0,2.1,121.8],[102.5,302.2,123.6,-12.1,14.3,117.1]],'annoy':[[101.1,302.4,124,-8.3,10.5,117.4],[103.7,301.8,123.2,-12.1,14.2,117.8],[105.7,301.3,122.5,-15.9,18,117.8],[106.6,301.2,122.2,-18.3,20.3,117.4],[105.8,301.5,122.4,-18.2,20.4,117],[103.8,302.1,123.2,-15.8,18.1,116.7],[101.3,302.7,124,-12,14.4,116.4],[99.2,303.1,124.6,-8.2,10.6,116.3],[98.3,303.2,124.8,-5.9,8.2,116.4],[99,302.9,124.5,-5.9,8.2,116.8]],'worry':[[109.9,304.9,123.6,-18.4,21,114.8],[99.2,305.4,125.7,-5.3,7.7,114.9],[109.9,304.9,123.6,-18.4,21,114.8],[99.2,305.4,125.7,-5.3,7.7,114.9],[109.9,304.9,123.6,-18.4,21,114.8],[99.2,305.4,125.7,-5.3,7.7,114.9],[109.9,304.9,123.6,-18.4,21,114.8],[99.2,305.4,125.7,-5.3,7.7,114.9],[109.9,304.9,123.6,-18.4,21,114.8],[99.2,305.4,125.7,-5.3,7.7,114.9]],'beat':[[100.6,314.1,126.4,-8.9,11.7,113],[103.1,314.9,125.4,-11.8,14.6,113.8],[105,315.4,124.7,-14.7,17.5,114],[105.6,315.3,124.4,-16.4,19.3,113.8],[104.7,314.8,124.8,-16.3,19.3,113.2],[102.7,313.9,125.8,-14.4,17.5,112.5],[100.2,313.1,126.8,-11.5,14.6,111.8],[98.2,312.6,127.5,-8.7,11.7,111.4],[97.5,312.7,127.6,-7,9.8,111.5],[98.5,313.2,127.2,-7.1,9.8,112.1]],'bag':[[100.6,314.1,126.4,-8.9,11.7,113],[94.9,302.1,123,12.3,-10.1,119.1],[112.8,299.2,117,-36,37.7,113.4],[104.9,299,121.5,-13.3,15.3,117.8],[96.5,297.6,121.6,9.7,-7.5,117.8],[104.6,298.2,121.5,-7.3,9.2,117.8]]} };
+  var ART = { im: {}, wait: {} };
+  function artWanted() { var nc = W.navigator && navigator.connection; return FAULT !== 'art' && !(nc && nc.saveData); }
+  function artLoad(n) {   // Promise<bool>: лента кадров готова
+    if (!artWanted()) return Promise.resolve(false);
+    if (!ART.wait[n]) ART.wait[n] = new Promise(function (ok) {
+      var i = new Image(), fin = function (v) { if (v) ART.im[n] = i; else delete ART.wait[n]; ok(v); };
+      i.onload = function () { (i.decode ? i.decode() : Promise.resolve()).then(function () { fin(true); }, function () { fin(true); }); };
+      i.onerror = function () { fin(false); };
+      i.src = C.base + 'winter-thief/' + n + '.webp' + ART_V;
+    });
+    return ART.wait[n];
+  }
+  function artSoon(n, ms, cb) {   // дождаться кадров, но не дольше ms: событие от картинок не зависит
+    var done = false, fin = function () { if (done) return; done = true; cb(); };
+    if (ART.im[n] || !artWanted()) return fin();
+    setTimeout(fin, ms); artLoad(n).then(fin, fin);
+  }
+  function artFree() { ART.im = {}; ART.wait = {}; }   // после события память возвращается странице
+  var LOOP = { smug: 'idle', annoyed: 'annoy', worried: 'worry', beaten: 'beat' };
+  var FPS = { idle: 7, crawl: 18, gloat: 13, flinch: 15, annoy: 7, worry: 11, beat: 5, drop: 14, run: 20, bag: 14 };
+
+  function hero3d(first) {   // проигрыватель: clip — что идёт сейчас, then — что после однократного движения
+    var box = h('div', 'gr-svg gr-3d', { 'data-mood': 'smug', 'data-tag': T.tag1 + ' ' + T.tag2 }), cv = h('canvas');
+    cv.width = A3.cell[0]; cv.height = A3.cell[1]; box.appendChild(cv); box.appendChild(h('i', 'gr-sack-body'));
+    var g = cv.getContext('2d'); if (!g) throw new Error('canvas недоступен');
+    var P = { clip: first, t0: 0, once: false, then: null, drawn: '', prev: null, id: 0 };
+    function have(c) { return !!ART.im[A3.clips[c][0]]; }
+    function one(c, f) {
+      var K = A3.clips[c], im = ART.im[K[0]], n = K[1] + f, w = A3.cell[0], hh = A3.cell[1];
+      if (!im) return;
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.drawImage(im, (n % A3.cols) * w, Math.floor(n / A3.cols) * hh, w, hh, 0, 0, w, hh);
+      var m = A3.tag[c] && A3.tag[c][f]; if (!m) return;
+      g.setTransform(m[2] / 100, m[3] / 100, m[4] / 100, m[5] / 100, m[0], m[1]);
+      g.fillStyle = '#7a1010'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '800 18px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'; g.fillText(T.tag1, 0, -9, 100);
+      g.font = '900 27px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'; g.fillText(T.tag2, 0, 12, 100);
+    }
+    function paint(c, f, k) {   // k < 1 — короткий наплыв из прежнего движения
+      var id = c + f + (k < 1 ? k.toFixed(2) : ''); if (id === P.drawn) return; P.drawn = id;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (k < 1 && P.prev) { one(P.prev[0], P.prev[1]); g.globalAlpha = k; }
+      one(c, f); g.globalAlpha = 1;
+    }
+    function set(c, once, then) {
+      if (!have(c)) return false;
+      if (P.last) P.prev = P.last;
+      P.clip = c; P.once = !!once; P.then = then || null; P.t0 = 0; return true;
+    }
+    function frame(t) {
+      P.id = 0;
+      if (!cv.isConnected) return;   // сцену убрали — кадры больше не рисуются
+      if (C.reducedMotion()) { var c0 = LOOP[box.getAttribute('data-mood')] || 'idle'; if (!have(c0)) c0 = 'idle'; if (have(c0)) paint(c0, 0, 1); P.id = setTimeout(function () { frame(0); }, 250); return; }
+      if (!P.t0) P.t0 = t;
+      var n = A3.clips[P.clip][2], f = Math.floor((t - P.t0) / 1000 * FPS[P.clip]);
+      if (P.once && f >= n) {
+        P.last = [P.clip, n - 1];
+        var nx = P.then || LOOP[box.getAttribute('data-mood')]; P.then = null;
+        if (nx === 'stay' || !set(nx, false)) { f = n - 1; P.then = nx === 'stay' ? nx : null; } else { P.t0 = t; n = A3.clips[P.clip][2]; f = 0; }
+      }
+      f = P.once ? Math.min(f, n - 1) : f % n;
+      var k = P.prev ? Math.min(1, (t - P.t0) / 110) : 1; if (k >= 1) P.prev = null;
+      paint(P.clip, f, k); P.last = [P.clip, f];
+      P.id = W.requestAnimationFrame(frame);
+    }
+    box.__p = {
+      play: function (c, once, then) { return set(c, once, then); },
+      mood: function (m) { box.setAttribute('data-mood', m); if (!P.once && P.clip !== 'crawl') set(LOOP[m] || 'idle', false); },
+      arrive: function () { if (P.clip === 'crawl') set('gloat', true); },
+      go: function () { if (!P.id) frame(W.performance ? performance.now() : Date.now()); }
+    };
+    if (have(first)) one(first, 0);
+    return box;
+  }
+  function hero() {
+    if (ART.im.base) { try { return hero3d('idle'); } catch (e) { diag('объёмные кадры не показаны — запасной рисунок', e); } }
+    var d = h('div'); d.innerHTML = grinchSvg(); return d.firstChild;   // статическая разметка модуля, без данных банка
+  }
+  function setMood(m) { if (ui.svg.__p) ui.svg.__p.mood(m); else ui.svg.setAttribute('data-mood', m); }
+
+  function grinchSvg() {   // запасной плоский рисунок того же Пургаша: экономия трафика, старый браузер, кадры не загрузились
+    return '<svg class="gr-svg" viewBox="0 0 232 252" aria-hidden="true" focusable="false" data-mood="smug" data-tag="' + T.tag1 + ' ' + T.tag2 + '">' +
       '<g class="gr-sackg">' +
         '<path class="gr-sack-body" d="M64 112C30 118 6 160 12 198C18 234 60 248 98 242C134 236 148 206 140 170C132 136 106 114 84 110Z"/>' +
         '<path class="gr-sack-shade" d="M22 204C32 230 66 242 100 236C78 238 42 228 22 204Z"/>' +
@@ -313,24 +405,27 @@
           '<rect class="gr-tag-card" x="20" y="146" width="112" height="60" rx="9"/><circle class="gr-tag-hole" cx="76" cy="154" r="3"/>' +
           '<text class="gr-tag-t1" x="76" y="176" text-anchor="middle">' + T.tag1 + '</text><text class="gr-tag-t2" x="76" y="199" text-anchor="middle">' + T.tag2 + '</text></g>' +
       '</g>' +
-      '<g class="gr-hold"><path class="gr-limb-o" d="M158 142C140 132 114 118 94 112"/><path class="gr-limb" d="M158 142C140 132 114 118 94 112"/>' +
-        '<path class="gr-mouth" d="M94 112l-8-7M94 112l-10-1M94 112l-8 5"/></g>' +
       '<g class="gr-body">' +
-        '<path class="gr-limb-o" d="M168 208L162 238M190 208L196 238"/><path class="gr-limb" d="M168 208L162 238M190 208L196 238"/>' +
-        '<ellipse class="gr-foot" cx="156" cy="240" rx="11" ry="5"/><ellipse class="gr-foot" cx="202" cy="240" rx="11" ry="5"/>' +
-        '<path class="gr-fur" d="M152 132C142 160 146 202 178 212C210 202 216 160 206 132L212 140L204 126C196 114 160 114 152 126L146 138Z"/>' +
-        '<ellipse class="gr-belly" cx="179" cy="174" rx="16" ry="25"/>' +
-        '<path class="gr-limb-o" d="M204 142C218 156 218 172 206 182"/><path class="gr-limb" d="M204 142C218 156 218 172 206 182"/>' +
-        '<path class="gr-fur" d="M148 90C142 62 158 44 180 44C202 44 218 62 212 90L218 96L210 98C206 112 194 120 180 120C166 120 152 112 148 98L141 96Z"/>' +
-        '<path class="gr-hat" d="M146 66C150 34 184 12 216 22C228 26 230 38 224 46C210 36 192 40 208 62Z"/>' +
-        '<path class="gr-trim" d="M141 62C160 52 198 50 214 58L214 70C198 62 160 64 141 74Z"/><circle class="gr-trim" cx="226" cy="50" r="8.5"/>' +
-        '<ellipse class="gr-eye" cx="167" cy="86" rx="8" ry="5.5"/><ellipse class="gr-eye" cx="193" cy="86" rx="8" ry="5.5"/>' +
-        '<circle class="gr-pupil" cx="170" cy="87" r="2.6"/><circle class="gr-pupil" cx="190" cy="87" r="2.6"/>' +
-        '<g class="gr-m gr-m-smug"><path class="gr-brow" d="M156 77L174 82M204 77L186 82"/><path class="gr-mouth" d="M160 100C170 112 190 112 202 95"/><path class="gr-mouth" d="M168 104L170 108M178 106L179 110M188 105L188 109"/></g>' +
-        '<g class="gr-m gr-m-annoyed"><path class="gr-brow" d="M156 78L174 80M186 79L204 74"/><path class="gr-mouth" d="M162 104Q168 100 174 104T186 104T198 102"/></g>' +
-        '<g class="gr-m gr-m-worried"><path class="gr-brow" d="M156 82L173 76M187 76L204 82"/><ellipse class="gr-mouth-o" cx="181" cy="105" rx="6" ry="5"/></g>' +
-        '<g class="gr-m gr-m-beaten"><path class="gr-lid" d="M159 86C160 79 174 79 175 86Z"/><path class="gr-lid" d="M185 86C186 79 200 79 201 86Z"/><path class="gr-brow" d="M156 80L173 76M187 76L204 80"/><path class="gr-mouth" d="M162 107Q181 96 200 107"/></g>' +
-      '</g></svg>';
+        '<ellipse class="gr-foot" cx="164" cy="240" rx="15" ry="8"/><ellipse class="gr-foot" cx="200" cy="240" rx="15" ry="8"/>' +
+        '<path class="gr-fur" d="M150 128L142 150L147 152L138 176L145 178L139 202L147 203L145 224L154 219L159 235L168 226L175 236L182 227L190 236L196 226L206 234L209 219L218 223L217 202L225 200L219 177L226 174L216 150L220 146L210 126Z"/>' +
+        '<path class="gr-belly" d="M181 150C164 152 160 178 164 200L171 196L176 208L182 199L189 208L193 196L200 200C203 178 198 152 181 150Z"/>' +
+        '<path class="gr-limb-o" d="M208 146C220 160 222 176 214 188"/><path class="gr-limb" d="M208 146C220 160 222 176 214 188"/><circle class="gr-mitt" cx="212" cy="194" r="10"/>' +
+        '<path class="gr-horn" d="M160 44L152 26M155 33L144 30M153 27L156 17M202 44L210 26M207 33L218 30M209 27L206 17"/>' +
+        '<circle class="gr-berry" cx="156" cy="14" r="4"/><circle class="gr-berry" cx="219" cy="29" r="4"/>' +
+        '<path class="gr-fur" d="M181 34L174 42L166 38L161 48L150 48L149 60L137 64L140 76L126 84L136 92L128 104L141 108L142 120L154 119L160 130L171 126L181 134L191 126L202 130L208 119L220 120L221 108L230 104L226 92L232 84L222 76L225 64L213 60L212 48L201 48L196 38L188 42Z"/>' +
+        '<ellipse class="gr-face" cx="181" cy="92" rx="27" ry="26"/>' +
+        '<circle class="gr-eye" cx="171" cy="82" r="8.5"/><circle class="gr-eye" cx="191" cy="82" r="8.5"/>' +
+        '<circle class="gr-iris" cx="172" cy="83" r="5"/><circle class="gr-iris" cx="190" cy="83" r="5"/><circle class="gr-pupil" cx="172" cy="83" r="2.5"/><circle class="gr-pupil" cx="190" cy="83" r="2.5"/>' +
+        '<ellipse class="gr-nose" cx="181" cy="94" rx="5.5" ry="4.5"/>' +
+        '<g class="gr-m gr-m-smug"><path class="gr-brow" d="M158 66L179 76M204 66L183 76"/><path class="gr-maw" d="M163 101C172 105 190 105 199 101C196 117 167 117 163 101Z"/><path class="gr-tooth" d="M173 103h7v7h-6zM185 103h6l-1 5h-5z"/></g>' +
+        '<g class="gr-m gr-m-annoyed"><path class="gr-lid" d="M162 82A8.5 8.5 0 0 1 180 82ZM182 82A8.5 8.5 0 0 1 200 82Z"/><path class="gr-brow" d="M158 67L179 77M204 67L183 77"/><path class="gr-mouth" d="M166 110Q181 103 196 110"/><path class="gr-tooth" d="M174 106h6v-6h-5z"/></g>' +
+        '<g class="gr-m gr-m-worried"><path class="gr-brow" d="M159 74L177 66M203 74L185 66"/><ellipse class="gr-maw" cx="181" cy="108" rx="8" ry="6"/><path class="gr-tooth" d="M177 102h7v5h-6z"/></g>' +
+        '<g class="gr-m gr-m-beaten"><path class="gr-lid" d="M162 84A8.5 8.5 0 0 1 180 84ZM182 84A8.5 8.5 0 0 1 200 84Z"/><path class="gr-brow" d="M159 75L177 68M203 75L185 68"/><path class="gr-mouth" d="M168 113Q181 102 194 113"/></g>' +
+        '<path class="gr-scarf" d="M148 124Q181 142 214 122L215 135Q181 156 147 137ZM198 138L212 134L217 166L203 169Z"/>' +
+        '<path class="gr-scarf-s" d="M158 129L157 142L166 146L167 133ZM182 135L182 149L191 148L191 135ZM202 147L215 144L216 152L203 155Z"/>' +
+      '</g>' +
+      '<g class="gr-hold"><path class="gr-limb-o" d="M152 146C138 140 114 126 96 112"/><path class="gr-limb" d="M152 146C138 140 114 126 96 112"/><circle class="gr-mitt" cx="88" cy="108" r="11"/></g>' +
+      '</svg>';
   }
 
   /* ---------- диалог ---------- */
@@ -345,7 +440,7 @@
     var back = h('div', 'gr-backdrop', { 'aria-hidden': 'true' });
     var scroll = h('div', 'gr-scroll'), sin = h('div', 'gr-scroll-in'), panel = h('div', 'gr-panel');
     var stage = h('div', 'gr-stage'), actor = h('div', 'gr-actor', { 'aria-hidden': 'true' }), bubble = h('div', 'gr-bubble gr-quiet', { 'aria-hidden': 'true' });
-    actor.innerHTML = grinchSvg();   // статическая разметка модуля, без данных банка
+    actor.appendChild(hero()); if (actor.firstChild.__p) actor.classList.add('gr-a3');
     stage.appendChild(actor); stage.appendChild(bubble);
     var title = h('h2', 'gr-title', { id: 'gr-title' }, T.title), cond = h('p', 'gr-cond', { id: 'gr-cond' }, T.cond);
     var prog = h('div', 'gr-prog'), segs = h('ol', 'gr-segs', { 'aria-hidden': 'true' }), progT = h('p', 'gr-prog-t');
@@ -391,14 +486,16 @@
     if (!okRender) throw new Error('диалог не отрисовался');
     lockPage();
     opening = false;
+    if (ui.svg.__p) { ui.svg.__p.go(); artLoad('mood').then(function () { artLoad('final'); }); }
     var rm = C.reducedMotion();
     if (intro && !rm && FAULT !== 'anim-skip') {
       placeSuck(); swirl();
-      u.root.classList.add('gr-in');
+      if (ui.svg.__p) { ui.svg.__p.play('crawl', false); u.root.style.setProperty('--gl', '-' + Math.ceil(u.actor.getBoundingClientRect().right + 20) + 'px'); }
+      u.root.classList.add('gr-in'); if (ui.svg.__p) u.root.classList.add('gr-i3');
       say(LINES.steal, 'smug');
       var done = false;
-      var finish = function () { if (done || !ui) return; done = true; ui.root.classList.remove('gr-in'); var sw = ui.root.querySelector('.gr-swirl'); if (sw) sw.remove(); };
-      if (FAULT !== 'anim') setTimeout(finish, 1500);
+      var finish = function () { if (done || !ui) return; done = true; ui.root.classList.remove('gr-in'); ui.bubble.classList.remove('gr-pop'); if (ui.svg.__p) ui.svg.__p.arrive(); var sw = ui.root.querySelector('.gr-swirl'); if (sw) sw.remove(); };
+      if (FAULT !== 'anim') setTimeout(finish, ui.svg.__p ? 1900 : 1500);
       setTimeout(function () { if (!done && ui) { diag('вступление не завершилось вовремя — показано сразу'); finish(); } health(); }, CFG.introMax);   // предохранитель
     } else {
       say(intro ? LINES.steal : '', 'smug');
@@ -527,11 +624,12 @@
     ui.bubble.textContent = line || '';
     ui.bubble.classList.toggle('gr-quiet', !line);
     ui.bubble.classList.remove('gr-pop'); void ui.bubble.offsetWidth; if (line) ui.bubble.classList.add('gr-pop');
-    if (mood) ui.svg.setAttribute('data-mood', mood);
+    if (mood) setMood(mood);
   }
   function react(cls) {
     if (!ui || C.reducedMotion()) return;
     var a = ui.actor; a.classList.remove('gr-flinch', 'gr-gloat'); void a.offsetWidth; a.classList.add(cls);
+    if (ui.svg.__p) ui.svg.__p.play(cls === 'gr-flinch' ? 'flinch' : 'gloat', true);
     if (cls === 'gr-flinch') for (var i = 0; i < 6; i++) {   // снег с мешка
       var f = h('i', 'gr-flake'); f.style.left = (14 + rand() * 40).toFixed(0) + '%'; f.style.top = (48 + rand() * 20).toFixed(0) + '%';
       f.style.setProperty('--dx', ((rand() - 0.5) * 30).toFixed(0) + 'px'); f.style.animationDelay = (rand() * 0.25).toFixed(2) + 's';
@@ -553,7 +651,7 @@
       var line = quiz.solved >= 5 ? LINES.win : quiz.solved === 4 ? LINES.right4 : LINES.right;
       say(line, quiz.solved >= 5 ? 'beaten' : quiz.solved === 4 ? 'worried' : 'annoyed');
       react('gr-flinch');
-      announce(T.right + ' ' + progressText() + '. ' + T.expl + ': ' + ui.explT.textContent + ' Гринч: «' + line + '» ' +
+      announce(T.right + ' ' + progressText() + '. ' + T.expl + ': ' + ui.explT.textContent + ' Пургаш: «' + line + '» ' +
         (quiz.solved >= 5 ? 'Кнопка «' + T.back + '».' : 'Кнопка «' + T.next + '».'));
     } else {
       wr.push(cid); setWrong(b);
@@ -562,7 +660,7 @@
       if (text) rich(ui.fb, text); else ui.fb.textContent = '';
       var wl = wr.length === 1 ? LINES.wrong1 : LINES.wrong2;
       say(wl, 'smug'); react('gr-gloat');
-      announce(T.wrong + '. ' + (text ? ui.fb.textContent + ' ' : '') + 'Гринч: «' + wl + '» Выберите другой вариант.');
+      announce(T.wrong + '. ' + (text ? ui.fb.textContent + ' ' : '') + 'Пургаш: «' + wl + '» Выберите другой вариант.');
     }
     persist();
     setTimeout(health, 30);
@@ -573,7 +671,7 @@
     ui.next.disabled = true;
     quiz.cur += 1; quiz.ok = false;
     persist();
-    say('', null); ui.svg.setAttribute('data-mood', 'smug');
+    say('', null); setMood('smug');
     renderQ(true);
     announce('Вопрос ' + (quiz.cur + 1) + ' из 5. ' + progressText() + '.');
     setTimeout(health, 30);
@@ -606,16 +704,23 @@
     var u = ui, rm = C.reducedMotion();
     var r = u.actor.getBoundingClientRect();
     placeSuck();
+    // сцена побега всегда на экране: диалог мог быть прокручен к кнопке «Вернуть семинар» (на телефоне — почти всегда)
+    var vh = W.innerHeight, fy = r.top < 0 || r.bottom > vh ? Math.max(8, Math.min(vh - r.height - 16, vh * 0.52)) : r.top;
+    if (fy !== r.top && u.sy != null) u.root.style.setProperty('--gy', (u.sy + fy - r.top).toFixed(0) + 'px');
     u.root.removeAttribute('role'); u.root.removeAttribute('aria-modal'); u.root.setAttribute('aria-hidden', 'true');
     u.root.classList.add('gr-out');
     unlockPage();                     // страница снова доступна сразу; дальше — только украшение поверх (pointer-events: none)
     // координатор остаётся занятым до конца финальной анимации (Frozen Seminar v1.0: события не пересекаются и в завершающих сценах)
     var finalLive = h('div', 'gr-sr', { role: 'status', 'aria-live': 'polite' }); D.body.appendChild(finalLive);
-    setTimeout(function () { finalLive.textContent = T.saved + ' Гринч: «' + LINES.win + '»'; }, 80);
+    setTimeout(function () { finalLive.textContent = T.saved + ' Пургаш: «' + LINES.win + '»'; }, 80);
     if (!rm && r.width) {
-      var mk = function (cls) { var d = h('div', 'gr-fx ' + cls); d.innerHTML = grinchSvg(); d.style.left = r.left + 'px'; d.style.top = r.top + 'px'; d.style.width = r.width + 'px'; d.firstChild.setAttribute('data-mood', 'beaten'); u.root.appendChild(d); return d; };
-      mk('gr-dropped gr-onlysack'); mk('gr-runner gr-nosack');
-      var wh = h('div', 'gr-whirl'); wh.style.left = (r.left + r.width * 0.33) + 'px'; wh.style.top = (r.top + r.height * 0.75) + 'px';
+      var d3 = !!u.svg.__p, mk = function (cls, clip, then) {
+        var d = h('div', 'gr-fx ' + cls), a = null;
+        if (d3) { a = hero3d(clip); a.__p.play(clip, true, then); d.className += ' gr-fx3'; d.appendChild(a); } else d.innerHTML = grinchSvg();
+        d.style.left = r.left + 'px'; d.style.top = fy + 'px'; d.style.width = r.width + 'px'; d.firstChild.setAttribute('data-mood', 'beaten'); u.root.appendChild(d); if (a) a.__p.go(); return d;
+      };
+      if (!d3 || ART.im.final) try { mk('gr-dropped gr-onlysack', 'bag', 'stay'); mk('gr-runner gr-nosack', 'drop', 'run'); } catch (e) { diag('сцена побега не показана', e); }   // украшение: финал и реплика от неё не зависят
+      var wh = h('div', 'gr-whirl'); wh.style.left = (r.left + r.width * 0.33) + 'px'; wh.style.top = (fy + r.height * 0.75) + 'px';
       for (var i = 0; i < 16; i++) { var f = h('i'); f.style.setProperty('--a', (i * 22.5) + 'deg'); f.style.setProperty('--r', (50 + rand() * 70).toFixed(0) + 'px'); f.style.animationDelay = (0.45 + rand() * 0.3).toFixed(2) + 's'; wh.appendChild(f); }
       u.root.appendChild(wh);
     }
@@ -628,7 +733,7 @@
     if (!C.on()) end();   // RC4: оформление выключили между «Вернуть семинар» и началом финала — сцена не показывается
     quiz = null;
   }
-  function removeVisual(u) { if (u && u.root && u.root.parentNode) u.root.remove(); if (ui === u) ui = null; }
+  function removeVisual(u) { if (u && u.root && u.root.parentNode) u.root.remove(); if (ui === u) ui = null; artFree(); }
 
   /* ---------- закрытие без победы ---------- */
   function close(why) {   // off — оформление выключено / сезон закончился; handover — викторину показывает другая вкладка
