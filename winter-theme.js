@@ -145,7 +145,7 @@ var fixedDate = null;
     '<path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.8 12 6l2.5-2.2M9.5 20.2 12 18l2.5 2.2M3.6 10.4l3.1-1 .6-3.2M20.4 13.6l-3.1 1-.6 3.2M3.6 13.6l3.1 1 .6 3.2M20.4 10.4l-3.1-1-.6-3.2"/></g>';
 
   /* --- объёмные картинки (winter-scene/*.webp): шапка на всех страницах, ёлка на страницах разделов; не загрузились — прежний рисунок --- */
-  var ART_V = '?v=20261222';
+  var ART_V = '?v=20261222b';
   function artImg(name, cls, svg) {
     var im = D.createElement('img'); im.alt = ''; im.decoding = 'async'; im.className = 'wt-el ' + cls; im.setAttribute('aria-hidden', 'true');
     im.__art = name; im.src = artSrc(name);
@@ -154,9 +154,71 @@ var fixedDate = null;
   }
   var artOff = {};
   function artSrc(name) { return base + 'winter-scene/' + name.replace('*', isDark() ? 'night' : 'day') + '.webp' + ART_V; }
-  function artTheme() { [els.hat, els.tree].forEach(function (e) { if (e && e.__art) { var u = artSrc(e.__art); if (e.src !== u) e.src = u; } }); }
+  function artTheme() { [els.hat, els.tree].forEach(function (e) { if (e && e.__art) { var u = artSrc(e.__art); if (e.src !== u) e.src = u; } }); if (els.garland && els.garland.__key) els.garland.style.setProperty('--atlas', 'url("' + atlasUrl() + '")'); schedPlace(); }
   function makeHat() { return WINTER_FEATURES.scene3d && !artOff.hat ? artImg('hat-*', 'wt-hat wt-hat-3d', hatSvg) : hatSvg(); }
   function makeTree() { return WINTER_FEATURES.scene3d && !artOff.tree ? artImg('tree-' + course + '-*-s', 'wt-tree wt-tree-3d', treeSvg) : treeSvg(); }
+  /* --- объёмная гирлянда и снежная кромка на всех страницах без сцены (22.12.2026, слово владельца «Везде нужна одинаковая новая тема»):
+     лампочки — тот же рисунок, что на главной (winter-scene/bulbs-*.webp, сцена_3D_исходники/do_bulbs.py); яркость меняют пять слоёв по цветам --- */
+  function art3() { return WINTER_FEATURES.scene3d && !artOff.bulbs && cssVar('--wt-garland', '') === '1'; }
+  function g3Class() { D.documentElement.classList.toggle('wt-g3', mounted && !three && art3()); }
+  function atlasUrl() { var a = D.createElement('a'); a.href = artSrc('bulbs-*'); return a.href; }
+  function garland3(vw) {
+    var ph = phone(), n = Math.max(2, Math.round(vw / (ph ? 190 : 285))), w = vw / n, h = ph ? 20 : 22, m = Math.max(3, Math.round(w / (ph ? 25 : 29))), k = 0, d = '', all = '', by = ['', '', '', '', ''], i, j;
+    for (i = 0; i < n; i++) {
+      var sag = (ph ? 12 : 15) * (0.85 + 0.3 * ((i * 0.618) % 1));
+      d += (i ? '' : 'M0 -3') + 'Q' + f1((i + 0.5) * w) + ' ' + f1(-3 + 2 * sag) + ' ' + f1((i + 1) * w) + ' -3';
+      for (j = 0; j < m; j++) {
+        var t = (j + 0.5) / m, c = k++ % 5, x = (i + t) * w, y = -4 + 4 * sag * t * (1 - t), an = ((k * 0.754) % 1 - 0.5) * 14;
+        var e = '<i style="left:' + f1(x - h * 0.33) + 'px;top:' + f1(y - h * 0.06) + 'px;transform:rotate(' + f1(an) + 'deg);--c:' + c * 25 + '%"></i>';
+        all += e; by[c] += e;
+      }
+    }
+    var g = D.createElement('div'); g.className = 'wt-el wt-garland wt-garland-3d'; g.__key = vw + '|' + ph; g.style.setProperty('--h', h + 'px'); g.style.setProperty('--atlas', 'url("' + atlasUrl() + '")');
+    g.innerHTML = '<svg width="' + f1(vw) + '" height="40" aria-hidden="true" focusable="false"><path d="' + d + '" fill="none" stroke="#16301f" stroke-width="2.6"/><path d="' + d + '" fill="none" stroke="#4d7a5c" stroke-width=".8" transform="translate(0 -.6)"/></svg><div class="wt-off">' + all + '</div>' +
+      by.map(function (q, c) { return '<div class="wt-bulb wt-lamps wt-c' + c + '" style="animation-delay:-' + (c * 1.48).toFixed(2) + 's">' + q + '</div>'; }).join('');
+    var im = new Image(); im.onerror = function () { if (artOff.bulbs || els.garland !== g) return; artOff.bulbs = true; g3Class(); schedPlace(); }; im.src = atlasUrl();
+    return g;
+  }
+  // снежная кромка: рисунок по пикселям, один и тот же для сцены (winter-scene.js, C.snowCap) и страниц без неё
+  function hash1(n) { n = Math.sin(n) * 43758.5453; return n - Math.floor(n); }
+  function noise1(x, s) { var i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash1((i + s * 57.31) * 127.1) * (1 - u) + hash1((i + 1 + s * 57.31) * 127.1) * u; }
+  function noise2(x, y) {
+    var i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j; function h(a, b) { return hash1(a * 127.1 + b * 311.7); }
+    var a = h(i, j) + (h(i + 1, j) - h(i, j)) * f, b = h(i, j + 1) + (h(i + 1, j + 1) - h(i, j + 1)) * f; return a + (b - a) * g;
+  }
+  function lim(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function snowCap(el, w, o, n) {   // el — canvas; o: up/down — высота над линией и под ней, over — свес, seed — форма
+    var d = Math.min(W.devicePixelRatio || 1, 2), wT = w + o.over * 2, Y0 = o.up + 3, h = Y0 + o.down + 9, cw = Math.round(wT * d), ch = Math.round(h * d), key = cw + '|' + ch + '|' + n;
+    el.style.left = (o.x || 0) - o.over + 'px'; el.style.top = o.at - Y0 + 'px'; if (el.__key === key) return; el.__key = key;
+    el.width = cw; el.height = ch; el.style.width = wT + 'px'; el.style.height = h + 'px';
+    var g = el.getContext('2d'); if (!g) return;
+    var im = g.createImageData(cw, ch), px = im.data, lt = n ? [200, 219, 246] : [255, 255, 255], md = n ? [128, 158, 208] : [226, 237, 248], dk = n ? [58, 82, 134] : [150, 181, 214], sh = n ? [2, 6, 18] : [52, 82, 116], top = new Float32Array(cw + 2), bot = new Float32Array(cw + 2), i, j, c;
+    for (i = 0; i < cw + 2; i++) {
+      var x = i / d, e = Math.min(x, wT - x), en = Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, 1 - e / 17), 2))), a = 0.30 + 0.50 * noise1(x / 120, o.seed) + 0.30 * noise1(x / 47, o.seed + 3) + 0.10 * noise1(x / 17, o.seed + 5);
+      top[i] = Y0 - o.up * a * en + (1 - en) * 3;
+      var b = 0.14 + 0.62 * Math.pow(noise1(x / 41, o.seed + 9), 1.4) + 0.30 * noise1(x / 15, o.seed + 11) * noise1(x / 90, o.seed + 13);
+      bot[i] = Math.max(top[i], Y0 + o.down * b * (0.35 + 0.65 * en) + (e < 26 ? (1 - e / 26) * o.down * 0.35 * en : 0)); if (en <= 0.02) bot[i] = top[i];
+    }
+    for (i = 0; i < cw; i++) {
+      var sl = (top[Math.min(cw, i + 3)] - top[Math.max(0, i - 3)]) * d / 6;
+      for (j = 0; j < ch; j++) {
+        var y = j / d, k = (j * cw + i) * 4, cov = lim((y - top[i]) * d + 0.5, 0, 1) * lim((bot[i] - y) * d + 0.5, 0, 1);
+        if (cov > 0) {
+          var th = bot[i] - top[i], v = lim((y - top[i]) / Math.max(1, th), 0, 1), l = 1 - Math.pow(v, 1.7) * 0.92 + lim(sl, -0.6, 0.6) * 0.30 * (1 - v);
+          l = lim(l + 0.10 * (noise2(i / d / 9, y / 5) - 0.5) - (th < 5 ? 0.12 : 0), 0, 1);
+          var gr = (((i * 73856093) ^ (j * 19349663)) >>> 0) % 997 / 997, sp = gr > 0.9968 && v < 0.7 ? 60 : 0, A = l > 0.5 ? md : dk, B = l > 0.5 ? lt : md, u = l > 0.5 ? (l - 0.5) * 2 : l * 2;
+          for (c = 0; c < 3; c++) px[k + c] = lim(A[c] + (B[c] - A[c]) * u + (gr - 0.5) * 7 + sp, 0, 255);
+          px[k + 3] = 255 * cov; if (cov < 1 && y > bot[i] - 1) px[k + 3] = Math.max(px[k + 3], 60);
+        } else if (y >= bot[i] && bot[i] > top[i] + 0.5 && y > Y0 && i / d > o.over && i / d < wT - o.over) { px[k] = sh[0]; px[k + 1] = sh[1]; px[k + 2] = sh[2]; px[k + 3] = 255 * (n ? 0.50 : 0.27) * Math.exp(-(y - bot[i]) / 3.4); }
+      }
+    }
+    g.putImageData(im, 0, 0);
+  }
+  function headLine() {   // нижняя линия шапки страницы: [левый край, ширина, y]
+    var q = ['body.cat .cat-head', 'header.top', '.topnav', '.affil'];
+    for (var i = 0; i < q.length; i++) { var e = $(q[i]), b = e ? parseFloat(getComputedStyle(e).borderBottomWidth) || 0 : 0; if (b >= 1 && e.offsetWidth) { var r = rectDoc(e); return [r.l, r.w, r.b - b]; } }
+    return null;
+  }
   function treeAr() { return els.tree && els.tree.__art ? 332 / 500 : TREE_AR; }
 
   function hatSvg() {
@@ -477,6 +539,10 @@ var fixedDate = null;
         q = g.createRadialGradient(-r * 0.08, -r * 0.1, 0, 0, 0, r * 0.72); q.addColorStop(0, 'rgba(255,255,255,' + a0 + ')'); q.addColorStop(0.45, 'rgba(255,255,255,' + a1 + ')'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(-r, -r, 2 * r, 2 * r);
       });
     }
+    function mips(c) {   // уменьшение в несколько раз за один шаг даёт зерно (Safari) — берётся ближайшая заранее уменьшенная копия
+      var a = [c], q; while (a[0].width > 16) { q = D.createElement('canvas'); q.width = q.height = a[0].width / 2; var g = q.getContext('2d'); if (!g) break; g.imageSmoothingEnabled = true; g.drawImage(a[0], 0, 0, q.width, q.width); a.unshift(q); }
+      return a;
+    }
     function crystal(seed) {
       return mk(128, function (g, r) {
         var sd = seed, L = r * 0.86, br = [], i, h;
@@ -497,7 +563,7 @@ var fixedDate = null;
         path(); var q2 = g.createLinearGradient(-r, -r, r, r); q2.addColorStop(0, '#fff'); q2.addColorStop(1, n ? '#cfe4fb' : '#eaf3fb'); g.strokeStyle = q2; g.lineWidth = 3.6; g.stroke();
       });
     }
-    S3 = { far: soft(0.95, 0.6), near: soft(0.55, 0.38), cr: [7, 101, 5003, 777, 90210].map(crystal) };
+    S3 = { far: soft(0.95, 0.6), near: soft(0.55, 0.38), cr: [7, 101, 5003, 777, 90210].map(function (q) { return mips(crystal(q)); }) };
   }
   function newFlake3(f, top, rare) {
     var r = Math.random(), z, ph = phone();
@@ -524,7 +590,7 @@ var fixedDate = null;
       } else if (x > zone.cl && x < zone.cr && f.y > hb) al *= zone.fade;
       if (al < 0.03) continue;
       ctx.globalAlpha = al;
-      if (f.k === 'cr') { var co = Math.cos(f.rot), si = Math.sin(f.rot), fy = 0.45 + 0.55 * Math.abs(Math.cos(snowT * f.t + f.ph)); ctx.setTransform(co * dpr, si * dpr, -si * dpr * fy, co * dpr * fy, x * dpr, f.y * dpr); ctx.drawImage(S3.cr[f.c], -f.s / 2, -f.s / 2, f.s, f.s); }
+      if (f.k === 'cr') { var co = Math.cos(f.rot), si = Math.sin(f.rot), fy = 0.45 + 0.55 * Math.abs(Math.cos(snowT * f.t + f.ph)); ctx.setTransform(co * dpr, si * dpr, -si * dpr * fy, co * dpr * fy, x * dpr, f.y * dpr); for (var mp = S3.cr[f.c], mi = 0; mi < mp.length - 1 && mp[mi].width < f.s * dpr * 0.95;) mi++; ctx.drawImage(mp[mi], -f.s / 2, -f.s / 2, f.s, f.s); }
       else {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         if (f.k === 'mol') { var m = f.s * BOX.mol; ctx.translate(x, f.y); ctx.rotate(f.rot); ctx.drawImage(sprites.mol, -m / 2, -m / 2, m, m); }
@@ -712,11 +778,16 @@ var fixedDate = null;
     if (hatBox && hatBox.t < 30) gx0 = Math.max(gx0, hatBox.r + 10);
     if (LV === 'section' && !ph) gx1 = gx0 + (gx1 - gx0) * 0.62;
     var gw = Math.max(0, gx1 - gx0);
-    if (els.garland) els.garland.remove();
-    if (gw > 60 && !three) { els.garland = add(garlandSvg(gw, sag, br)); pos(els.garland, gx0, 0, gw, els.garland.viewBox.baseVal.height); } else els.garland = null;
+    var g3 = !three && art3(), gk = vw + '|' + ph; g3Class();
+    if (els.garland && !(g3 && els.garland.__key === gk)) { els.garland.remove(); els.garland = null; }
+    if (g3) { if (!els.garland) { els.garland = add(garland3(vw)); pos(els.garland, 0, 0, vw, 90); } }
+    else if (gw > 60 && !three) { els.garland = add(garlandSvg(gw, sag, br)); pos(els.garland, gx0, 0, gw, els.garland.viewBox.baseVal.height); } else els.garland = null;
     // сугробы на нижней линии шапки и над подвалом (форма постоянная, высота — по свободному месту)
     ['driftH', 'driftF'].forEach(function (k) { if (els[k]) { els[k].remove(); els[k] = null; } });
-    if (hdr && !three) {
+    var hl = g3 && headLine();
+    if (hl) { if (!els.capH) { els.capH = add(D.createElement('canvas')); els.capH.className = 'wt-el wt-cap-h'; } snowCap(els.capH, hl[1], { up: LV === 'light' ? 7 : 10, down: 5, over: hl[0] < 4 ? 0 : 4, seed: 41, x: hl[0], at: hl[2] }, isDark()); }
+    else if (els.capH) { els.capH.remove(); els.capH = null; }
+    if (hdr && !three && !g3) {
       var r2 = rectDoc(hdr), bw = parseFloat(getComputedStyle(hdr).borderBottomWidth) || 0, line = r2.b - bw;
       var dmax = LV === 'full' ? (ph ? 12 : 20) : (ph ? 9 : 12);
       var capsH = capsUnder(hdr, line, r2.l, dmax);
@@ -771,7 +842,7 @@ var fixedDate = null;
       zone.strips = strips; zone.maxS = Math.max(3, Math.min(12, Math.max(sl, sr) * 0.6));
     }
     // сани: коридор в шапке без надписей
-    zone.cards = three ? Array.prototype.map.call(D.querySelectorAll('body.cat .tile'), function (e) { var c = rectDoc(e); return [c.l, c.t, c.r, c.b]; }) : null;
+    zone.cards = three ? Array.prototype.map.call(D.querySelectorAll('body.cat .tile, body.cat .lesson, body.cat .goal'), function (e) { var c = rectDoc(e); return [c.l, c.t, c.r, c.b]; }) : null;
     if (els.sbox || els.sStatic) placeSleighZone();
     sizeCanvas(); fitFlakes();
     if (three && scene) scene.place();
@@ -797,7 +868,7 @@ var fixedDate = null;
   var scene = null, sceneBad = false, three = false;
   function sceneWanted() {
     var nc = navigator.connection;
-    return WINTER_FEATURES.scene3d && LV === 'full' && !sceneBad && typeof W.WebGL2RenderingContext !== 'undefined' && location.protocol !== 'file:' && !(nc && nc.saveData) && cssVar('--wt-scene', '') === '1';
+    return WINTER_FEATURES.scene3d && LV !== 'light' && !sceneBad && typeof W.WebGL2RenderingContext !== 'undefined' && location.protocol !== 'file:' && !(nc && nc.saveData) && cssVar('--wt-scene', '') === '1';
   }
   function sceneClass() { var c = D.documentElement.classList; c.toggle('wt-3d', three); c.toggle('wt-night', three && isDark()); }
   function sceneFail(why) {
@@ -807,7 +878,7 @@ var fixedDate = null;
   }
   function remakeFlat() {   // без unmount: идущее событие модуля (например, салют) не прерывается
     if (scene) scene.unmount(); three = false; sceneClass(); zone.cards = null;
-    makeFull(); place();                       // расписание саней продолжается прежнее
+    if (LV === 'full') makeFull(); else els.tree = add(makeTree()); place();                       // расписание саней продолжается прежнее
   }
   function makeFull() {     // плоская главная: ёлка и коридор саней в шапке
     els.tree = add(makeTree());
@@ -857,15 +928,26 @@ var fixedDate = null;
     return last ? Math.max(first, last + gap - Date.now()) : first;
   }
 
+  // отступы под сцену и гирлянду сдвигают страницу: если она уже прокручена (переход к карточке #s4, к вопросу, «назад»), то же место остаётся на экране.
+  // Chrome и Firefox делают это сами, Safari — нет; поправка — только на остаток
+  function keepPlace() {
+    if (W.pageYOffset < 2) return;
+    var t = null, h = decodeURIComponent(location.hash.slice(1)), e = h && D.getElementById(h), q = e && e.getBoundingClientRect();
+    if (q && q.top > -40 && q.top < W.innerHeight) t = e; else for (var y = 120; y < W.innerHeight && !t; y += 80) { var c = D.elementFromPoint(W.innerWidth / 2, y); if (c && c !== D.body && c !== D.documentElement && c.getBoundingClientRect().height < W.innerHeight) t = c; }
+    if (!t || !W.requestAnimationFrame) return;
+    var top = t.getBoundingClientRect().top, sy = W.pageYOffset;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { var d = t.getBoundingClientRect().top - top; if (Math.abs(d) > 2 && Math.abs(W.pageYOffset - sy) < 2) W.scrollTo({ top: W.pageYOffset + d, behavior: 'instant' }); }); });
+  }
   function mount() {
     if (mounted) return;
+    keepPlace();
     mounted = true; LV = level();
     D.documentElement.classList.add('wt-on');
     root = D.createElement('div'); root.className = 'wt-root'; root.setAttribute('aria-hidden', 'true'); root.setAttribute('data-winter', course + '-' + LV);
     D.body.appendChild(root);
     three = sceneWanted(); sceneClass();
     els.hat = add(makeHat());
-    if (LV === 'section') els.tree = add(makeTree());
+    if (LV === 'section' && !three) els.tree = add(makeTree());
     if (LV === 'full' && !three) makeFull();
     cv = D.createElement('canvas'); cv.className = 'wt-canvas'; cv.setAttribute('aria-hidden', 'true');
     try { ctx = cv.getContext('2d'); } catch (e) { ctx = null; }
@@ -887,7 +969,7 @@ var fixedDate = null;
   function unmount() {
     if (!mounted) return;
     if (snowMode) { var sm = snowMode; snowMode = null; if (sm.drop) { try { sm.drop(); } catch (e) { /* нет */ } } }
-    mounted = false; snowStop(); sleighStop();
+    mounted = false; snowStop(); sleighStop(); g3Class();
     if (scene) scene.unmount();
     three = false; sceneClass(); zone.cards = null;
     timers.forEach(clearTimeout); timers = []; clearTimeout(tPlace); clearTimeout(qTimer); qTimer = 0;
@@ -1197,7 +1279,7 @@ var fixedDate = null;
   }
   function pageName() { var p = location.pathname.replace(/\/+$/, ''); return decodeURIComponent(p.slice(p.lastIndexOf('/') + 1)); }
   var MODULES = [   // явный список: модуль → страницы, где он может работать
-    { flag: 'scene3d', src: 'winter-scene.js?v=20261222', pages: /^/, when: function () { return three; },
+    { flag: 'scene3d', src: 'winter-scene.js?v=20261222b', pages: /^/, when: function () { return three; },
       after: function () { if (!scene) sceneFail('модуль не запустился'); } },
     { flag: 'grinch', src: 'grinch.js', pages: /^seminar-12(?:-route)?(?:\.html)?$/ },
     // «Замёрзший семинар»: практикумы и «Объяснения» всех семинаров; на устройствах без сенсорного ввода файл даже не загружается
@@ -1240,7 +1322,7 @@ var fixedDate = null;
         holdSnow: function (on) { snowHeld = !!on; if (snowHeld) { setSnowMode(null); snowStop(); } else if (mounted) snowStart(); },   // пауза снега на время события
         snowMode: setSnowMode,                                   // временный режим снегопада (снежный шар); null — вернуть обычный
         snowModeOn: function () { return !!snowMode; },
-        scene: { attach: function (s) { scene = s; if (mounted && three) { s.mount(); } }, fail: sceneFail, state: function () { return { wanted: three, bad: sceneBad, scene: scene ? scene.state() : null }; } },
+        snowCap: snowCap, scene: { attach: function (s) { scene = s; if (mounted && three) { s.mount(); } }, fail: sceneFail, state: function () { return { wanted: three, bad: sceneBad, scene: scene ? scene.state() : null }; } },
         scope: makeScope,                                        // таймеры и обработчики модуля — только пока оформление включено (IA-04)
         lendToggle: lendToggle                                   // общий выключатель — в слой модального события (IA-01)
       }
