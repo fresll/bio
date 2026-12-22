@@ -2,7 +2,7 @@
    Источник: _Каркас_Биология/kit/зимняя_тема/ (копии на сайтах обновляет зимняя_тема.py; руками не править).
    Все правила действуют только при html.wt-on; вне сезона и при выключенной теме файл ничего не меняет
    (файл вообще подключается скриптом только в сезон). --wt-loaded — признак для скрипта, что стили применились. */
-:root{--wt-loaded:1;--wt-scene:1}
+:root{--wt-loaded:1;--wt-scene:1;--wt-garland:1}
 
 html.wt-on{
   --wt-snow-1:#8FB6D0; --wt-snow-2:#DDECF5; --wt-snow-3:#FFFFFF;
@@ -102,9 +102,30 @@ html.wt-3d.wt-night{--wt-halo:rgba(6,12,34,.7)}
   html.wt-3d body.cat .catalog{margin-top:clamp(130px,22vh,205px)}
   html.wt-3d body.cat .cat-main>.affil,html.wt-3d body.cat .cat-main>.kick{color:var(--c-ink)}
   html.wt-3d body.cat .cat-main>.affil,html.wt-3d body.cat .cat-main>.kick,html.wt-3d body.cat .cat-main>h1,html.wt-3d body.cat .cat-brand{text-shadow:0 0 12px var(--wt-halo),0 0 3px var(--wt-halo)}
-  html.wt-3d body.cat .tile{position:relative}
+  html.wt-3d body.cat .tile,html.wt-3d body.cat .lesson{position:relative}
+  /* страница раздела: сцена стоит над вводным абзацем */
+  html.wt-3d body.cat .goal{margin-top:clamp(110px,17vh,170px);color:var(--c-ink);text-shadow:0 0 10px var(--wt-halo),0 0 3px var(--wt-halo)}
+  html.wt-3d body.cat .goal+.sr+.cards,html.wt-3d body.cat .cards{margin-top:34px;row-gap:30px}
+  html.wt-3d body.cat .cat-main>p:not(.affil){color:var(--c-ink);text-shadow:0 0 10px var(--wt-halo),0 0 3px var(--wt-halo)}
+  html.wt-3d body.cat .back{text-shadow:0 0 12px var(--wt-halo),0 0 3px var(--wt-halo)}
 }
 @media (prefers-reduced-motion:no-preference){.wt-cap{animation:wt-grow 100s ease-out both}}
 @media (prefers-reduced-motion:reduce){.wt-scene{transition:none}}
 @keyframes wt-grow{from{transform:scaleY(.62)}to{transform:none}}
 @media print{.wt-scene,.wt-cap{display:none!important}}
+
+/* --- объёмная гирлянда и снежная кромка на страницах без сцены (22.12.2026; html.wt-g3 ставит winter-theme.js) --- */
+.wt-garland-3d{overflow:hidden}
+.wt-garland-3d>svg,.wt-garland-3d>div{position:absolute;left:0;top:0;display:block}
+.wt-garland-3d i{position:absolute;display:block;width:calc(var(--h)*.66);height:var(--h);transform-origin:50% 6%;background:var(--atlas) var(--c) 0/500% 200% no-repeat}
+.wt-lamps{animation:wt-lamp 3.7s ease-in-out infinite alternate}
+.wt-lamps i{background-position:var(--c) 100%}
+.wt-lamps i::before{content:"";position:absolute;left:50%;top:60%;width:calc(var(--h)*3.6);height:calc(var(--h)*3.6);margin:calc(var(--h)*-1.8) 0 0 calc(var(--h)*-1.8);background:radial-gradient(circle,rgb(var(--g)/.62) 0,rgb(var(--g)/.32) 14%,rgb(var(--g)/.13) 30%,rgb(var(--g)/.04) 48%,transparent 68%);opacity:calc(.22 + .78*var(--wt-glow-a))}
+.wt-c0{--g:255 62 56}.wt-c1{--g:255 176 72}.wt-c2{--g:62 240 122}.wt-c3{--g:78 146 255}.wt-c4{--g:245 88 216}
+@keyframes wt-lamp{from{opacity:0}to{opacity:1}}
+@media screen{
+  html.wt-g3 body:not(.cat){padding-top:26px}
+  html.wt-g3 body:not(.cat)>header.top{margin-top:-26px;border-top:26px solid transparent}   /* фон шапки «Объяснений» доходит до верха */
+  html.wt-g3 body.cat .cat-head{padding-top:44px}
+}
+@media print{.wt-cap-h{display:none!important}}
