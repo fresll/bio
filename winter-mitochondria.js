@@ -1,4 +1,4 @@
-/* MAZUNIN / EDU — пасхалка «Митохондрия в шапочке» (Mitochondria Easter Egg) v1.0.
+/* MAZUNIN / EDU — пасхалка «Митохондрия в шапочке» (Mitochondria Easter Egg) v2.0 — объёмная.
    Источник: _Каркас_Биология/kit/зимняя_тема/ (копии на сайтах обновляет зимняя_тема.py; руками не править).
    Загружается только зимней оболочкой (winter-theme.js) на страницах курсов «Биология» и «Молекулярная биология», если оформление
    включено (сезон 1.12–15.01, выбор посетителя) и флаг WINTER_FEATURES.mitochondria = true. Без сети, библиотек, звука и телеметрии.
@@ -13,8 +13,11 @@
    Координатор (EDUWinter.ctx.events): не во время Гринча, «Замёрзшего семинара», «Снежного шара» и любых других событий, не раньше
    общего интервала тишины 15 мин; очереди нет — если безопасного момента или места долго нет, в этом сеансе митохондрия не появится.
 
-   Персонаж — переиспользуемая основа (MASCOT: тело, мембраны, кристы, лицо, руки, ноги) + сезонные аксессуары (ACCESSORIES:
-   сейчас только winterHat). Экспорт для будущих сезонных образов: window.EDUMascot.
+   v2.0 (22.12.2026): объёмный персонаж — заранее отрендеренные кадры winter-mitochondria/*.webp (исходники рендера — в папке выпуска),
+   держится варежками за край карточки, при беге поднимает снег, при нажатии подпрыгивает (шапка отрывается), межмембранное пространство
+   и просветы крист вспыхивают, вылетают искры и молекулы АТФ. Правила показа, частота и безопасные места — прежние.
+   Запасной вид (кадры не загрузились, экономия трафика) — прежний плоский персонаж: MASCOT (тело, мембраны, кристы, лицо, руки, ноги)
+   + ACCESSORIES (winterHat). Экспорт для будущих сезонных образов: window.EDUMascot.
 
    Опубликованная сборка: без демо-режима, режима проверки и параметров адреса. */
 (function () {
@@ -150,12 +153,16 @@
     scrollQuietSec: 1.5,         // после прокрутки — не раньше чем через 1,5 с (страница должна «встать»)
     placeEverySec: 4,            // поиск свободного места — не чаще раза в 4 с
     scenarios: { peek: 0.45, run: 0.25, pause: 0.30 },   // веса сценариев (0 — сценарий выключен)
-    heightWide: 78, heightPhone: 62,   // рост персонажа, CSS px (ширина = рост × 140/180)
-    peekShow: 0.6,               // какая доля роста видна при выглядывании снизу (шапка, глаза, рот)
+    heightWide: 128, heightPhone: 104, // рост объёмного персонажа, CSS px (ширина = рост × 220/290)
+    sizeSteps: [1, 0.84, 0.7],   // если места мало — поменьше (доли роста); крупный предпочтительнее
+    flatWide: 78, flatPhone: 62, // рост запасного плоского персонажа (ширина = рост × 140/180)
+    artWaitSec: 15,              // сколько ждать кадры, прежде чем показать плоский вид
+    peekShow: 0.68,              // какая доля роста видна при выглядывании снизу (шапка, лицо, первая криста; варежки — на краю)
+    textMax: 0.04,               // объёмный вид у нижнего края экрана: какую долю места может занимать текст под ним
     sideShow: 0.62,              // какая доля ширины видна при выглядывании сбоку
-    peekMs: 2600,                // сколько выглядывает
-    pauseMs: 2800,               // сколько переводит дух
-    runSecWide: 2.6, runSecPhone: 1.9,   // перебег через экран
+    peekMs: 3400,                // сколько выглядывает (смотрит по сторонам, затем машет)
+    pauseMs: 3400,               // сколько переводит дух
+    runSecWide: 4.2, runSecPhone: 2.4,   // перебег через экран
     walkMs: 650,                 // выход к краю и уход
     focusHoldMs: 9000,           // фокус с клавиатуры удерживает митохондрию не дольше
     reactionMs: 2400, reactionPerCharMs: 22,   // облачко с репликой: база + на каждый символ
@@ -174,9 +181,10 @@
 
   /* ---------- локальный режим проверки ---------- */
 
-  var LOCAL = false, DEMO = false, TEST = false, SEED = null, P_OVR = null, DELAY_OVR = null;   // опубликованная сборка: без демо-режима и параметров адреса
+  var LOCAL = false, DEMO = false, TEST = false, SEED = null, P_OVR = null, DELAY_OVR = null, FAULT = null;   // опубликованная сборка: без демо-режима и параметров адреса
   var CF = MITO_CONFIG;
   if (!CF.enabled) return;
+  var E = null, phase = 'idle', lastEnd = null, stats = { shown: 0, clicked: 0 };   // E — идущий показ
   var diagLog = [];
   function diag(what) { diagLog.push({ t: new Date().toISOString().slice(11, 19), what: what }); if (diagLog.length > 50) diagLog.shift(); }
   function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -331,6 +339,8 @@
     var tr = inflate(r, 4), ta = 0;
     for (i = 0; i < sn.text.length; i++) ta += area(tr, sn.text[i]);
     if (ta > 0 && !allowText) return null;
+    judge.txt = ta / (r.w * r.h);
+    if (is3() && allowText !== 'run' && judge.txt > CF.textMax) return null;   // крупный персонаж: у нижнего края — не поверх строк
     pen += ta / (r.w * r.h) * 4;
     for (i = 0; i < sn.cards.length; i++) pen += area(r, sn.cards[i]) / (r.w * r.h) * 0.6;
     var cx = (r.x + r.w / 2) / V.w; pen += (0.5 - Math.abs(cx - 0.5)) * 0.8;   // ближе к краям — лучше, центр текста — хуже
@@ -345,18 +355,25 @@
     return out.filter(function (sg) { return sg[1] - sg[0] > 0; });
   }
   function tf(x, y, r) { return 'translate(' + (+x).toFixed(1) + 'px,' + (+y).toFixed(1) + 'px) rotate(' + (r || 0) + 'deg)'; }
-  function dims(V) { var H = V.w < 640 ? CF.heightPhone : CF.heightWide; return { H: H, S: Math.round(H * 140 / 180) }; }
+  function dims(V, k) {
+    var ph = V.w < 640, H = is3() ? Math.round((ph ? CF.heightPhone : CF.heightWide) * (k || 1)) : ph ? CF.flatPhone : CF.flatWide;
+    return { H: H, S: Math.round(is3() ? H * BOX[2] / BOX[3] : H * 140 / 180) };
+  }
   // кандидаты мест по сценариям; у каждого — видимый прямоугольник, «окно» (за краем которого персонаж прячется) и траектория
-  function candidates(sn, sc) {
-    var V = sn.V, d = dims(V), S = d.S, H = d.H, out = [], x, y, i, r, pen, view = { x: 0, y: 0, w: V.w, h: V.h };
-    var push = function (pl, rect, allowText, bonus) { var p = judge(sn, rect, allowText); if (p !== null) { pl.pen = p + (bonus || 0) + R() * 0.25; pl.rect = rect; pl.S = S; pl.H = H; out.push(pl); } };
+  function candidates(sn, sc) {   // все размеры сразу; меньший — со штрафом
+    if (!is3()) return candidatesOf(sn, sc, 1);
+    return CF.sizeSteps.reduce(function (o, k) { return o.concat(candidatesOf(sn, sc, k)); }, []).sort(function (a, b) { return a.pen - b.pen; });
+  }
+  function candidatesOf(sn, sc, k) {
+    var V = sn.V, d = dims(V, k), S = d.S, H = d.H, out = [], x, y, i, r, pen, view = { x: 0, y: 0, w: V.w, h: V.h };
+    var push = function (pl, rect, allowText, bonus) { var p = judge(sn, rect, allowText); if (p !== null) { pl.txt = judge.txt; pl.pen = p + (bonus || 0) + R() * 0.25 + (1 - k) * 1.1; pl.rect = rect; pl.S = S; pl.H = H; out.push(pl); } };
     if (sc === 'peek') {
-      var hp = H * CF.peekShow, sw = S * CF.sideShow;
+      var hp = H * (is3() ? CF.peekShow : 0.6), sw = S * CF.sideShow, tilt = is3() ? Math.round(H * 0.11) : 0;   // tilt — запас на наклон
       for (x = 8; x <= V.w - S - 8; x += 18)   // снизу экрана
         push({ kind: 'peekB', x: x, y: V.h - hp, clip: view, hid: tf(0, hp + 8), show: tf(0, 0) }, { x: x, y: V.h - hp, w: S, h: hp }, true, 0.3);
       for (y = 60; y <= V.h - H - 8; y += 22) {   // сбоку экрана (широкие поля)
-        push({ kind: 'peekR', x: V.w - sw, y: y, clip: view, hid: tf(sw + 8, 0), show: tf(0, 0, -9) }, { x: V.w - sw, y: y, w: sw, h: H }, false);
-        push({ kind: 'peekL', x: sw - S, y: y, clip: view, hid: tf(-sw - 8, 0), show: tf(0, 0, 9) }, { x: 0, y: y, w: sw, h: H }, false);
+        push({ kind: 'peekR', x: V.w - sw, y: y, clip: view, hid: tf(sw + 8, 0), show: tf(0, 0, -9) }, { x: V.w - sw - tilt, y: y, w: sw - 2 + tilt, h: H }, false);
+        push({ kind: 'peekL', x: sw - S, y: y, clip: view, hid: tf(-sw - 8, 0), show: tf(0, 0, 9) }, { x: 2, y: y, w: sw - 2 + tilt, h: H }, false);
       }
       sn.cards.forEach(function (c) {   // из-за верхнего края карточки
         var top = c.y;
@@ -364,9 +381,9 @@
         for (x = Math.max(c.x + 10, 4); x <= Math.min(c.x + c.w - S - 10, V.w - S - 4); x += 18)
           push({ kind: 'peekCard', x: x, y: top - hp, clip: { x: 0, y: 0, w: V.w, h: top }, hid: tf(0, hp + 8), show: tf(0, 0) }, { x: x, y: top - hp, w: S, h: hp }, false, -0.2);
         if (c.x >= sw + 14) for (y = Math.max(c.y + 6, 44); y <= Math.min(c.y + c.h - H - 6, V.h - H - 6); y += 22)   // из-за левого края
-          push({ kind: 'peekCardL', x: c.x - sw, y: y, clip: { x: 0, y: 0, w: c.x, h: V.h }, hid: tf(sw + 8, 0), show: tf(0, 0, -9) }, { x: c.x - sw, y: y, w: sw, h: H }, false, -0.2);
+          push({ kind: 'peekCardL', x: c.x - sw, y: y, clip: { x: 0, y: 0, w: c.x, h: V.h }, hid: tf(sw + 8, 0), show: tf(0, 0, -9) }, { x: c.x - sw - tilt, y: y, w: sw + tilt, h: H }, false, -0.2);
         if (V.w - (c.x + c.w) >= sw + 14) for (y = Math.max(c.y + 6, 44); y <= Math.min(c.y + c.h - H - 6, V.h - H - 6); y += 22)   // из-за правого края
-          push({ kind: 'peekCardR', x: c.x + c.w - (S - sw), y: y, clip: { x: c.x + c.w, y: 0, w: V.w - c.x - c.w, h: V.h }, hid: tf(-sw - 8, 0), show: tf(0, 0, 9) }, { x: c.x + c.w, y: y, w: sw, h: H }, false, -0.2);
+          push({ kind: 'peekCardR', x: c.x + c.w - (S - sw), y: y, clip: { x: c.x + c.w, y: 0, w: V.w - c.x - c.w, h: V.h }, hid: tf(-sw - 8, 0), show: tf(0, 0, 9) }, { x: c.x + c.w, y: y, w: sw + tilt, h: H }, false, -0.2);
       });
     } else if (sc === 'run') {
       // 1) полоса без текста и препятствий во всю ширину — вбегает из-за одного края экрана, убегает за другой;
@@ -374,7 +391,7 @@
       //    из-за нижнего, в конце убегает за боковой край или «ныряет» за нижний
       for (y = 56; y <= V.h - H - 6; y += 6) { r = { x: 2, y: y, w: V.w - 4, h: H }; if (judge(sn, r, false) !== null) push({ kind: 'runBand', y: y, a: 0, b: V.w }, r, false, -0.3); }
       var yb = V.h - H - 2, minLen = Math.max(S * 3.2, Math.min(V.w * 0.45, 420));
-      freeSegs(sn, yb, H, V.w).forEach(function (sg) { if (sg[1] - sg[0] >= minLen) push({ kind: 'runB', y: yb, a: sg[0], b: sg[1] }, { x: Math.max(sg[0], 2), y: yb, w: Math.min(sg[1], V.w - 2) - Math.max(sg[0], 2), h: H }, true, 0.2 - (sg[1] - sg[0]) / V.w * 0.3); });
+      freeSegs(sn, yb, H, V.w).forEach(function (sg) { if (sg[1] - sg[0] >= minLen) push({ kind: 'runB', y: yb, a: sg[0], b: sg[1] }, { x: Math.max(sg[0], 2), y: yb, w: Math.min(sg[1], V.w - 2) - Math.max(sg[0], 2), h: H }, 'run', 0.2 - (sg[1] - sg[0]) / V.w * 0.3); });
       out.forEach(function (pl) {
         pl.dir = R() < 0.5 ? 1 : -1; pl.x = 0; pl.clip = view;
         var edgeA = pl.a <= 2, edgeB = pl.b >= V.w - 2, inS = pl.dir > 0 ? edgeA : edgeB, outS = pl.dir > 0 ? edgeB : edgeA;
@@ -384,9 +401,9 @@
     } else if (sc === 'pause') {
       var reach = Math.min(Math.max(V.w * 0.2, S + 20), 260);
       for (x = 10; x <= reach; x += 16) {   // у нижнего края экрана: выходит сбоку, стоит, уходит
-        push({ kind: 'standBL', x: x, y: V.h - H - 2, clip: view, hid: tf(-x - S - 10, 0), show: tf(0, 0), walk: true }, { x: 0, y: V.h - H - 2, w: x + S, h: H }, true, 0.2);
+        push({ kind: 'standBL', x: x, y: V.h - H - 2, clip: view, hid: tf(-x - S - 10, 0), show: tf(0, 0), walk: true }, { x: 2, y: V.h - H - 2, w: x + S - 2, h: H }, true, 0.2);
         var xr = V.w - S - x;
-        push({ kind: 'standBR', x: xr, y: V.h - H - 2, clip: view, hid: tf(V.w - xr + 10, 0), show: tf(0, 0), walk: true }, { x: xr, y: V.h - H - 2, w: V.w - xr, h: H }, true, 0.2);
+        push({ kind: 'standBR', x: xr, y: V.h - H - 2, clip: view, hid: tf(V.w - xr + 10, 0), show: tf(0, 0), walk: true }, { x: xr, y: V.h - H - 2, w: V.w - xr - 2, h: H }, true, 0.2);
       }
       for (x = 8; x <= V.w - S - 8; x += 18)   // поднимается из-за нижнего края экрана во весь рост
         push({ kind: 'standB', x: x, y: V.h - H - 2, clip: view, hid: tf(0, H + 8), show: tf(0, 0) }, { x: x, y: V.h - H - 2, w: S, h: H }, true, 0.35);
@@ -414,10 +431,213 @@
     if (!opt.only) order = order.concat(pool);
     if (reduced()) order = order.filter(function (s) { return s !== 'run'; });   // без перебежки при prefers-reduced-motion
     for (var k = 0; k < order.length; k++) {
-      var cs = candidates(sn, order[k]);
+      var cs = candidates(sn, order[k]); if (opt.kind) cs = cs.filter(function (c) { return c.kind === opt.kind; });
       if (cs.length) { var top = cs.slice(0, Math.min(4, cs.length)), pl = pick(top); pl.sc = order[k]; pl.sn = sn; return { pl: pl }; }
     }
     return { why: 'нет свободного места' };
+  }
+
+  /* =====================================================================
+     3а. Объёмный персонаж (v2.0): готовые кадры winter-mitochondria/*.webp. Скачиваются только у выигравшего сеанса, прямо перед показом:
+         base — все движения, r1…r4 — по одной ленте на реплику (берётся только выбранная). Не загрузились, экономия трафика, file:// без
+         файлов — прежний плоский персонаж (MASCOT), событие не срывается.
+         Кадр 280×336; BOX — «тело» внутри кадра (по нему считаются место, нажатие и рост), кадр выступает за него.
+     ===================================================================== */
+  var ART_V = '?v=20261222', CELL = [280, 336], BOX = [30, 34, 220, 290], UNIT = 101.8;   // UNIT — пикселей кадра на единицу модели
+  var COLS = { base: 9, r1: 6, r2: 6, r3: 6, r4: 6 };
+  var CLIPS = { wave: ['base', 0, 12, 16], look: ['base', 12, 16, 10], run: ['base', 28, 12, 30], stop: ['base', 40, 6, 18], pant: ['base', 46, 12, 12],
+    hop: ['base', 58, 10, 20], gripL: ['base', 68, 1, 1], gripR: ['base', 69, 1, 1], r1: ['r1', 0, 10, 12], r2: ['r2', 0, 12, 15], r3: ['r3', 0, 12, 10], r4: ['r4', 0, 12, 10] };   // лента, первый кадр, кадров, кадров в секунду
+  var ART = { st: 'none', img: {}, at: 0, next: -1 }, KEEP = false;
+  function artPath(n) { return C.base + 'winter-mitochondria/' + n + '.webp' + ART_V; }
+  function loadArt(names) {
+    ART.st = 'loading'; ART.at = Date.now();
+    var im = {}, my = ART.at;
+    return Promise.all(names.map(function (n) {
+      return new Promise(function (ok, no) { var i = im[n] = new Image(); i.onload = function () { (i.decode ? i.decode() : Promise.resolve()).then(ok, ok); }; i.onerror = no; i.src = artPath(n); });
+    })).then(function () { if (ART.at === my && ART.st === 'loading') { ART.img = im; ART.st = 'ok'; } }, function () { if (ART.at === my) { ART.st = 'fail'; diag('кадры не загрузились — плоский вид'); } });
+  }
+  function artReady() {   // true — можно показывать (объёмный вид или, при отказе, плоский)
+    if (ART.st === 'ok' || ART.st === 'fail') return true;
+    if (ART.st === 'loading') { if (Date.now() - ART.at < CF.artWaitSec * 1000) return false; ART.st = 'fail'; diag('кадры не успели — плоский вид'); return true; }
+    var nc = W.navigator && navigator.connection;
+    if (FAULT === 'art' || (nc && nc.saveData)) { ART.st = 'fail'; return true; }
+    ART.next = pickPhrase(); loadArt(['base', 'r' + (ART.next + 1)]);
+    return false;
+  }
+  function dropArt() { if (!DEMO && !KEEP) { ART.img = {}; ART.st = 'none'; ART.next = -1; } }   // память — сразу после показа
+  function is3() { return ART.st === 'ok'; }
+
+  function blit(cv, name, i) {
+    var c = CLIPS[name], n = c[1] + i, im = ART.img[c[0]], g = cv.getContext('2d'); if (!im) return;
+    g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingQuality = 'high';
+    g.drawImage(im, (n % COLS[c[0]]) * CELL[0], Math.floor(n / COLS[c[0]]) * CELL[1], CELL[0], CELL[1], 0, 0, cv.width, cv.height);
+  }
+  function cellCanvas(cls, H) {
+    var k = H / BOX[3], q = Math.min(k * Math.min(W.devicePixelRatio || 1, 3), 1), c = el('canvas', cls);
+    c.width = Math.round(CELL[0] * q); c.height = Math.round(CELL[1] * q);
+    c.style.cssText = 'width:' + (CELL[0] * k).toFixed(2) + 'px;height:' + (CELL[1] * k).toFixed(2) + 'px;left:' + (-BOX[0] * k).toFixed(2) + 'px;top:' + (-BOX[1] * k).toFixed(2) + 'px';
+    return c;
+  }
+  function play(name, o) {   // o: rev — задом наперёд, once — остановиться на последнем кадре, then — следующий ролик, fps
+    if (!E || !E.v3) return;
+    o = o || {}; var c = CLIPS[name];
+    if (E.clipN && E.clipN.name === name && !o.rev && !o.once && !E.clipN.once) return;
+    E.clipN = { name: name, n: c[2], fps: o.fps || c[3], rev: !!o.rev, once: !!(o.once || o.then), then: o.then, t0: performance.now(), last: -1 };
+    if (E.rm) { E.clipN.last = 0; blit(E.cv, name, { wave: 2, pant: 3 }[name] || 0); return; }
+    draw3(performance.now());
+  }
+  function draw3(t) {
+    var a = E.clipN; if (!a) return;
+    var i = Math.floor((t - a.t0) / 1000 * a.fps); if (i < 0) i = 0;
+    if (a.once && i >= a.n) { if (a.then) { play(a.then); return; } i = a.n - 1; } else i %= a.n;
+    if (a.rev) i = a.n - 1 - i;
+    if (i !== a.last) { a.last = i; blit(E.cv, a.name, i); }
+  }
+
+  /* ---------- частицы: снежная крошка, пар, искры, молекулы АТФ, капли (один маленький холст на время показа) ---------- */
+  var SPR = null;
+  function sprites() {
+    if (SPR) return SPR;
+    var mk = function (w, h, f) { var c = D.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
+    var ball = function (g, x, y, r, a, b, c) { var q = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.05, x, y, r); q.addColorStop(0, a); q.addColorStop(0.55, b); q.addColorStop(1, c); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); };
+    var soft = function (stops) { return function (g, w) { var q = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); stops.forEach(function (s) { q.addColorStop(s[0], s[1]); }); g.fillStyle = q; g.fillRect(0, 0, w, w); }; };
+    SPR = {
+      snow: mk(24, 24, function (g) { ball(g, 12, 12, 10.5, '#fff', '#f3f8fd', '#a9c3dc'); }),
+      steam: mk(64, 64, soft([[0, 'rgba(240,247,253,.95)'], [0.45, 'rgba(198,216,234,.62)'], [1, 'rgba(176,200,224,0)']])),
+      spark: mk(48, 48, function (g) {
+        soft([[0, 'rgba(255,196,60,.95)'], [0.35, 'rgba(255,160,30,.42)'], [1, 'rgba(255,140,20,0)']])(g, 48);
+        g.fillStyle = '#FFF6CF'; g.beginPath(); for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4, r = i % 2 ? 3 : 17; g.lineTo(24 + Math.cos(a) * r, 24 + Math.sin(a) * r); } g.fill();
+      }),
+      atp: mk(108, 48, function (g) {   // АТФ: аденин (сине-фиолетовый), рибоза (зелёная), три фосфата (золотые)
+        g.lineCap = 'round'; g.strokeStyle = '#8A5A12'; g.lineWidth = 4; g.beginPath(); g.moveTo(16, 24); g.lineTo(96, 24); g.stroke();
+        ball(g, 16, 24, 14, '#CFC4FF', '#7C68E6', '#4634A6'); ball(g, 39, 24, 9.5, '#C9F5D6', '#3FBF74', '#1C7F49');
+        [58, 76, 94].forEach(function (x) { ball(g, x, 24, 10.5, '#FFF7CC', '#FFC02E', '#D97B06'); });
+      }),
+      drop: mk(24, 32, function (g) { var q = g.createLinearGradient(0, 2, 0, 30); q.addColorStop(0, '#CBEBFF'); q.addColorStop(1, '#4AA5DE'); g.fillStyle = q; g.beginPath(); g.moveTo(12, 1); g.bezierCurveTo(14, 10, 22, 14, 22, 21); g.arc(12, 21, 10, 0, Math.PI); g.bezierCurveTo(2, 14, 10, 10, 12, 1); g.fill(); g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(8.5, 20, 2.6, 0, 6.3); g.fill(); })
+    };
+    return SPR;
+  }
+  function fxInit() {
+    var V = vp(), p = E.pl, H = p.H, x0 = 0, x1 = V.w, y0 = Math.max(0, p.y - H * 0.75), y1 = Math.min(V.h, p.y + H * 1.35);
+    if (p.sc !== 'run' && !p.walk) { x0 = Math.max(0, p.x - H * 1.1); x1 = Math.min(V.w, p.x + p.S + H * 1.1); }
+    var q = Math.min(W.devicePixelRatio || 1, 2), c = el('canvas', 'mt-fx');
+    c.width = Math.max(1, Math.round((x1 - x0) * q)); c.height = Math.max(1, Math.round((y1 - y0) * q));
+    c.style.cssText = 'left:' + x0 + 'px;top:' + y0 + 'px;width:' + (x1 - x0) + 'px;height:' + (y1 - y0) + 'px';
+    E.root.insertBefore(c, E.bubble); E.fx = { c: c, g: c.getContext('2d'), q: q, x: x0, y: y0, P: [], clean: true, emit: null, acc: 0 };
+  }
+  function at3(ux, uy) {   // точка модели → координаты экрана
+    var r = E.btn.getBoundingClientRect(), d = E.flip.classList.contains('is-l') ? -1 : 1;
+    return [r.left + (CELL[0] / 2 - BOX[0] + ux * UNIT * d) / BOX[2] * r.width, r.top + (CELL[1] / 2 - (uy - 0.2) * UNIT - BOX[1]) / BOX[3] * r.height, d];
+  }
+  function puff(k, x, y, vx, vy, o) { if (E && E.fx && !E.rm && E.fx.P.length < 90) { var p = { k: k, x: x, y: y, vx: vx, vy: vy, t: 0, life: 0.8, r: 3, g: 0, rot: 0, vr: 0, grow: 0, drag: 0 }; for (var i in o) p[i] = o[i]; E.fx.P.push(p); } }
+  function rr(a, b) { return a + Math.random() * (b - a); }
+  function snowBurst(x, y, n, spread) { var H = E.pl.H; for (var i = 0; i < n; i++) puff('snow', x + rr(-spread, spread), y + rr(-2, 2), rr(-0.75, 0.75) * H, rr(-1.5, -0.45) * H, { g: 3.6 * H, r: rr(0.012, 0.032) * H, life: rr(0.5, 0.85) }); }
+  function steam() { var p = at3(0.20, -0.05), H = E.pl.H; puff('steam', p[0], p[1], p[2] * rr(0.55, 0.75) * H, rr(-0.06, 0.02) * H, { r: 0.045 * H, grow: 0.17 * H, life: 1.4, drag: 1.1, g: -0.10 * H }); }
+  function sparks(n, m) {   // n искр и m молекул АТФ
+    var c = at3(0, 0.05), H = E.pl.H, i, a, v;
+    for (i = 0; i < n; i++) { a = rr(0, 6.28); v = rr(0.5, 1.25) * H; puff('spark', c[0] + Math.cos(a) * 0.26 * H, c[1] + Math.sin(a) * 0.32 * H, Math.cos(a) * v, Math.sin(a) * v - 0.35 * H, { r: rr(0.028, 0.062) * H, life: rr(0.6, 1.15), drag: 1.7, g: 0.45 * H, vr: rr(-3, 3) }); }
+    for (i = 0; i < m; i++) { a = -Math.PI / 2 + (m > 1 ? (i / (m - 1) - 0.5) * 2.7 : rr(-1.1, 1.1)) + rr(-0.12, 0.12); v = rr(0.85, 1.15) * H; puff('atp', c[0] + Math.cos(a) * 0.30 * H, c[1] + Math.sin(a) * 0.34 * H, Math.cos(a) * v, Math.sin(a) * v, { r: 0.105 * H, life: rr(1.35, 1.7), drag: 1.5, g: 0.35 * H, rot: rr(-0.6, 0.6), vr: rr(-2.2, 2.2) }); }
+  }
+  function halo(v) { if (E && E.haloEl) E.haloEl.style.opacity = E.rm ? Math.min(v, 0.5) : v; }
+  function tick3(t) {
+    if (!E || !E.v3 || E.rm) return;
+    var my = E, dt = Math.min(0.05, Math.max(0, (t - (E.tPrev || t)) / 1000)); E.tPrev = t;
+    draw3(t);
+    var F = E.fx, a = E.clipN;
+    if (F) {
+      F.acc += dt;
+      if (a && a.name === 'pant' && F.acc > 0.34) { F.acc = 0; steam(); }
+      else if (a && a.name === 'run' && F.acc > 0.075) { F.acc = 0; var f = at3(-0.10, -1.26), H = E.pl.H; puff('snow', f[0], f[1], -f[2] * rr(0.25, 0.8) * H, rr(-0.75, -0.25) * H, { g: 2.6 * H, r: rr(0.010, 0.024) * H, life: rr(0.35, 0.6) }); }
+      else if (a && a.name === 'r2' && F.acc > 0.42) { F.acc = 0; sparks(3, 1); }
+      else if (a && a.name === 'r4' && F.acc > 0.5) { F.acc = 0; sparks(2, 0); }
+      else if (a && a.name === 'r3' && F.acc > 0.7) { F.acc = 0; var s = at3(0.52, 0.62), h = E.pl.H; puff('drop', s[0], s[1], s[2] * rr(0.25, 0.5) * h, -0.45 * h, { g: 2.0 * h, r: 0.032 * h, life: 0.75 }); }
+      if (F.P.length || !F.clean) {
+        var g = F.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, F.c.width, F.c.height); F.clean = !F.P.length;
+        F.P = F.P.filter(function (p) { p.t += dt; return p.t < p.life; });
+        var S3 = sprites();
+        F.P.forEach(function (p) {
+          var k = Math.exp(-p.drag * dt); p.vx *= k; p.vy = p.vy * k + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.r += p.grow * dt;
+          var u = p.t / p.life, im = S3[p.k], w = p.r * 2, al = u > 0.6 ? (1 - u) / 0.4 : 1; if (p.k === 'steam') al = Math.min(1, u * 5) * (1 - u) * 0.9;
+          if (p.k === 'spark') w *= 1.5 * (0.75 + 0.25 * Math.sin(p.t * 22 + p.r * 9));
+          if (p.k === 'atp') w *= 1.35 * Math.min(1, p.t * 6 + 0.2);
+          g.globalAlpha = Math.max(0, al); g.setTransform(F.q, 0, 0, F.q, (p.x - F.x) * F.q, (p.y - F.y) * F.q); g.rotate(p.rot);
+          var hh = w * im.height / im.width; g.drawImage(im, -w / 2, -hh / 2, w, hh);
+        });
+        g.globalAlpha = 1;
+      }
+    }
+    if (E === my) E.raf = W.requestAnimationFrame(tick3);
+  }
+  function build3() {   // разметка объёмного персонажа внутри прежней кнопки
+    var p = E.pl; E.v3 = true; E.btn.classList.add('mt-3d');
+    if (/^(run|stand)/.test(p.kind) && p.kind !== 'standCard') { var sh = el('div', 'mt-sh'); E.flip.parentNode.insertBefore(sh, E.flip); }
+    E.haloEl = el('div', 'mt-halo'); E.flip.appendChild(E.haloEl);
+    E.cv = cellCanvas('mt-cv', p.H); E.flip.appendChild(E.cv);
+    if (p.kind === 'peekB' || p.kind === 'peekCard') {   // варежки на краю — поверх карточки, поэтому отдельным слоем
+      E.grip = ['gripL', 'gripR'].map(function (n) { var w = el('div', 'mt-grip'), c = cellCanvas('mt-cv', p.H); w.style.cssText = 'left:' + p.x + 'px;top:' + p.y + 'px'; w.appendChild(c); E.root.insertBefore(w, E.bubble); blit(c, n, 0); return w; });
+    }
+    if (!E.rm) { fxInit(); E.raf = W.requestAnimationFrame(tick3); }
+  }
+  function grips(l, r) { if (E && E.grip) { E.grip[0].classList.toggle('is-on', !!l); E.grip[1].classList.toggle('is-on', !!r); } }
+  function ledge(ux) { var p = E.pl; return [p.x + (CELL[0] / 2 - BOX[0] + ux * UNIT) / BOX[2] * p.S, p.y + p.H * (p.sc === 'peek' ? CF.peekShow : 1)]; }
+
+  // появление объёмного персонажа (бег — общий с плоским видом, см. begin)
+  function enter3() {
+    var my = E, pl = E.pl, ok = function () { return E === my && !my.reacted && my.step !== 'out'; };
+    if (E.rm) {
+      play(pl.sc === 'peek' ? 'wave' : 'pant'); grips(true, false); E.mover.style.transform = pl.show; E.mover.style.opacity = 0;
+      move([{ transform: pl.show, opacity: 0 }, { transform: pl.show, opacity: 1 }], 380).then(function () { if (E === my) { E.step = 'show'; if (E.autoReact) later(react, 500); armExit(); } });
+      return;
+    }
+    E.mover.style.transform = pl.hid;
+    if (E.grip) {   // сначала варежки, потом шапка и глаза, потом вся — и машет
+      var a = ledge(-0.5), b = ledge(0.5), mid = tf(0, pl.H * 0.17);
+      play('look'); later(function () { grips(true, false); snowBurst(a[0], a[1], 5, pl.H * 0.05); }, 40); later(function () { grips(true, true); snowBurst(b[0], b[1], 5, pl.H * 0.05); }, 170);
+      later(function () {
+        if (!ok()) return;
+        move([{ transform: pl.hid }, { transform: mid }], 360, 'cubic-bezier(.2,.9,.3,1.2)').then(function () {
+          if (!ok()) return;
+          E.step = 'show'; setCls(['mt-look']); if (E.autoReact) later(react, 350);
+          later(function () {
+            if (!ok() || E.hold) return;
+            grips(true, false); setCls(['mt-armR-up', 'mt-wave'], ['mt-look']); play('wave'); snowBurst(b[0], b[1], 3, pl.H * 0.05);
+            move([{ transform: mid }, { transform: pl.show }], 280, 'cubic-bezier(.2,.9,.3,1.35)');
+          }, 1150);
+          armExit();
+        });
+      }, 330);
+      return;
+    }
+    if (pl.walk) {
+      face(pl.kind === 'standBL' ? 1 : -1); setCls(['mt-run']); play('run', { fps: 26 });
+      move([{ transform: pl.hid }, { transform: pl.show }], CF.walkMs, 'cubic-bezier(.25,.6,.45,1)').then(function () {
+        if (!ok()) return;
+        E.step = 'show'; setCls(['mt-pant', 'mt-armL-hip', 'mt-armR-hip'], ['mt-run']); play('stop', { then: 'pant' });
+        var f = at3(0.25, -1.26); snowBurst(f[0], f[1], 7, pl.H * 0.08);
+        if (E.autoReact) later(react, 500); armExit();
+      });
+      return;
+    }
+    if (pl.sc === 'peek') { face(/^peek(R|CardL)$/.test(pl.kind) ? -1 : 1); play('look'); setCls(['mt-look']); }   // сбоку: машущая рука — на видимой стороне
+    else { play('pant'); var c = [pl.x + pl.S / 2, pl.y + pl.H]; if (pl.kind === 'standCard') snowBurst(c[0], c[1], 12, pl.S * 0.4); }
+    move([{ transform: pl.hid }, { transform: pl.show }], 460, 'cubic-bezier(.2,.9,.3,1.15)').then(function () {
+      if (!ok()) return;
+      E.step = 'show';
+      if (pl.sc === 'peek') later(function () { if (ok() && !E.hold) { play('wave'); setCls(['mt-armR-up', 'mt-wave'], ['mt-look']); } }, 1000);
+      else setCls(['mt-pant', 'mt-armL-hip', 'mt-armR-hip']);
+      if (E.autoReact) later(react, 500); armExit();
+    });
+  }
+  function face(dir) { E.flip.classList.toggle('is-l', E.v3 ? dir < 0 : dir > 0); }
+  function react3(idx) {   // подпрыгивает (шапка отрывается), внутри вспыхивает свет, затем жест реплики
+    var my = E, pl = E.pl;
+    if (E.rm) { play('r' + (idx + 1)); halo(0.6); return 0; }
+    grips(false, false);
+    if (pl.sc !== 'run') move([{ transform: E.mover.style.transform || pl.show }, { transform: pl.show }], 200, 'ease-out');
+    play('hop', { then: 'r' + (idx + 1) });
+    later(function () { if (E === my) { halo(1); sparks(idx === 2 ? 5 : 14, idx === 1 ? 5 : idx === 2 ? 0 : 3); } }, 210);
+    later(function () { if (E === my) halo([0.5, 0.85, 0.25, 0.6][idx]); }, 900);
+    return 260;
   }
 
   /* =====================================================================
@@ -435,6 +655,14 @@
     '.mt-root .mt-btn:focus-visible{outline:3px solid #2563EB!important;outline-offset:2px!important}.mt-root.mt-dark .mt-btn:focus-visible{outline-color:#93C5FD!important}' +
     '.mt-pose,.mt-flip{width:100%;height:100%;transform-origin:50% 100%}.mt-flip.is-l{transform:scaleX(-1)}' +
     '.mt-svg{display:block;width:100%;height:100%;overflow:visible}' +
+    // объёмный персонаж
+    '.mt-cv,.mt-fx,.mt-halo,.mt-sh,.mt-grip{position:absolute;pointer-events:none;display:block;max-width:none!important;max-height:none!important}.mt-cv{will-change:contents}' +
+    '.mt-3d .mt-pose,.mt-3d .mt-flip{position:relative}.mt-3d .mt-flip{transition:transform .14s ease-in-out}' +
+    '.mt-3d.mt-run .mt-pose{animation:none}.mt-3d.mt-react .mt-pose{animation:mt-hop .56s linear}' +
+    '@keyframes mt-hop{0%,16%{transform:none;animation-timing-function:cubic-bezier(.15,.7,.4,1)}44%{transform:translateY(-19%);animation-timing-function:cubic-bezier(.6,0,.85,.4)}70%,100%{transform:none}}' +
+    '.mt-halo{left:-55%;right:-55%;top:-22%;bottom:-18%;opacity:0;transition:opacity .28s ease;background:radial-gradient(closest-side,rgba(255,190,60,.62),rgba(255,160,40,.26) 48%,rgba(255,150,30,0))}' +
+    '.mt-sh{left:9%;width:80%;height:9%;bottom:-3.6%;background:radial-gradient(closest-side,rgba(30,45,70,.34),rgba(30,45,70,0))}.mt-dark .mt-sh{background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,0))}' +
+    '.mt-grip{width:0;height:0;opacity:0;transform:translateY(9px);transition:transform .16s cubic-bezier(.2,.9,.3,1.5),opacity .09s}.mt-grip.is-on{opacity:1;transform:none}' +
     '.mt-svg .m-leg,.mt-svg .m-arms g,.mt-svg .m-pom,.mt-svg .m-lid,.mt-svg .m-pupil,.mt-svg .m-core,.mt-svg .m-puff,.mt-svg .m-sweat{transform-box:fill-box}' +
     '.mt-svg .m-leg{transform-origin:50% 0}.mt-svg .m-armL .m-arm-down{transform-origin:100% 0}.mt-svg .m-armR .m-arm-down{transform-origin:0 0}' +
     '.mt-svg .m-armR .m-arm-up{transform-origin:0 100%}.mt-svg .m-armL .m-arm-up{transform-origin:100% 100%}' +
@@ -485,7 +713,6 @@
   function injectCss() { if (D.getElementById('mt-css')) return; var s = D.createElement('style'); s.id = 'mt-css'; s.textContent = CSS; (D.head || D.documentElement).appendChild(s); }
   function el(tag, cls) { var e = D.createElement(tag); if (cls) e.className = cls; return e; }
 
-  var E = null, phase = 'idle', lastEnd = null, stats = { shown: 0, clicked: 0 };
   function setCls(add, rem) { if (!E) return; (rem || []).forEach(function (c) { E.btn.classList.remove(c); }); (add || []).forEach(function (c) { E.btn.classList.add(c); }); }
   function later(fn, ms) { var t = setTimeout(function () { if (E && E.timers) E.timers = E.timers.filter(function (x) { return x !== t; }); fn(); }, ms); if (E) E.timers.push(t); return t; }
   function move(frames, ms, easing) {
@@ -520,7 +747,7 @@
     btn.type = 'button'; btn.setAttribute('aria-label', LINES.label);   // обычный порядок фокуса (кнопка в конце страницы), Enter/Space — реплика
     clip.style.cssText = 'left:' + pl.clip.x + 'px;top:' + pl.clip.y + 'px;width:' + pl.clip.w + 'px;height:' + pl.clip.h + 'px';
     mover.style.cssText = 'width:' + pl.S + 'px;height:' + pl.H + 'px;left:' + (pl.x - pl.clip.x) + 'px;top:' + (pl.y - pl.clip.y) + 'px';
-    flip.innerHTML = MASCOT.svg({ cls: 'mt-svg' });
+    if (!is3()) flip.innerHTML = MASCOT.svg({ cls: 'mt-svg' });
     var bubble = el('div', 'mt-bubble'); bubble.setAttribute('role', 'status'); bubble.setAttribute('aria-live', 'polite');
     pose.appendChild(flip); btn.appendChild(pose); mover.appendChild(btn); clip.appendChild(mover); root.appendChild(clip); root.appendChild(bubble);
     D.body.appendChild(root);
@@ -531,18 +758,20 @@
     btn.addEventListener('focus', function (e) { if (E) { if (e.relatedTarget && e.relatedTarget !== btn) E.prevFocus = e.relatedTarget; E.hold = true; holdOn(); } });   // откуда пришёл фокус — туда он вернётся при исчезновении
     btn.addEventListener('blur', function () { if (E) { E.hold = false; holdOff(); } });
     E.rm = reduced();
+    if (typeof E.phrase !== 'number' && ART.next >= 0) E.phrase = ART.next;   // реплика выбрана заранее: загружена только её лента
+    if (is3()) build3();
     phase = 'show'; stats.shown++;
     diag('появление: ' + pl.sc + ' / ' + pl.kind + (opt.demo ? ' (демо)' : ''));
     var my = E, rm = E.rm;
     if (pl.sc === 'run') {
-      if (pl.dir > 0) flip.classList.add('is-l');
+      face(pl.dir); if (E.v3) { E.runFps = Math.max(22, Math.min(38, runSpeed() / (pl.H * 0.66) * 12)); play('run', { fps: E.runFps }); }
       setCls(['mt-run', pl.dir > 0 ? 'mt-lookR' : 'mt-lookL']);
       var rn = pl.run, fr = [];
       if (rn.inSide) fr.push(tf(rn.xs, 0)); else fr.push(tf(rn.xs, rn.dip), tf(rn.xs, 0));
       if (rn.outSide) fr.push(tf(rn.xe, 0)); else fr.push(tf(rn.xe, 0), tf(rn.xe, rn.dip));
       E.mover.style.transform = fr[0]; E.step = 'show';
       runTo(fr).then(function () { if (E === my) finish('ушла сама'); });
-    } else {
+    } else if (E.v3) { enter3(); return; } else {
       E.mover.style.transform = rm ? pl.show : pl.hid;
       if (rm) E.mover.style.opacity = 0;
       var inMs = pl.walk ? CF.walkMs : 420;
@@ -562,32 +791,33 @@
   function showMs() { return E.pl.sc === 'peek' ? CF.peekMs : CF.pauseMs; }
   function armExit(ms) { if (!E || E.reacted || E.hold) return; clearTimeout(E.exitT); E.exitT = later(function () { leave(); }, ms || showMs()); }
   function holdOn() {   // фокус с клавиатуры: персонаж ждёт (не дольше focusHoldMs)
-    clearTimeout(E.exitT); if (E.anim && E.pl.sc === 'run' && !E.reacted) { try { E.anim.pause(); } catch (e) { /* нет */ } }
+    clearTimeout(E.exitT); if (E.anim && E.pl.sc === 'run' && !E.reacted) { try { E.anim.pause(); } catch (e) { /* нет */ } play('stop', { then: 'pant' }); }
     clearTimeout(E.holdT); E.holdT = later(function () { leave(); }, CF.focusHoldMs);
   }
   function holdOff() {
     clearTimeout(E.holdT);
     if (E.reacted) return;
-    if (E.anim && E.pl.sc === 'run') { try { E.anim.play(); } catch (e) { /* нет */ } return; }
+    if (E.anim && E.pl.sc === 'run') { try { E.anim.play(); } catch (e) { /* нет */ } play('run', { fps: E.runFps }); return; }
     if (E.step === 'show') armExit(1400);
   }
   function leave(fast) {   // уход без реакции (или после неё)
     if (!E || E.step === 'out') return;
     var my = E, pl = E.pl; E.step = 'out'; clearTimeout(E.exitT);
-    setCls([], ['mt-wave', 'mt-look', 'mt-armR-up']);
+    setCls([], ['mt-wave', 'mt-look', 'mt-armR-up']); halo(0);
     var ms = fast ? 220 : (pl.walk ? CF.walkMs : 380);
     if (pl.sc === 'run') {
       freeze();
       var mt = getComputedStyle(E.mover).transform, M = new DOMMatrixReadOnly(mt === 'none' ? undefined : mt), rn = pl.run;
       var cur = tf(M.m41, M.m42), list = [cur];
       if (rn.outSide) list.push(tf(rn.xe, 0)); else { if (M.m42 < 1) list.push(tf(rn.xe, 0)); list.push(tf(rn.xe, rn.dip)); }
-      setCls(['mt-run'], ['mt-pant']);
+      setCls(['mt-run'], ['mt-pant']); if (fast || !E.reacted) play('run', { fps: 38 }); else play('stop', { rev: true, fps: 26, then: 'run' });
       runTo(list, fast ? 2.4 : 1.4).then(function () { if (E === my) finish(E.reacted ? 'нажали' : 'ушла сама'); });
       return;
     }
     freeze();
     if (E.rm) { move([{ opacity: +E.mover.style.opacity || 1 }, { opacity: 0 }], 300).then(function () { if (E === my) finish(E.reacted ? 'нажали' : 'ушла сама'); }); return; }
-    if (pl.walk) { setCls(['mt-run', pl.kind === 'standBL' ? 'mt-lookL' : 'mt-lookR'], ['mt-pant', 'mt-armL-hip', 'mt-armR-hip']); E.flip.classList.toggle('is-l', pl.kind === 'standBL'); }
+    if (pl.walk) { setCls(['mt-run', pl.kind === 'standBL' ? 'mt-lookL' : 'mt-lookR'], ['mt-pant', 'mt-armL-hip', 'mt-armR-hip']); if (E.v3) { face(pl.kind === 'standBL' ? -1 : 1); if (fast) play('run', { fps: 38 }); else play('stop', { rev: true, fps: 26, then: 'run' }); } else E.flip.classList.toggle('is-l', pl.kind === 'standBL'); }
+    else if (E.v3) { play('look'); if (E.grip) { grips(true, true); later(function () { grips(false, false); }, Math.max(ms - 60, 60)); } }
     move([{ transform: E.mover.style.transform || pl.show }, { transform: pl.hid }], ms, pl.walk ? 'cubic-bezier(.5,0,.8,.6)' : 'cubic-bezier(.5,-.2,.8,.4)').then(function () { if (E === my) finish(E.reacted ? 'нажали' : 'ушла сама'); });
   }
   function pickPhrase() {
@@ -601,20 +831,22 @@
     if (!E || E.reacted || E.step === 'out') return;
     var my = E; E.reacted = true; stats.clicked++; clearTimeout(E.exitT); clearTimeout(E.holdT);
     freeze();
-    var idx = typeof E.phrase === 'number' ? E.phrase : pickPhrase(), ph = CF.phrases[idx] || CF.phrases[0];
+    var idx = typeof E.phrase === 'number' ? E.phrase : pickPhrase(), ph = CF.phrases[idx] || CF.phrases[0], wait = 0;
     E.said = idx;
     setCls(['mt-f-' + ph.face].concat(ph.face === 'annoyed' || ph.face === 'determined' ? ['mt-armR-up'] : ph.face === 'proud' ? ['mt-armL-hip', 'mt-armR-hip'] : []),
       ['mt-run', 'mt-wave', 'mt-look', 'mt-lookL', 'mt-lookR', 'mt-pant', 'mt-armL-hip', 'mt-armR-hip', 'mt-armR-up']);
     if (!E.rm) { setCls(['mt-react']); later(function () { setCls([], ['mt-react']); }, 600); }
     E.bubble.textContent = ph.text;
+    if (E.v3) wait = react3(idx);
     placeBubble();
-    W.requestAnimationFrame(function () { if (E === my) E.bubble.classList.add('is-on'); });
+    if (wait) later(function () { if (E === my && my.step !== 'out') { placeBubble(); E.bubble.classList.add('is-on'); } }, wait);
+    else W.requestAnimationFrame(function () { if (E === my) E.bubble.classList.add('is-on'); });
     diag('нажали: реплика ' + (idx + 1));
     later(function () {
       if (E !== my) return;
       E.bubble.classList.remove('is-on');
       later(function () { if (E === my) leave(); }, 200);
-    }, CF.reactionMs + ph.text.length * CF.reactionPerCharMs);
+    }, wait + CF.reactionMs + ph.text.length * CF.reactionPerCharMs);
   }
   function placeBubble() {
     var b = E.bubble, m = E.btn.getBoundingClientRect(), V = vp();
@@ -650,7 +882,10 @@
     x.timers.forEach(clearTimeout); x.timers = [];
     if (x.anim) { try { x.anim.cancel(); } catch (e) { /* нет */ } }
     if (D.activeElement === x.btn) restoreFocus();
+    if (x.raf) W.cancelAnimationFrame(x.raf);
     if (x.root.parentNode) x.root.parentNode.removeChild(x.root);
+    Array.prototype.forEach.call(x.root.querySelectorAll('canvas'), function (c) { c.width = c.height = 1; });
+    if (x.v3) dropArt();
     E = null; phase = 'idle';
     lastEnd = { why: why, scenario: x.sc, kind: x.pl.kind, clicked: x.reacted, phrase: x.said, ms: Date.now() - x.t0 };
     diag('конец: ' + why);
@@ -706,6 +941,7 @@
     if (E || busy) return;
     var why = unsafe(); if (why) { if (why !== lastSkip) diag('ждём: ' + why); lastSkip = why; return; }
     if (Date.now() - lastPlaceTry < CF.placeEverySec * 1000) return;
+    if (!artReady()) { lastSkip = 'кадры загружаются'; return; }
     lastPlaceTry = Date.now();
     var ch = choose(null); if (!ch.pl) { if (ch.why !== lastSkip) diag('ждём: ' + ch.why); lastSkip = ch.why; return; }
     busy = true;
@@ -739,7 +975,7 @@
   function state() {
     var st = STORE ? read() : null;
     return {
-      version: '1.0', local: LOCAL, demo: DEMO, test: TEST, key: KEY, store: !!STORE, phase: phase, prob: PROB,
+      version: '2.0', art: ART.st, look: E ? (E.v3 ? '3d' : 'flat') : null, clip: E && E.clipN ? E.clipN.name : null, parts: E && E.fx ? E.fx.P.length : 0, local: LOCAL, demo: DEMO, test: TEST, key: KEY, store: !!STORE, phase: phase, prob: PROB,
       visible: E ? { scenario: E.sc, kind: E.pl.kind, step: E.step, reacted: E.reacted, rect: E.btn.getBoundingClientRect().toJSON(), focused: D.activeElement === E.btn, bubble: E.bubble.textContent } : null,
       last: st ? st.last : 0, count: st ? st.n : 0, session: st ? st.sess : null, lastEnd: lastEnd, lastSkip: lastSkip, stats: stats,
       unsafe: unsafe(), diag: diagLog.slice()
