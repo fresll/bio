@@ -27,7 +27,8 @@ jobs:
           # Проверка наследования сезонного оформления (MAZUNIN / EDU; RC3 — ответ на независимый аудит 26.11.2026, IA-05). Только чтение.
           BLOCK = re.compile(r'<!--winter:start-->(.*?)<!--winter:end-->', re.S)
           MODS = ['winter-theme.js', 'winter-theme.css', 'grinch.js', 'grinch.css', 'frozen-seminar.js', 'frozen-seminar.css',
-                  'winter-snowglobe.js', 'winter-mitochondria.js', 'winter-salute.js']
+                  'winter-snowglobe.js', 'winter-mitochondria.js', 'winter-salute.js', 'winter-scene.js'] + [
+                  f'winter-scene/{n}.webp' for n in ('land-day', 'land-night', 'land-a', 'land-z', 'land-l', 'sleigh-day', 'sleigh-night', 'sleigh-a', 'hat-day', 'hat-night')]
           DEBUG = re.compile(r"location\.search|URLSearchParams|@dev\*/|/\*@prod|\[\[/?(dev|prod)\]\]")
           GRINCH = "pages: /^seminar-12(?:-route)?(?:\\.html)?$/"
           # --- course_pages: начало ---
@@ -64,7 +65,7 @@ jobs:
                   if len(f) != 1: bad.append(f'{p}: строк подключения {len(f)} (нужна 1)')
                   elif f[0] != want: bad.append(f'{p}: неверная строка подключения')
                   elif s.lower().find('</head>') < s.find('<!--winter:start-->'): bad.append(f'{p}: подключение не в <head>')
-              for m in MODS + [f'grinch-bank-{course}.js']:
+              for m in MODS + [f'grinch-bank-{course}.js'] + [f'winter-scene/tree-{course}-{n}.webp' for n in ('day', 'night', 'a', 'l', 'day-s', 'night-s')]:
                   f = root / m
                   if not f.exists(): bad.append(f'{root}: нет {m}')
                   elif m.endswith('.js') and 'bank' not in m and DEBUG.search(f.read_text(encoding='utf-8')):
