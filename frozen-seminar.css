@@ -1,4 +1,4 @@
-/* MAZUNIN / EDU — «Замёрзший семинар» v1.0.1: оформление слоя (без надписей, кнопок и индикаторов на экране). Загружается только перед запуском события и удаляется после него.
+/* MAZUNIN / EDU — «Замёрзший семинар» v2.0: оформление слоя (без надписей, кнопок и индикаторов на экране). Загружается только перед запуском события и удаляется после него.
    Источник: _Каркас_Биология/kit/зимняя_тема/ (копии на сайтах обновляет зимняя_тема.py). Базовые стили платформы не меняются. */
 :root { --fz-loaded: 1; }
 
@@ -37,25 +37,8 @@
   border: 1px solid var(--fz-edge); box-shadow: var(--fz-shadow); outline: 2px solid var(--fz-bar); outline-offset: 2px;
 }
 
-/* капли: прозрачная «линза» с бликом и тонкий мокрый след */
-.fz-drop {
-  position: absolute; border-radius: 50% 50% 48% 48%; pointer-events: none; opacity: 0; will-change: transform, opacity;
-  background:
-    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .95) 0 16%, rgba(255, 255, 255, 0) 30%),
-    radial-gradient(circle at 50% 62%, rgba(150, 190, 220, 0) 52%, rgba(70, 112, 146, .42) 76%, rgba(70, 112, 146, 0) 100%);
-  box-shadow: 0 1px 1.5px rgba(30, 60, 90, .25);
-}
-.fz-dark .fz-drop {
-  background:
-    radial-gradient(circle at 34% 28%, rgba(240, 248, 255, .85) 0 16%, rgba(240, 248, 255, 0) 30%),
-    radial-gradient(circle at 50% 62%, rgba(150, 200, 255, 0) 52%, rgba(170, 212, 255, .5) 76%, rgba(170, 212, 255, 0) 100%);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .5);
-}
-.fz-trail {
-  position: absolute; width: 2px; border-radius: 1px; pointer-events: none; opacity: 0; transform-origin: 50% 0;
-  background: linear-gradient(rgba(120, 160, 195, .0), rgba(120, 160, 195, .35));
-}
-.fz-dark .fz-trail { background: linear-gradient(rgba(170, 210, 250, 0), rgba(170, 210, 250, .3)); }
+/* размытие страницы за льдом: маску «где сейчас лёд» ставит модуль */
+.fz-blur { position: absolute; inset: 0; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 
 @media (prefers-reduced-motion: reduce) {
   .fz-a11y { transition: none; }
