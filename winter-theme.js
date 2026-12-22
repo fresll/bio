@@ -653,7 +653,8 @@ var fixedDate = null;
     if (!VW || !VH) return;
     var dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016; lastTs = ts; STATS.frames++;
     // слабое устройство: если кадры долгие, уменьшить число снежинок
-    slowAcc += dt; slowN++;
+    if (snowMode) slowAcc = slowN = 0;   // кадры «Снежного шара» тяжелее: по ним обычный снег не прореживаем (22.12.2026)
+    else { slowAcc += dt; slowN++; }
     if (slowAcc > 3) { if (slowAcc / slowN > 0.03 && flakes.length > 6) { budget = Math.max(6, Math.round(flakes.length * 0.75)); fitFlakes(); } slowAcc = 0; slowN = 0; }
     ctx.clearRect(0, 0, VW, VH);
     if (snowMode) {   // снегом временно управляет модуль (снежный шар): тот же холст, спрайты и цикл кадров
@@ -1288,7 +1289,7 @@ var fixedDate = null;
       when: function () { return (navigator.maxTouchPoints || 0) > 0; } },
     // «Снежный шар»: все страницы курсов, где есть оформление; файл загружается только там, где есть сенсорный ввод и датчик движения
     // (окончательное решение об устройстве и о данных датчика — в самом модуле); демо-параметр работает только на локальных адресах
-    { flag: 'snowGlobe', src: 'winter-snowglobe.js?v=20261218', pages: /^/,   // ?v= — версия файла: после правки модуля браузер не берёт старый из кэша
+    { flag: 'snowGlobe', src: 'winter-snowglobe.js?v=20261222', pages: /^/,   // ?v= — версия файла: после правки модуля браузер не берёт старый из кэша
       when: function () { return !RM.matches && (((navigator.maxTouchPoints || 0) > 0 && typeof W.DeviceMotionEvent !== 'undefined')); } },
     // «Митохондрия в шапочке»: все страницы курсов, где есть оформление; частота, безопасный момент и место — в самом модуле
     { flag: 'mitochondria', src: 'winter-mitochondria.js', pages: /^/ },
