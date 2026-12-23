@@ -26,6 +26,15 @@ try { if (W.self !== W.top) return; } catch (e) { return; }
 if (W.__eduSalute) return; W.__eduSalute = true;
 var WT = W.EDUWinter, C = WT && WT.ctx;
 if (!C || !C.scope || !C.events || typeof C.events.acquire !== 'function') return;   // оболочка прежней версии — модуль молчит
+/* Где тема страницы хранится в другом атрибуте (входная страница edu.mazunin.science, mazunin.science), его называет ctx.themeAttr;
+   слова открытки для страниц вне курсов — ctx.saluteText. На страницах курсов — значения ниже. */
+var TA=C.themeAttr||'data-theme';
+var TX={brand:'MAZUNIN / EDU', title:'С Новым # годом!', wish:'Пусть новый год принесёт вам радость открытий, вдохновение и веру в себя.', sign:'Кафедра биологии и генетики',
+  stop:'Остановить салют', close:'Закрыть поздравление', done:'Салют завершён, обычное зимнее оформление вернулось.',
+  stopped:'Салют остановлен, обычное зимнее оформление вернулось.', off:'Салют остановлен: зимнее оформление выключено.'};
+if(C.saluteText) for(var txk in C.saluteText) TX[txk]=C.saluteText[txk];
+function hello(y){ return TX.title.replace('#',y); }
+var TITLE=TX.title.replace('#','<span class="wts-year"></span>');
 
 /* ════════════════════ 1. Время и окно события (чистые функции) ════════════════════ */
 var SHOW_LEN=120, PRELUDE=5, GREET_IN=5, GREET_OUT=15, NIGHT_OFF=1.2, VEIL_AFTER=.4, LATE_DUR=5;
@@ -651,7 +660,6 @@ var CSS=[
 var STARS='<svg class="wts-stars" width="180" height="34" viewBox="0 0 180 34" aria-hidden="true" focusable="false">'+
   '<g fill="#F2C66E"><path d="M30 17l3-9 3 9 9 3-9 3-3 9-3-9-9-3z" opacity=".85"/><path d="M90 6l2.2 6.6 6.6 2.2-6.6 2.2L90 23.6l-2.2-6.6-6.6-2.2 6.6-2.2z"/><path d="M150 17l3-9 3 9 9 3-9 3-3 9-3-9-9-3z" opacity=".85"/></g>'+
   '<g fill="#CFD8EA"><circle cx="60" cy="10" r="1.6"/><circle cx="120" cy="26" r="1.6"/><circle cx="8" cy="28" r="1.2"/><circle cx="172" cy="6" r="1.2"/></g></svg>';
-var GREET_WISH='Пусть новый год принесёт вам радость открытий, вдохновение и веру в себя.', GREET_SIGN='Кафедра биологии и генетики';
 
 var el=null;   // {style, veil, gl, c2, greet, mini, live, stop}
 function mk(tag,id,cls,html){ var e=D.createElement(tag); if(id) e.id=id; if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
@@ -660,11 +668,11 @@ function build(){
   el={};
   el.style=mk('style','wts-css'); el.style.textContent=CSS; D.head.appendChild(el.style);
   el.veil=mk('div','wts-veil','wts-layer'); el.gl=mk('canvas','wts-gl','wts-layer'); el.c2=mk('canvas','wts-2d','wts-layer');
-  el.greet=mk('div','wts-greet',null,STARS+'<div class="wts-brand">MAZUNIN / EDU</div><div class="wts-title">С Новым <span class="wts-year"></span> годом!</div>'+
-    '<p class="wts-text">'+GREET_WISH+'</p><div class="wts-sign">'+GREET_SIGN+'</div>');
-  el.mini=mk('div','wts-mini',null,'✦ С Новым <span class="wts-year"></span> годом!');
+  el.greet=mk('div','wts-greet',null,STARS+'<div class="wts-brand">'+TX.brand+'</div><div class="wts-title">'+TITLE+'</div>'+
+    '<p class="wts-text">'+TX.wish+'</p>'+(TX.sign?'<div class="wts-sign">'+TX.sign+'</div>':''));
+  el.mini=mk('div','wts-mini',null,'✦ '+TITLE);
   el.live=mk('div','wts-live','wts-sr'); el.live.setAttribute('aria-live','polite');
-  el.stop=mk('button','wts-stop',null,'<span aria-hidden="true">✦</span> <span class="wts-stop-t">Остановить салют</span>'); el.stop.type='button';
+  el.stop=mk('button','wts-stop',null,'<span aria-hidden="true">✦</span> <span class="wts-stop-t">'+TX.stop+'</span>'); el.stop.type='button';
   [el.veil,el.gl,el.c2,el.greet,el.mini].forEach(function(x){ x.setAttribute('aria-hidden','true'); });
   [el.veil,el.gl,el.c2,el.greet,el.mini,el.live,el.stop].forEach(function(x){ D.body.appendChild(x); });
   el.stop.addEventListener('click',stopShow);
@@ -701,10 +709,10 @@ function setNight(on,animate){
   clearTimeout(restoreT); restoreT=0;
   if(on===night.on) return;
   var apply;
-  if(on){ night.had=ROOT.hasAttribute('data-theme'); night.prev=ROOT.getAttribute('data-theme'); night.on=true;
-    apply=function(){ if(!night.on) return; ROOT.setAttribute('data-theme','dark'); watchTheme(); }; }
+  if(on){ night.had=ROOT.hasAttribute(TA); night.prev=ROOT.getAttribute(TA); night.on=true;
+    apply=function(){ if(!night.on) return; ROOT.setAttribute(TA,'dark'); watchTheme(); }; }
   else { night.on=false; unwatchTheme(); var had=night.had, prev=night.prev;
-    apply=function(){ if(night.on) return; if(had) ROOT.setAttribute('data-theme',prev); else ROOT.removeAttribute('data-theme'); }; }
+    apply=function(){ if(night.on) return; if(had) ROOT.setAttribute(TA,prev); else ROOT.removeAttribute(TA); }; }
   clearTimeout(animT); ROOT.classList.remove('wts-theme-anim');
   if(animate&&!reduced()&&!D.hidden&&typeof D.startViewTransition==='function'&&el){
     try{ ROOT.classList.add('wts-vt'); var vt=D.startViewTransition(apply); vtBusy=vt;
@@ -720,9 +728,9 @@ function setNight(on,animate){
 function watchTheme(){
   if(mo||!W.MutationObserver) return;
   mo=new MutationObserver(function(){
-    if(night.on&&ROOT.getAttribute('data-theme')!=='dark'){ night.on=false; night.override=curYear; unwatchTheme(); ROOT.classList.remove('wts-theme-anim'); }
+    if(night.on&&ROOT.getAttribute(TA)!=='dark'){ night.on=false; night.override=curYear; unwatchTheme(); ROOT.classList.remove('wts-theme-anim'); }
   });
-  mo.observe(ROOT,{attributes:true,attributeFilter:['data-theme']});
+  mo.observe(ROOT,{attributes:true,attributeFilter:[TA]});
 }
 function unwatchTheme(){ if(mo){ mo.disconnect(); mo=null; } }
 
@@ -839,14 +847,14 @@ function frame(){
     e.mini.style.opacity=state.mini.toFixed(3); e.mini.style.visibility=state.mini>0?'visible':'hidden';
     setYear(e.mini,state.year);
     if(state.mini>0) e.mini.style.top=Math.round(insetTop()+12)+'px';
-    if(state.mini>0&&greetAnnounced!==state.year){ greetAnnounced=state.year; e.live.textContent='С Новым '+state.year+' годом!'; }
-    if(gVis&&greetAnnounced!==state.year){ greetAnnounced=state.year; e.live.textContent='С Новым '+state.year+' годом! '+GREET_WISH+' '+GREET_SIGN; }
+    if(state.mini>0&&greetAnnounced!==state.year){ greetAnnounced=state.year; e.live.textContent=hello(state.year); }
+    if(gVis&&greetAnnounced!==state.year){ greetAnnounced=state.year; e.live.textContent=hello(state.year)+' '+TX.wish+(TX.sign?' '+TX.sign:''); }
     // кнопка остановки
     e.stop.style.display = gOn ? 'inline-flex' : 'none';
-    e.stop.querySelector('.wts-stop-t').textContent = state.mode==='static' ? 'Закрыть поздравление' : 'Остановить салют';
+    e.stop.querySelector('.wts-stop-t').textContent = state.mode==='static' ? TX.close : TX.stop;
     if(!gOn&&D.activeElement===e.stop) restoreFocus();
     if(prevMode!==state.mode){
-      if(state.mode==='none'&&(prevMode==='show'||prevMode==='static')&&stoppedYear!==state.year) e.live.textContent='Салют завершён, обычное зимнее оформление вернулось.';
+      if(state.mode==='none'&&(prevMode==='show'||prevMode==='static')&&stoppedYear!==state.year) e.live.textContent=TX.done;
     }
   }
   prevMode=state.mode;
@@ -865,7 +873,7 @@ function restoreFocus(){
 function stopShow(){
   if(!state||(state.mode!=='show'&&state.mode!=='static')) return;
   stoppedYear=state.year;
-  if(el) el.live.textContent='Салют остановлен, обычное зимнее оформление вернулось.';
+  if(el) el.live.textContent=TX.stopped;
   if(el&&D.activeElement===el.stop) restoreFocus();
   dropLock();
 }
@@ -884,7 +892,7 @@ function finish(){
   if(night.on) setNight(false, midnightWindow(Date.now()).phase==='show');
   if(prevCalm){ try{ C.holdSnow(false); }catch(x){} prevCalm=false; }
   if(el) ROOT.classList.remove('wts-calm');
-  if(prevMode==='show'||prevMode==='static'){ if(el&&stoppedYear!==curYear) el.live.textContent='Салют завершён, обычное зимнее оформление вернулось.'; }
+  if(prevMode==='show'||prevMode==='static'){ if(el&&stoppedYear!==curYear) el.live.textContent=TX.done; }
   prevMode='none'; state=null; dropLock(); hideFx(); hideAll();
   clearTimeout(unbuildT); unbuildT=setTimeout(function(){ if(!raf) unbuild(); },3000);   // снег возвращается плавно, затем слои убираются
   if(midnightWindow(Date.now()).phase==='idle'){ stoppedYear=0; night.override=0; }
@@ -914,7 +922,7 @@ C.scope().add(function(){
     // тема возвращается чуть позже: если оформление тут же снова включится (смена «уменьшения движения»), — без лишнего мигания
     if(night.on){ clearTimeout(restoreT); restoreT=setTimeout(function(){ restoreT=0; if(!armed&&night.on) setNight(false,inWin); },150); }
     if(prevCalm){ try{ C.holdSnow(false); }catch(x){} prevCalm=false; }
-    if(el&&(prevMode==='show'||prevMode==='static')&&stoppedYear!==curYear) el.live.textContent='Салют остановлен: зимнее оформление выключено.';
+    if(el&&(prevMode==='show'||prevMode==='static')&&stoppedYear!==curYear) el.live.textContent=TX.off;
     if(el&&D.activeElement===el.stop) restoreFocus();
     prevMode='none'; state=null; dropLock(); hideFx(); hideAll();
     clearTimeout(unbuildT); unbuildT=setTimeout(function(){ if(!armed) unbuild(); },3000);
@@ -923,7 +931,7 @@ C.scope().add(function(){
 
 /* Только чтение — для проверки в консоли (управления нет) */
 WT.salute={ state:function(){ return { mode:state?state.mode:'none', t:state?+state.t.toFixed(2):0, year:state?state.year:0, night:night.on,
-  theme:ROOT.getAttribute('data-theme'), renderer:renderer?renderer.kind:null, q:+scene.q.toFixed(2), fps:Math.round(perf.fps), lock:lock.state,
+  theme:ROOT.getAttribute(TA), renderer:renderer?renderer.kind:null, q:+scene.q.toFixed(2), fps:Math.round(perf.fps), lock:lock.state,
   greet:state?+state.greet.toFixed(3):0, mini:state?+state.mini.toFixed(3):0, veil:state?+state.veil.toFixed(3):0, armed:armed, layers:!!el,
   gl:glInfo?glInfo.name:'' }; } };
 })();

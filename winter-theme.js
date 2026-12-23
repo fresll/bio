@@ -27,7 +27,8 @@
     mitochondria: true,     // «Митохондрия в шапочке» (v2.0, объёмная) — все страницы курсов, все устройства; редкое короткое появление
     snowball: true,         // «Пургаш и три снежка» (v1.0) — практикумы и «Объяснения» всех семинаров; только сенсорные телефоны и планшеты
     iceCrack: true,         // «Царапины на стекле» (v1.0) — практикумы и «Объяснения» всех семинаров; только сенсорные телефоны и планшеты
-    midnightSalute: true    // «Полночный салют» (v1.0) — все страницы курсов; 1 января 00:00–00:02 по местному времени устройства
+    trainSound: true,       // звук поезда на входной странице edu.mazunin.science (winter-train-sound.js, 23.12.2026); false — поезд едет молча
+    midnightSalute: true    // «Полночный салют» (v1.0) — страницы курсов и входная страница EDU; 1 января 00:00–00:02 по местному времени устройства
   };
   var CONFIG = {
     features: WINTER_FEATURES,
@@ -93,6 +94,17 @@ var fixedDate = null;
   var me = D.currentScript || $('script[src*="winter-theme.js"]');
   var base = me ? me.src.replace(/[^\/]*$/, '') : '';
   var course = (me && me.getAttribute('data-course')) || (/\/bio\//.test(location.pathname) ? 'bio' : 'mb');
+  /* Входная страница edu.mazunin.science (карта дисциплин; data-page="edu"): своя разметка и свои стили. Здесь её частям даются имена,
+     по которым тему узнают все модули (сами страницы курсов не затронуты), а выбранная на ней тема (data-color-theme) передаётся как data-theme. */
+  var EDU = !!me && me.getAttribute('data-page') === 'edu';
+  var marked = false;
+  function eduMarks() {   // только в сезон: вне сезона страница не меняется
+    if (marked) return; marked = true;
+    var H = D.documentElement, sync = function () { var t = H.getAttribute('data-color-theme'); if (t && H.getAttribute('data-theme') !== t) H.setAttribute('data-theme', t); };
+    [['body', 'cat edu-home'], ['.eyebrow', 'cat-head'], ['.eyebrow > a', 'cat-brand'], ['.eyebrow-tools', 'cat-courses'], ['.title', 'cat-main'], ['.timeline', 'catalog'], ['.card, .clinic-stage', 'tile'], ['main > footer', 'cat-foot']]
+      .forEach(function (p) { Array.prototype.forEach.call(D.querySelectorAll(p[0]), function (e) { p[1].split(' ').forEach(function (c) { e.classList.add(c); }); }); });
+    sync(); if (W.MutationObserver) new MutationObserver(sync).observe(H, { attributes: true, attributeFilter: ['data-color-theme'] });
+  }
   function level() { if ($('body.cat .catalog')) return 'full'; if ($('body.cat')) return 'section'; return 'light'; }
   var LV = 'light';
   var RM = mq('(prefers-reduced-motion: reduce)');
@@ -1028,6 +1040,7 @@ var fixedDate = null;
     var gen = ++applyGen;
     if (btn && !btn.isConnected) btn = null;                       // кнопку удалили со страницы — создать заново
     if (!active()) { unmount(); removeButton(); dropCss(); return; }
+    if (EDU) eduMarks();
     makeButton();
     var on = wanted();
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -1286,8 +1299,10 @@ var fixedDate = null;
   function quizAll() { return course === 'mb' || today().getMonth() === 0; }
   function quizPage() { var m = /^seminar-(\d+)(?:-route)?(?:\.html)?$/.exec(pageName()); return !!m && (m[1] === '12' || quizAll()); }
   var MODULES = [   // явный список: модуль → страницы, где он может работать
-    { flag: 'scene3d', src: 'winter-scene.js?v=20261223', pages: /^/, when: function () { return three; },
+    { flag: 'scene3d', src: 'winter-scene.js?v=20261223c', pages: /^/, when: function () { return three; },
       after: function () { if (!scene) sceneFail('модуль не запустился'); } },
+    // звук поезда: только входная страница; без нажатия на страницу браузер звук не пускает — тогда вместе с поездом видна кнопка «Звук»
+    { flag: 'trainSound', src: 'winter-train-sound.js?v=20261223', pages: /^/, when: function () { return EDU && three && !RM.matches; } },
     { flag: 'grinch', src: 'grinch.js?v=20261222', pages: /^seminar-\d+(?:-route)?(?:\.html)?$/, when: quizPage },
     // «Замёрзший семинар»: практикумы и «Объяснения» всех семинаров; на устройствах без сенсорного ввода файл даже не загружается
     // (окончательное решение об устройстве — в самом модуле); демо-параметр работает только на локальных адресах (проверка в модуле)
@@ -1307,12 +1322,13 @@ var fixedDate = null;
     { flag: 'mitochondria', src: 'winter-mitochondria.js?v=20261222b', pages: /^/ },
     // «Полночный салют»: все страницы курсов, где есть оформление; файл загружается только 31 декабря и 1 января (местная дата),
     // само окно показа (1 января 00:00–00:02) и уменьшение движения — в самом модуле
-    { flag: 'midnightSalute', src: 'winter-salute.js', pages: /^/,
+    { flag: 'midnightSalute', src: 'winter-salute.js?v=20261223', pages: /^/,
       when: function () { var d = today(), m = d.getMonth(), n = d.getDate(); return (m === 11 && n === 31) || (m === 0 && n === 1); } }
   ];
   var loaded = {};
   function loadModules() {
     MODULES.forEach(function (m) {
+      if (EDU && ['scene3d', 'trainSound', 'midnightSalute'].indexOf(m.flag) < 0) return;     // входная страница: оформление и полночный салют, без пасхалок
       if (!WINTER_FEATURES[m.flag] || loaded[m.flag] || !m.pages.test(pageName())) return;
       try { if (m.when && !m.when()) return; } catch (e) { return; }
       loaded[m.flag] = true;
@@ -1329,7 +1345,7 @@ var fixedDate = null;
       stats: function () { return { spawned: STATS.all, rare: STATS.rare, big: STATS.big, frames: STATS.frames, running: !!raf, sleigh: !!sleighAnim || !!(scene && scene.riding()) }; },
       seasonOf: seasonOf, config: CONFIG, features: WINTER_FEATURES,
       ctx: {   // общий контекст для новогодних модулей
-        course: course, base: base, features: WINTER_FEATURES, events: bus,
+        course: course, edu: EDU, themeAttr: EDU ? 'data-color-theme' : 'data-theme', base: base, features: WINTER_FEATURES, events: bus,
         on: function () { return mounted; }, paused: function () { return paused; },
         seasonId: seasonId, today: today, isDark: isDark, reducedMotion: function () { return !!RM.matches; }, phone: phone, pageName: pageName,
         holdSnow: function (on) { snowHeld = !!on; if (snowHeld) { setSnowMode(null); snowStop(); } else if (mounted) snowStart(); },   // пауза снега на время события
