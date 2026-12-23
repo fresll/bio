@@ -114,6 +114,27 @@ html.wt-3d.wt-night{--wt-halo:rgba(6,12,34,.7)}
 @keyframes wt-grow{from{transform:scaleY(.62)}to{transform:none}}
 @media print{.wt-scene,.wt-cap{display:none!important}}
 
+/* --- входная страница edu.mazunin.science: карта дисциплин --- */
+html.wt-on body.edu-home{border-top-width:0}
+html.wt-on body.edu-home .preview{padding-top:0}
+html.wt-on body.edu-home .wt-btn-cat{min-height:44px;min-width:44px;border:1px solid var(--border);border-radius:5px;background:var(--paper);color:var(--ink);order:0}
+@media screen{
+  html.wt-3d body.edu-home .preview{position:relative;z-index:1}
+  html.wt-3d body.edu-home .cat-head{padding-top:46px;color:var(--ink)}
+  html.wt-3d body.edu-home .cat-head>div>span{text-shadow:0 0 10px var(--wt-halo),0 0 3px var(--wt-halo)}
+  html.wt-3d body.edu-home .cat-main{margin-bottom:0}
+  .wt-snd{position:absolute;right:clamp(18px,4.35vw,54px);z-index:3;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;height:44px;padding:0 11px;border:1px solid var(--border,#c7aeb4);border-radius:22px;background:var(--paper,#fff);color:var(--ink,#22343a);font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+  .wt-snd:focus-visible{outline:3px solid var(--accent,#79535d);outline-offset:2px}
+  @media print{.wt-snd{display:none}}
+  html.wt-3d body.edu-home .catalog{margin-top:clamp(150px,25vh,235px)}
+  html.wt-3d body.edu-home .timeline-head,html.wt-3d.wt-night body.edu-home .year-row:first-of-type .year{color:var(--ink)}
+  html.wt-3d body.edu-home .cat-main>p,html.wt-3d body.edu-home .timeline-head>*,html.wt-3d body.edu-home .cat-head>div>span,html.wt-3d body.edu-home .year-row:first-of-type .year{--b:rgba(255,255,255,.34);width:fit-content;background:var(--b);box-shadow:0 0 12px 7px var(--b);border-radius:9px}
+  html.wt-3d body.edu-home .year-row:first-of-type .year{align-self:start}
+  html.wt-3d.wt-night body.edu-home .cat-main>p,html.wt-3d.wt-night body.edu-home .timeline-head>*,html.wt-3d.wt-night body.edu-home .cat-head>div>span,html.wt-3d.wt-night body.edu-home .year-row:first-of-type .year{--b:rgba(12,22,52,.46)}
+  html.wt-3d body.edu-home .timeline-head,html.wt-3d body.edu-home .year{text-shadow:0 0 10px var(--wt-halo),0 0 3px var(--wt-halo)}
+}
+@media (max-width:540px){html.wt-on body.edu-home .eyebrow{grid-template-columns:minmax(0,1fr) auto auto}html.wt-on body.edu-home .eyebrow-tools>select{grid-area:1/3}html.wt-on body.edu-home .wt-btn-cat{grid-area:1/2}}
+
 /* --- объёмная гирлянда и снежная кромка на страницах без сцены (22.12.2026; html.wt-g3 ставит winter-theme.js) --- */
 .wt-garland-3d{overflow:hidden}
 .wt-garland-3d>svg,.wt-garland-3d>div{position:absolute;left:0;top:0;display:block}
