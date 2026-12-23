@@ -35,7 +35,10 @@ float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+vec2(1
 const QV = `#version 300 es
 precision highp float; uniform vec2 uRes; uniform vec4 uBox; uniform float uRot; out vec2 vU; void main(){ vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1); vU=c; vec2 q=(c-.5)*uBox.zw; float s=sin(uRot),k=cos(uRot); q=vec2(k*q.x-s*q.y,s*q.x+k*q.y)+uBox.xy; gl_Position=vec4(q.x/uRes.x*2.-1.,1.-q.y/uRes.y*2.,0.,1.); }`;
 const FS_BG = HEAD + `
-in vec2 vU; out vec4 o; uniform vec2 uRes; uniform float uT,uN,uHz; uniform vec4 uLand; uniform vec3 uMoon,uBg,uTree; uniform vec4 uGw,uSl; uniform vec2 uFade,uChim,uLamp; uniform vec2 uWin,uTx; uniform float uDim; uniform sampler2D tD,tN,tA,tZ,tL;
+in vec2 vU; out vec4 o; uniform vec2 uRes; uniform float uT,uN,uHz; uniform vec4 uLand; uniform vec3 uMoon,uBg,uTree; uniform vec4 uGw,uSl; uniform vec2 uFade,uChim,uLamp; uniform vec2 uWin,uTx; uniform float uDim; uniform sampler2D tD,tN,tA,tZ,tL,tSd,tSn,tSl; uniform vec4 uSb,uSf; uniform float uPx;
+// снеговик: лист 8×4, вырез того же пейзажа вдвое чётче; uSb — место, uSf — два соседних кадра, их доля и видимость; без mip — четыре отсчёта
+vec2 sc(vec2 b,float f){ return (vec2(mod(f,8.),floor(f/8.))+clamp(b,vec2(.004),vec2(.996)))/vec2(8.,4.); }
+vec3 sf(sampler2D t,vec2 b,vec2 dx,vec2 dy,float g){ vec3 c=vec3(0); for(int i=0;i<4;i++){ vec2 q=b+(i==0?dx*.125+dy*.375:i==1?-dx*.125-dy*.375:i==2?dx*.375-dy*.125:-dx*.375+dy*.125); c+=mix(dec(textureLod(t,sc(q,uSf.x),0.).rgb,g),dec(textureLod(t,sc(q,uSf.y),0.).rgb,g),uSf.z)*.25; } return c; }
 void main(){ vec2 p=vU*uRes; float t=clamp(p.y/uHz,0.,1.); float S=uLand.z/1600.; vec3 col=vec3(0);
  // дневное небо: морозное утро
  vec3 dy=mix(vec3(.27,.50,.96),vec3(1.0,.83,.76),pow(t,1.25))*.94; { vec2 g=(p-vec2(-.02*uRes.x,uHz-24.*S))/vec2(uRes.x*.62,uHz*.62); dy+=vec3(1.,.60,.30)*.42*exp(-dot(g,g)*2.6); float c=fb(vec2(p.x/330.+uT*.006,p.y/52.)+3.); dy=mix(dy,vec3(1.12,.99,.98),smoothstep(.46,.80,c)*.55*smoothstep(0.,.3,t)); }
@@ -50,7 +53,9 @@ void main(){ vec2 p=vU*uRes; float t=clamp(p.y/uHz,0.,1.); float S=uLand.z/1600.
   float c=fb(vec2(p.x/300.-uT*.010,p.y/40.)+11.); nt=mix(nt,vec3(.075,.105,.20)*(1.+1.6*exp(-r*.45)),smoothstep(.50,.82,c)*.42*smoothstep(.05,.4,t)); }
  col=mix(dy,nt,uN);
  // пейзаж
- vec2 u=(p-uLand.xy)/uLand.zw; float a=0.,z=0.; if(u.y>0.){ vec2 v=vec2(clamp(u.x,.0008,.9992),clamp(u.y>1.?1.-min((u.y-1.)*.22,.05):u.y,.0008,.9985)); float ed=smoothstep(.001,.012,u.y); a=texture(tA,v).r*ed; a=smoothstep(.02,.985,a); z=texture(tZ,v).r; vec3 cd=dec(texture(tD,v).rgb,4.)*.92, cn=dec(texture(tN,v).rgb,1.)*.80; cd=max(cd-vec3(.105,.085,.075)*a*(1.-smoothstep(.45,.75,z)),0.)*1.13; float fl=.94+.06*sin(uT*7.3+sin(uT*3.1)*2.)*ns(vec2(uT*3.,1.)); vec3 L=dec(texture(tL,v).rgb,4.); col=col*(1.-a)+(mix(cd,cn,uN)+L*mix(.30,1.05*fl,uN))*ed; }
+ vec2 u=(p-uLand.xy)/uLand.zw; float a=0.,z=0.; if(u.y>0.){ vec2 v=vec2(clamp(u.x,.0008,.9992),clamp(u.y>1.?1.-min((u.y-1.)*.22,.05):u.y,.0008,.9985)); float ed=smoothstep(.001,.012,u.y); a=texture(tA,v).r*ed; a=smoothstep(.02,.985,a); z=texture(tZ,v).r; vec3 cd=dec(texture(tD,v).rgb,4.), cn=dec(texture(tN,v).rgb,1.), L=dec(texture(tL,v).rgb,4.);
+  if(uSf.w>0.){ vec2 b=(v-uSb.xy)/uSb.zw, dx=vec2(1./uLand.z,0.)/uSb.zw*uPx, dy=vec2(0.,1./uLand.w)/uSb.zw*uPx, e=min(b,1.-b)*vec2(1.36,1.); float k=uSf.w*smoothstep(0.,.05,min(e.x,e.y)); if(k>0.){ cd=mix(cd,sf(tSd,b,dx,dy,4.),k); cn=mix(cn,sf(tSn,b,dx,dy,1.),k); L=mix(L,sf(tSl,b,dx,dy,4.),k); } }
+  cd*=.92; cn*=.80; cd=max(cd-vec3(.105,.085,.075)*a*(1.-smoothstep(.45,.75,z)),0.)*1.13; float fl=.94+.06*sin(uT*7.3+sin(uT*3.1)*2.)*ns(vec2(uT*3.,1.)); col=col*(1.-a)+(mix(cd,cn,uN)+L*mix(.30,1.05*fl,uN))*ed; }
  // стелющаяся дымка
  { float b=exp(-pow((p.y-uHz+2.*S)/(30.*S),2.))*smoothstep(.36,.60,z)*(1.-smoothstep(.80,.97,z)*.7); float f=fb(vec2(p.x/(210.*S)-uT*.022,p.y/(34.*S)+uT*.006)); float f2=fb(vec2(p.x/(95.*S)-uT*.035,p.y/(24.*S)-3.)); col=mix(col,mix(vec3(1.04,.90,.87),vec3(.115,.17,.35),uN),clamp(b*(smoothstep(.28,.72,f)*.75+.35*f2),0.,.8)); }
  // дым из трубы
@@ -111,7 +116,7 @@ if (EDU) for (const k in FILES) FILES[k] = FILES[k].filter(n => !/^tree/.test(n)
 function load(k) {
   const g = gen; return LOAD[k] || (LOAD[k] = (async () => {
     const im = new Image(); im.src = DIR + (EDU ? k.replace('land-', 'rail-').replace('sleigh-', 'train-') : k.replace('tree-', 'tree-' + COURSE + '-')) + '.webp' + VER; await im.decode(); if (g !== gen) return;
-    const gray = /-(a|z)$/.test(k), t = gl.createTexture(), mip = !/^sleigh|tree-l/.test(k), par = (a, b) => gl.texParameteri(gl.TEXTURE_2D, a, b);
+    const gray = /-(a|z)$/.test(k), t = gl.createTexture(), mip = !/^sleigh|tree-l|^snowman/.test(k), par = (a, b) => gl.texParameteri(gl.TEXTURE_2D, a, b);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     if (gray) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, im); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
     if (mip) gl.generateMipmap(gl.TEXTURE_2D); par(gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); par(gl.TEXTURE_MAG_FILTER, gl.LINEAR); par(gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); par(gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); T[k] = t;
@@ -121,6 +126,29 @@ const all = a => Promise.all(a.map(load)), tn = n => n ? 'night' : 'day';
 const loadSleigh = () => all(['sleigh-a', 'sleigh-' + tn(nightTo)]).then(() => { if (RM()) redraw(); }).catch(() => { /* без саней: проезд откладывается */ });
 const sleighReady = () => T['sleigh-a'] && T['sleigh-' + tn(nightTo)] && (night === nightTo || T['sleigh-' + tn(night > 0.5)]);
 
+/* Пасхалка «Снеговик у калитки» (23.12.2026): страница открыта две минуты — он поворачивается к зрителю и машет рукой, ночью вспыхивают красные глаза;
+   дальше — раз в час, пока страница открыта. Кадры (0…13 поворот, 14…18 рука вверх, 19…31 взмах, 25 — его середина) скачиваются за 15 с до показа.
+   Не начинается при уменьшении движения, на слабых устройствах, во время проезда саней и других событий, если снеговика не видно на экране. */
+const SNOW = { box: [0.609375,0.600962,0.053125,0.120192], eyes: [[[0.64014,0.64588],[0.64167,0.64585]],[[0.64003,0.64588],[0.64166,0.64585]],[[0.63972,0.64589],[0.64161,0.64585]],[[0.63923,0.64589],[0.64147,0.64586]],[[0.6386,0.64589],[0.64121,0.64587]],[[0.63788,0.64589],[0.64082,0.64587]],[[0.63715,0.64589],[0.64034,0.64588]],[[0.6365,0.64589],[0.63984,0.64588]],[[0.63599,0.64588],[0.63939,0.64589]],[[0.63568,0.64588],[0.6391,0.64589]],[[0.63561,0.64588],[0.63902,0.64589]],[[0.63561,0.64588],[0.63902,0.64589]],[[0.63561,0.64588],[0.63902,0.64589]],[[0.63561,0.64588],[0.63902,0.64589]],[[0.63561,0.64588],[0.63902,0.64589]],[[0.63561,0.64588],[0.63902,0.64589]],[[0.63561,0.64588],[0.63902,0.64589]],[[0.63561,0.64588],[0.63902,0.64589]],[[0.63561,0.64588],[0.63902,0.64589]],[[0.63679,0.6457],[0.6402,0.64628]],[[0.63659,0.64571],[0.64001,0.6462]],[[0.6364,0.64574],[0.63981,0.64612]],[[0.6362,0.64577],[0.63961,0.64606]],[[0.636,0.6458],[0.63942,0.646]],[[0.6358,0.64584],[0.63922,0.64594]],[[0.63561,0.64588],[0.63902,0.64589]],[[0.63541,0.64593],[0.63882,0.64584]],[[0.63521,0.64599],[0.63863,0.6458]],[[0.63502,0.64605],[0.63843,0.64577]],[[0.63482,0.64611],[0.63823,0.64574]],[[0.63462,0.64619],[0.63803,0.64572]],[[0.63443,0.64626],[0.63784,0.6457]]], first: 120, gap: 3600, turn: 1.35, hold: 0.35, lift: 0.45, wave: 3.8, period: 0.95, keys: ['snowman-day', 'snowman-night', 'snowman-l'] };
+const SNOW_ON = !EDU && C.features.snowman; let hi = null, hiAt = 0, hiLoad = 0;
+const hiReady = () => SNOW.keys.every(k => T[k]);
+function hiFree() { SNOW.keys.forEach(k => { if (T[k]) gl.deleteTexture(T[k]); delete T[k]; delete LOAD[k]; }); hiLoad = 0; }
+function hiStart() { const y = G.land[1] + (SNOW.box[1] + SNOW.box[3] * 0.5) * G.land[3] - scrollY, x = G.land[0] + (SNOW.box[0] + SNOW.box[2] / 2) * G.land[2]; if (!hiReady() || ride || C.events.current || y < 70 || y > VH - 30 || x < 20 || x > VW - 20) return false; hi = { t0: now }; return true; }
+function hiWatch() {   // на каждом кадре: срок — по часам, кадры — заранее
+  if (RM() || still) hiEnd(); if (!SNOW_ON || hi || RM() || still) return; const t = Date.now(); if (!hiAt) hiAt = t + SNOW.first * 1000;
+  if (t > hiAt - 15000 && !hiLoad) { hiLoad = 1; const g = gen; all(SNOW.keys).catch(() => { if (g === gen) { hiFree(); hiAt = Date.now() + SNOW.gap * 1000; } }); }
+  if (t > hiAt && hiReady()) { if (!hiStart()) hiAt = t + 1000; }
+}
+function hiEnd() { if (hi) { hi = null; hiAt = Date.now() + SNOW.gap * 1000; hiFree(); } }
+function hiPose() {   // [кадр, соседний кадр, доля, видимость, сила глаз, вспышка]
+  const S = SNOW, t = now - hi.t0, a = 0.30, b = a + S.turn, c = b + S.hold, d = c + S.lift, e = d + S.wave, f = e + S.lift, g = f + S.hold, h = g + S.turn, z = h + 0.35; if (t >= z) return null;
+  const turn = u => { const v = cl(u, 0, 1) * 13, i = Math.min(12, v | 0); return [i, i + 1, v - i]; }, lift = u => { const K = [13, 14, 15, 16, 17, 18, 25], v = cl(u, 0, 1) * 6, i = Math.min(5, v | 0); return [K[i], K[i + 1], v - i]; };
+  const wave = u => { const v = 25 + 6 * Math.sin(u / S.period * 2 * Math.PI) * ss(0, 0.25, u) * ss(S.wave, S.wave - 0.25, u), i = cl(Math.floor(v), 19, 30); return [i, i + 1, v - i]; };
+  const q = t < b ? turn((t - a) / S.turn) : t < c ? lift(0) : t < d ? lift((t - c) / S.lift) : t < e ? wave(t - d) : t < f ? lift(1 - (t - e) / S.lift) : t < g ? lift(0) : turn(1 - (t - g) / S.turn);
+  const fl = (x, w) => t < x ? ss(x - 0.10, x, t) : Math.exp(-(t - x) / w), p = Math.max(fl(b + 0.05, 0.28), 0.9 * fl(b + 0.50, 0.30), 0.8 * fl(e + 0.10, 0.30));
+  q[2] = t > b && t < g ? Math.round(q[2]) : ss(0.25, 0.75, q[2]);   // рука — без смешения кадров: тонкая ветка иначе двоится и просвечивает
+  return [...q, ss(0, 0.30, t) * ss(z, h + 0.05, t), ss(b - 0.25, b + 0.05, t) * ss(g + 0.15, g - 0.15, t), p];
+}
 /* раскладка сцены по реальной странице */
 const G = { h: 0, S: 1 }; let q = 1;
 function layout() {
@@ -219,11 +247,14 @@ function points(a) { if (!a.length) return; gl.useProgram(P.p.p); gl.uniform2f(P
 const BGD = EDU ? [1, 1, 1] : [242 / 255, 245 / 255, 245 / 255], BGN = EDU ? [25 / 255, 23 / 255, 25 / 255] : [20 / 255, 33 / 255, 40 / 255];
 function drawHero(t, dt) {
   const sl = stepRide(t, dt), g = [0, 1, 2, 3].map(i => RM() ? 0.85 : 0.72 + 0.34 * Math.sin(t * 0.85 - i * 1.5708)), gs = RM() ? 1 : 0.92 + 0.10 * Math.sin(t * 0.9);
-  gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); let p = P.bg; gl.useProgram(p.p); tex(p, { tD: 'land-day', tN: 'land-night', tA: 'land-a', tZ: 'land-z', tL: 'land-l' }); const u = p.u;
+  gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); let p = P.bg; gl.useProgram(p.p); tex(p, { tD: 'land-day', tN: 'land-night', tA: 'land-a', tZ: 'land-z', tL: 'land-l', tSd: 'snowman-day', tSn: 'snowman-night', tSl: 'snowman-l' }); const u = p.u;
+  let hp = hi && hiPose(); if (hi && !hp) hiEnd(); gl.uniform4f(u.uSb, ...SNOW.box); gl.uniform4f(u.uSf, ...(hp ? hp.slice(0, 4) : [0, 0, 0, 0])); gl.uniform1f(u.uPx, 1 / G.d);
   gl.uniform1f(u.uT, t); gl.uniform1f(u.uN, night); gl.uniform1f(u.uHz, G.hz); gl.uniform4f(u.uLand, ...G.land); gl.uniform3f(u.uMoon, ...G.moon); gl.uniform3f(u.uBg, ...BGD.map((v, i) => mix(v, BGN[i], night))); if (EDU) { const s = G.pt(RAIL.star); gl.uniform3f(u.uTree, s[0], G.ry + 16 * G.S, 90 * G.S); } else gl.uniform3f(u.uTree, G.tcx, G.top - 14, G.tW); gl.uniform4f(u.uGw, ...g); gl.uniform4f(u.uSl, sl ? sl.x : -9999, G.gy + 3, sl ? sl.gr : 0, sl ? sl.W || G.slW : 1); gl.uniform2f(u.uFade, G.top + (EDU ? mix(6, -96, night) : G.sec ? -26 : 6), EDU ? G.top + mix(184, 104, night) : G.sec ? G.top + 96 : G.h - 6); gl.uniform2f(u.uChim, ...G.chim); gl.uniform2f(u.uLamp, ...G.lamp); gl.uniform2f(u.uWin, ...G.win); gl.uniform2f(u.uTx, ...G.tx); gl.uniform1f(u.uDim, 1); quad(p, VW / 2, G.h / 2, VW, G.h);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const pa = [], add = f => { for (const q of parts) if (f(q)) { const k = q.age / q.life, al = q.type ? q.al * Math.min(1, q.age * 7) * Math.pow(1 - k, 1.1) * (0.6 + 0.4 * Math.sin(q.age * 9 + q.sd * 40)) : q.al * Math.min(1, q.age * 8) * (1 - k); pa.push(q.x, q.y, q.type ? q.s * (1 - 0.35 * k) : q.s * (1 + 1.3 * k), q.type + q.sd, q.c[0], q.c[1], q.c[2], al); } };
   if (EDU) { drawStation(g); drawTrain(g); }
+  if (hp && hp[4] * night > 0.02) {   // красные глаза — только ночью: ровный огонёк, вспышка с лучами, отсвет на снегу
+    const e = [0, 1].map(j => [0, 1].map(k => G.land[k] + mix(SNOW.eyes[hp[0]][j][k], SNOW.eyes[hp[1]][j][k], hp[2]) * G.land[2 + k])), I = hp[4] * night, F = hp[5] * night, w = Math.abs(e[1][0] - e[0][0]), a = []; e.forEach(q => a.push(q[0], q[1], w * 2.0, 1.2, 1, 0.03, 0.02, I * (0.80 + 0.35 * F), q[0], q[1], w * 6.5, 2.2, 1, 0.02, 0.01, 0.42 * F)); a.push((e[0][0] + e[1][0]) / 2, e[0][1] + w * 2, w * 20, 1.4, 1, 0.03, 0.02, 0.06 * I + 0.16 * F); points(a); }
   add(q => q.type > 0); points(pa);
   if (sl) { p = P.sl; gl.useProgram(p.p); tex(p, { tD: 'sleigh-day', tN: 'sleigh-night', tA: 'sleigh-a' }); gl.uniform1f(p.u.uN, night); gl.uniform1f(p.u.uF, sl.fr); gl.uniform1f(p.u.uA, 1); const W = G.slW * sl.k, hh = W * 350 / 800; const c = Math.cos(sl.an), s = Math.sin(sl.an), HH = W * 380 / 800, Y = HH / 2 - 0.9 * hh; quad(p, sl.x - Y * s, sl.y + Y * c, W, HH, sl.an); const lp = (a, b) => { const X = (a - 0.5) * W, Z = (b - 0.9) * hh; return [sl.x + X * c - Z * s, sl.y + X * s + Z * c]; }, a = lp(0.560, 0.482), b = lp(0.683, 0.182), k = mix(0.35, 1, night); points([a[0], a[1], W * 0.36, 1.2, 1, 0.55, 0.2, 0.75 * k, b[0], b[1], W * 0.30, 2.2, 0.72, 0.86, 1, 0.85 * k]); }
   pa.length = 0; add(q => q.type === 0); points(pa);
@@ -248,13 +279,13 @@ function redraw() { if (!live()) return; drawHero(RM() ? 3 : now, 0); if (!shown
 function tick(ts) {
   raf = 0; if (!live()) return; const raw = lt ? ts - lt : 16, dt = Math.min(0.05, raw / 1000); lt = ts;
   const moving = Math.abs(nightTo - night) > 0.002; if (moving) night += (nightTo - night) * Math.min(1, dt * 3.2); else night = nightTo;
-  if (!frozen()) {
-    now += dt; acc += raw; cnt++;
+  if (frozen()) hiEnd(); else {
+    hiWatch(); now += dt; acc += raw; cnt++;
     if (cnt >= 90) { const a = acc / cnt; if (a > 30) { if (q > 0.5) { q *= 0.8; layout(); } else if (a > 45) still = true; } acc = cnt = 0; }   // слабое устройство: ниже чёткость, затем неподвижная сцена
-    if (scrollY < G.h || moving) { odd ^= 1; if (ride || moving || odd || parts.length) drawHero(now, ride || moving || parts.length ? dt : dt * 2); }
-    else if (ride) { ride = null; parts.length = 0; }
+    if (scrollY < G.h || moving) { odd ^= 1; if (ride || hi || moving || odd || parts.length) drawHero(now, ride || hi || moving || parts.length ? dt : dt * 2); }
+    else { hiEnd(); if (ride) { ride = null; parts.length = 0; } }
   }
-  else if (moving || was) drawHero(now, 0);   // но день/ночь меняется вместе со страницей: переход и последний кадр рисуются
+  if (frozen() && (moving || was)) drawHero(now, 0);   // но день/ночь меняется вместе со страницей: переход и последний кадр рисуются
   was = moving;
   if (moving || (!RM() && (!still || ride))) raf = requestAnimationFrame(tick); else redraw();
 }
@@ -270,14 +301,18 @@ function start() {   // первый показ и восстановление 
 }
 function place() { if (layout()) { redraw(); kick(); } }
 let started = false, lostT = 0;
-cv.addEventListener('webglcontextlost', e => { e.preventDefault(); ready = false; ride = null; parts.length = 0; clearTimeout(lostT); lostT = setTimeout(() => { if (gl.isContextLost() && !D.hidden) C.scene.fail('контекст WebGL потерян'); }, 6000); });
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); ready = false; ride = null; parts.length = 0; if (hi) hiAt = Date.now() + SNOW.gap * 1000; hi = null; hiLoad = 0; clearTimeout(lostT); lostT = setTimeout(() => { if (gl.isContextLost() && !D.hidden) C.scene.fail('контекст WebGL потерян'); }, 6000); });
 cv.addEventListener('webglcontextrestored', () => { clearTimeout(lostT); start(); });
+// вернулись на вкладку, когда срок уже прошёл, — не с порога, а через несколько секунд; страница из кэша «Назад» — новый заход
+D.addEventListener('visibilitychange', () => { if (!D.hidden && hiAt) hiAt = Math.max(hiAt, Date.now() + 4000); });
+addEventListener('pageshow', e => { if (e.persisted) { hiEnd(); hiAt = 0; } });
 C.scene.attach({
   mount() { on = true; D.body.prepend(cv); if (!started) { started = true; start(); } else { toTheme(); } place(); },
-  unmount() { on = false; ride = null; parts.length = 0; if (raf) cancelAnimationFrame(raf); raf = 0; cv.remove(); caps.forEach(c => c.remove()); caps.clear(); },
+  unmount() { on = false; ride = null; parts.length = 0; hiEnd(); if (raf) cancelAnimationFrame(raf); raf = 0; cv.remove(); caps.forEach(c => c.remove()); caps.clear(); },
   place, theme: toTheme, sync() { redraw(); kick(); },
   ride() { if (!live() || ride || RM() || !sleighReady() || scrollY > G.h * 0.6) return false; ride = { t0: now }; kick(); return true; },
   stopRide() { ride = null; parts.length = 0; }, riding: () => !!ride, ready: () => ready,
-  state: () => ({ ready, night, still, q, d: G.d, h: G.h, S: G.S, parts: parts.length, sleigh: !!sleighReady() })
+
+  state: () => ({ ready, night, still, q, d: G.d, h: G.h, S: G.S, parts: parts.length, sleigh: !!sleighReady(), hello: !!hi, helloAt: hiAt })
 });
 })();
