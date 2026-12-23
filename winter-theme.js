@@ -1286,7 +1286,7 @@ var fixedDate = null;
   function quizAll() { return course === 'mb' || today().getMonth() === 0; }
   function quizPage() { var m = /^seminar-(\d+)(?:-route)?(?:\.html)?$/.exec(pageName()); return !!m && (m[1] === '12' || quizAll()); }
   var MODULES = [   // явный список: модуль → страницы, где он может работать
-    { flag: 'scene3d', src: 'winter-scene.js?v=20261222b', pages: /^/, when: function () { return three; },
+    { flag: 'scene3d', src: 'winter-scene.js?v=20261223', pages: /^/, when: function () { return three; },
       after: function () { if (!scene) sceneFail('модуль не запустился'); } },
     { flag: 'grinch', src: 'grinch.js?v=20261222', pages: /^seminar-\d+(?:-route)?(?:\.html)?$/, when: quizPage },
     // «Замёрзший семинар»: практикумы и «Объяснения» всех семинаров; на устройствах без сенсорного ввода файл даже не загружается
