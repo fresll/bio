@@ -27,6 +27,7 @@
     mitochondria: true,     // «Митохондрия в шапочке» (v2.0, объёмная) — все страницы курсов, все устройства; редкое короткое появление
     snowball: true,         // «Пургаш и три снежка» (v1.0) — практикумы и «Объяснения» всех семинаров; только сенсорные телефоны и планшеты
     iceCrack: true,         // «Царапины на стекле» (v1.0) — практикумы и «Объяснения» всех семинаров; только сенсорные телефоны и планшеты
+    snowman: true,          // «Снеговик машет» (23.12.2026) — главные и разделы курсов: страница открыта 2 минуты, затем раз в час; ночью — красные глаза
     trainSound: true,       // звук поезда на входной странице edu.mazunin.science (winter-train-sound.js, 23.12.2026); false — поезд едет молча
     midnightSalute: true    // «Полночный салют» (v1.0) — страницы курсов и входная страница EDU; 1 января 00:00–00:02 по местному времени устройства
   };
@@ -1299,7 +1300,7 @@ var fixedDate = null;
   function quizAll() { return course === 'mb' || today().getMonth() === 0; }
   function quizPage() { var m = /^seminar-(\d+)(?:-route)?(?:\.html)?$/.exec(pageName()); return !!m && (m[1] === '12' || quizAll()); }
   var MODULES = [   // явный список: модуль → страницы, где он может работать
-    { flag: 'scene3d', src: 'winter-scene.js?v=20261223c', pages: /^/, when: function () { return three; },
+    { flag: 'scene3d', src: 'winter-scene.js?v=20261223d', pages: /^/, when: function () { return three; },
       after: function () { if (!scene) sceneFail('модуль не запустился'); } },
     // звук поезда: только входная страница; без нажатия на страницу браузер звук не пускает — тогда вместе с поездом видна кнопка «Звук»
     { flag: 'trainSound', src: 'winter-train-sound.js?v=20261223', pages: /^/, when: function () { return EDU && three && !RM.matches; } },

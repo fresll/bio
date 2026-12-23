@@ -31,7 +31,7 @@ jobs:
                   'winter-snowball.js', 'winter-snowball/hero.webp', 'winter-snowball/ball.webp', 'winter-snowball/hill.webp'] + [
                   f'winter-thief/{n}.webp' for n in ('base', 'mood', 'final')] + [
                   f'winter-mitochondria/{n}.webp' for n in ('base', 'r1', 'r2', 'r3', 'r4')] + [
-                  f'winter-scene/{n}.webp' for n in ('land-day', 'land-night', 'land-a', 'land-z', 'land-l', 'sleigh-day', 'sleigh-night', 'sleigh-a', 'hat-day', 'hat-night', 'bulbs-day', 'bulbs-night')]
+                  f'winter-scene/{n}.webp' for n in ('land-day', 'land-night', 'land-a', 'land-z', 'land-l', 'sleigh-day', 'sleigh-night', 'sleigh-a', 'hat-day', 'hat-night', 'bulbs-day', 'bulbs-night', 'snowman-day', 'snowman-night', 'snowman-l')]
           DEBUG = re.compile(r"location\.search|URLSearchParams|@dev\*/|/\*@prod|\[\[/?(dev|prod)\]\]")
           GRINCH = "pages: /^seminar-\\d+(?:-route)?(?:\\.html)?$/, when: quizPage }"
           RULE = "return course === 'mb' || today().getMonth() === 0;"   # МБ — любой семинар; «Биология» — № 12, с 1 января любой
