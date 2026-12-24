@@ -1,0 +1,46 @@
+/* Сцены разделов: объёмные живые схемы на карточках главной. Рисунок без рамки, фон рисунка = фон карточки. */
+body.cat .sc{position:relative;margin:4px -22px 0;max-width:none;width:auto;isolation:isolate}
+body.cat .sc-box{position:relative;container-type:inline-size}
+body.cat .sc-pic{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--c-paper);-webkit-mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000),linear-gradient(#0000,#000 5%,#000 94%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000),linear-gradient(#0000,#000 5%,#000 94%,#0000);mask-composite:intersect}
+body.cat .sc-pic>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+body.cat .sc-pic>.sc-d{display:none}
+body.cat .sc-pic>video{opacity:0;transition:opacity .5s}
+body.cat .sc-pic>video.on{opacity:1}
+body.cat .sc-veil{background:var(--c-paper);opacity:0;transition:opacity .28s;-webkit-mask:var(--m) 0 var(--y,0)/100% auto no-repeat;mask:var(--m) 0 var(--y,0)/100% auto no-repeat}
+body.cat .sc[data-on] .sc-veil{opacity:.8}
+body.cat .sc-n{position:absolute;left:var(--x);top:var(--t);transform:translate(-50%,-50%);display:grid;place-items:center;min-width:28px;height:28px;box-sizing:border-box;padding:0 5px;border-radius:14px;background:var(--c-paper);color:var(--c-blue);border:1.5px solid var(--c-blue);font:650 14px/1 var(--f-body,system-ui,sans-serif);text-decoration:none;box-shadow:0 1px 5px #0b283526;transition:background .16s,color .16s,transform .16s}
+body.cat .sc-n::after{content:"";position:absolute;inset:-7px}
+body.cat a.sc-n:hover,body.cat a.sc-n:focus-visible{text-decoration:none;background:var(--c-blue);color:var(--c-paper);transform:translate(-50%,-50%) scale(1.14);z-index:2}
+body.cat a.sc-n:focus-visible{outline:3px solid var(--c-focus);outline-offset:2px}
+body.cat span.sc-n{padding:0 10px;font-size:13px;border-color:var(--c-line);color:var(--c-ink)}
+body.cat .sc-cap{display:flex;align-items:center;gap:10px;min-height:38px;margin:2px 22px 0;font-size:13px;line-height:1.4;color:var(--c-mut);max-width:none}
+body.cat .sc-cap>span{flex:1;margin:0}
+body.cat .sc-cap b{color:var(--c-ink);font-weight:650}
+body.cat .sc-btn{flex:none;width:32px;height:32px;padding:0;border:1px solid var(--c-line);border-radius:50%;background:none;color:var(--c-mut);cursor:pointer;display:grid;place-items:center}
+body.cat .sc-btn:hover{color:var(--c-blue);border-color:var(--c-blue)}
+body.cat .sc-btn:focus-visible{outline:3px solid var(--c-focus);outline-offset:2px}
+body.cat .sc-btn[hidden]{display:none}
+body.cat .sc-btn svg{width:12px;height:12px;fill:currentColor}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.cat .sc-pic>.sc-l{display:none}:root:not([data-theme="light"]) body.cat .sc-pic>.sc-d{display:block}}
+:root[data-theme="dark"] body.cat .sc-pic>.sc-l{display:none}
+:root[data-theme="dark"] body.cat .sc-pic>.sc-d{display:block}
+/* порядок в карточке: заголовок, текст, рисунок во всю ширину, кнопки; рисунки соседних карточек на одной линии */
+body.cat .catalog>.tile>.inside{grid-template-columns:minmax(0,1fr);gap:0;align-items:start}
+@media (min-width:761px){
+ body.cat .catalog>.tile{grid-row:span 6}
+ body.cat .catalog>.tile>.inside{grid-row:3/span 2;grid-template-rows:subgrid;align-self:stretch}
+ body.cat .catalog>.tile>.inside>p{grid-row:1;align-self:start}
+ body.cat .catalog>.tile>.inside>.sc{grid-row:2}
+ body.cat .catalog>.tile>.status{grid-row:5}
+ body.cat .catalog>.tile>.actions{grid-row:6}
+}
+@media (max-width:760px){
+ body.cat .sc{margin-inline:-16px}
+ body.cat .sc-cap{margin-inline:16px}
+ body.cat .sc-n{min-width:26px;height:26px;font-size:13px}
+ body.cat span.sc-n{font-size:12px;padding:0 8px}
+}
+@media (prefers-reduced-motion:reduce){body.cat .sc-pic>video,body.cat .sc-veil,body.cat .sc-n{transition:none}}
+@media (forced-colors:active){body.cat .sc-n{border-color:LinkText}}
+@media print{body.cat .sc-pic>video,body.cat .sc-btn{display:none}}
+@container (max-width:430px){body.cat .sc-n{min-width:24px;height:24px;font-size:12px}body.cat span.sc-n{font-size:11.5px;padding:0 7px}}
