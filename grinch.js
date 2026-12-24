@@ -282,7 +282,7 @@
   function loadCss(cb) {
     if (FAULT === 'css') return cb(false);
     if (cssOk()) return cb(true);
-    if (!cssLink) { cssLink = D.createElement('link'); cssLink.rel = 'stylesheet'; cssLink.href = C.base + 'grinch.css?v=20261222'; D.head.appendChild(cssLink); }
+    if (!cssLink) { cssLink = D.createElement('link'); cssLink.rel = 'stylesheet'; cssLink.href = C.base + 'grinch.css?v=20261224'; D.head.appendChild(cssLink); }
     var t0 = Date.now();
     (function wait() { if (cssOk()) return cb(true); if (Date.now() - t0 > 6000) return cb(false); setTimeout(wait, 60); })();
   }

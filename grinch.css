@@ -54,9 +54,10 @@
 .gr-actor.gr-a3 { width: 236px; margin: 0 -8px 0 -6px; }
 .gr-svg { display: block; width: 100%; height: auto; overflow: visible; filter: var(--gr-glow); }
 .gr-bubble { flex: 1 1 auto; position: relative; align-self: center; background: var(--gr-bubble); border: 2px solid var(--gr-bubble-line);
-  border-radius: 16px; padding: 10px 14px; font-size: 16px; font-style: italic; min-height: 2.6em; }
-.gr-bubble::before { content: ""; position: absolute; left: -11px; bottom: 18px; width: 18px; height: 18px; background: var(--gr-bubble);
-  border-left: 2px solid var(--gr-bubble-line); border-bottom: 2px solid var(--gr-bubble-line); transform: rotate(45deg) skew(10deg, 10deg); }
+  border-radius: 12px; padding: 10px 14px; font-size: 16px; font-style: italic; min-height: 2.6em; }
+/* хвостик целиком помещается на прямом участке рамки (высота реплики в одну строку минус два скругления), иначе он закрашивает углы */
+.gr-bubble::before { content: ""; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; background: var(--gr-bubble);
+  border-left: 2px solid var(--gr-bubble-line); border-bottom: 2px solid var(--gr-bubble-line); transform: rotate(45deg); }
 .gr-bubble.gr-quiet { visibility: hidden; }
 .gr-bubble.gr-pop { animation: gr-pop .28s ease-out; }
 @keyframes gr-pop { from { transform: scale(.94); opacity: .4; } to { transform: none; opacity: 1; } }

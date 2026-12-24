@@ -859,7 +859,7 @@
     if (below && y + bh > V.h - 8) { y = Math.max(8, vis.y + 6); x = cx < V.w / 2 ? Math.min(V.w - bw - 10, vis.x + vis.w + 12) : Math.max(10, vis.x - bw - 12); }
     b.classList.toggle('is-below', below);
     b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px';
-    b.style.setProperty('--tail', Math.max(14, Math.min(bw - 14, cx - x)) + 'px');
+    b.style.setProperty('--tail', Math.max(22, Math.min(bw - 22, cx - x)) + 'px');
   }
   function onBtnKey(e) {
     if (!E) return;
