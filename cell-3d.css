@@ -109,6 +109,27 @@
 .c3-alt{margin:8px 0 0;text-align:right}
 .c3 .c3-alt button{border:0;background:none;color:var(--acc);font-size:14.5px;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
 
+/* места сцены, окраска по происхождению (клетка II) */
+.c3-cv{transition:opacity .2s}
+.c3-stage[data-tr] .c3-labs,.c3-stage[data-tr] .c3-wires,.c3-stage[data-tr] .c3-sc,.c3-stage[data-tr]:after{visibility:hidden}
+.c3-wld{position:absolute;left:12px;bottom:12px;display:flex;gap:2px;background:var(--c3-glass);border:1px solid var(--line);border-radius:10px;padding:4px;z-index:3}
+.c3 .c3-wld button{border:0;background:none;padding:7px 13px;border-radius:7px;font-size:15px;font-weight:600;line-height:1.3}
+.c3 .c3-wld button:hover{background:var(--c3-soft)}
+.c3 .c3-wld button[aria-pressed="true"]{background:var(--c3-soft);color:var(--acc)}
+.c3 .c3-lb.cap{font-size:14px;color:var(--muted);font-weight:600;pointer-events:none}
+.c3-wires .cap,.c3-wires .nm{display:none}
+.c3 .c3-lb.nm{font-weight:600}
+.c3 .c3-lb.nm:hover{color:var(--c3-hi)}
+.c3 .c3-go{border:1px solid var(--acc);background:none;color:var(--acc);border-radius:8px;padding:8px 14px;font-size:15px;font-weight:600}
+.c3 .c3-go:hover{background:var(--c3-soft)}
+.c3-leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14.5px;margin:0 0 10px}
+.c3-leg i,.c3-or button i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.c3-side i.a{background:#2E7DD1}.c3-side i.b{background:#C0392B}.c3-side i.e{background:#2E9B57}.c3-side i.d{background:#8E7CC3}
+.c3-or{border-top:1px solid var(--line);padding:10px 0 2px}
+.c3 .c3-or button{display:block;width:calc(100% + 18px);margin:0 -9px 4px;padding:6px 9px;border:0;border-radius:7px;background:none;text-align:left;font-size:16px;font-weight:600;line-height:1.35}
+.c3 .c3-or button:hover,.c3 .c3-or.on button{background:var(--c3-soft)}
+.c3-or em{display:block;font-style:normal;font-weight:400;font-size:14px;color:var(--muted);padding-left:19px}
+
 @media (max-width:1180px){.c3-box{grid-template-columns:minmax(0,1fr) 330px}.c3-modes button{padding:7px 9px;font-size:14px}}
 @media (max-width:860px){
  .c3-try .c3{min-height:0}
@@ -118,6 +139,17 @@
  .c3-modes button{font-size:14px;line-height:1.15;padding:6px 5px;min-height:44px}
  .c3-side{border:0;overflow:visible;padding:14px 14px 22px;border-radius:0 0 12px 12px}
  .c3-zoom{top:8px;bottom:auto;right:8px}
+ .c3-wld{left:8px;bottom:100px;padding:2px}
+ .c3 .c3-wld button{font-size:14px;padding:8px 10px;min-height:38px}
+ /* пять режимов — две строки под сценой */
+ .m5 .c3-stage{height:63vh;height:63svh;min-height:420px}
+ .m5 .c3-cv{height:calc(100% - 93px)}
+ .m5 .c3-modes{display:flex;flex-wrap:wrap;gap:0 2px;height:93px;background:var(--surface)}
+ .m5 .c3-modes button{flex:1 1 auto;min-height:42px;white-space:nowrap}
+ .m5 .c3-strip{bottom:98px}
+ .m5 .c3-hint{bottom:148px}
+ .m5 .c3-stage[data-split="2"]:after{top:calc(50% - 46px)}
+ .m5 .c3-stage[data-split="2"] .c3-sc.b{top:calc(50% - 36px)}
  .c3-strip{left:8px;right:8px;bottom:58px;padding:4px 6px}
  .c3 .c3-lb{font-size:13.5px}
  .c3 .c3-lb.tg{max-width:190px;white-space:normal;text-align:center;line-height:18px;padding:4px 9px}
