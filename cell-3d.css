@@ -31,7 +31,7 @@
 .c3-wires circle{fill:var(--surface);stroke:var(--c3-wire);stroke-width:1.4}
 .c3-wires .on path{stroke:var(--c3-hi);stroke-width:2}
 .c3-wires .on circle{stroke:var(--c3-hi);stroke-width:2.4}
-.c3-wires .pin,.c3-wires .dot{display:none}
+.c3-wires .pin{display:none}
 .c3-labs{position:absolute;inset:0;pointer-events:none}
 .c3 .c3-lb{position:absolute;left:0;top:0;border:0;background:none;padding:2px 4px;font-size:14.5px;line-height:21px;white-space:nowrap;pointer-events:auto;opacity:0;transition:opacity .25s;color:var(--ink);text-shadow:0 0 3px var(--c3-halo),0 0 3px var(--c3-halo),0 0 6px var(--c3-halo)}
 .c3 .c3-lb.side{white-space:normal;max-width:158px;line-height:18px;text-align:left}
@@ -43,10 +43,12 @@
 .c3-lb.pin i{width:14px;height:14px;border-radius:50%;border:3px solid var(--c3-hi);background:var(--surface);flex:none}
 .c3-lb.pin span,.c3 .c3-lb.tg{background:var(--c3-glass);border:1px solid var(--line);border-radius:7px;padding:2px 9px;text-shadow:none}
 .c3 .c3-lb.tg{font-weight:600}
-.c3 .c3-lb.dot{width:28px;height:28px;padding:0}
-.c3-lb.dot span{display:none}
-.c3-lb.dot:before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--surface);border:2.5px solid var(--acc)}
-.c3-lb.dot{transform-origin:0 0}
+.c3 .c3-lb.dot{width:34px;height:34px;padding:0;transform-origin:0 0}
+.c3-lb.dot span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.c3-lb.dot b{position:absolute;inset:4px;display:grid;place-items:center;border-radius:50%;background:var(--surface);border:2px solid var(--acc);color:var(--ink);font-size:13px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.c3 .c3-lst.num button{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;margin:0;padding:7px 0;min-height:44px}
+.c3-lst.num i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--acc);font:700 13px/1 inherit;font-style:normal;font-size:13px}
+.c3-lst.num .seen:after{float:none}
 
 .c3-tip,.c3-hint{position:absolute;background:var(--ink);color:var(--surface);font-size:14px;padding:3px 9px;border-radius:6px;pointer-events:none;z-index:4}
 .c3-tip{left:0;top:0;white-space:nowrap}
