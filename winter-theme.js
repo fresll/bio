@@ -1304,7 +1304,7 @@ var fixedDate = null;
       after: function () { if (!scene) sceneFail('модуль не запустился'); } },
     // звук поезда: только входная страница; без нажатия на страницу браузер звук не пускает — тогда вместе с поездом видна кнопка «Звук»
     { flag: 'trainSound', src: 'winter-train-sound.js?v=20261223', pages: /^/, when: function () { return EDU && three && !RM.matches; } },
-    { flag: 'grinch', src: 'grinch.js?v=20261222', pages: /^seminar-\d+(?:-route)?(?:\.html)?$/, when: quizPage },
+    { flag: 'grinch', src: 'grinch.js?v=20261224', pages: /^seminar-\d+(?:-route)?(?:\.html)?$/, when: quizPage },
     // «Замёрзший семинар»: практикумы и «Объяснения» всех семинаров; на устройствах без сенсорного ввода файл даже не загружается
     // (окончательное решение об устройстве — в самом модуле); демо-параметр работает только на локальных адресах (проверка в модуле)
     { flag: 'frozenSeminar', src: 'frozen-seminar.js?v=20261222b', pages: /^seminar-\d+(?:-route)?(?:\.html)?$/,
@@ -1320,7 +1320,7 @@ var fixedDate = null;
     { flag: 'snowGlobe', src: 'winter-snowglobe.js?v=20261222', pages: /^/,   // ?v= — версия файла: после правки модуля браузер не берёт старый из кэша
       when: function () { return !RM.matches && (((navigator.maxTouchPoints || 0) > 0 && typeof W.DeviceMotionEvent !== 'undefined')); } },
     // «Митохондрия в шапочке»: все страницы курсов, где есть оформление; частота, безопасный момент и место — в самом модуле
-    { flag: 'mitochondria', src: 'winter-mitochondria.js?v=20261222b', pages: /^/ },
+    { flag: 'mitochondria', src: 'winter-mitochondria.js?v=20261224', pages: /^/ },
     // «Полночный салют»: все страницы курсов, где есть оформление; файл загружается только 31 декабря и 1 января (местная дата),
     // само окно показа (1 января 00:00–00:02) и уменьшение движения — в самом модуле
     { flag: 'midnightSalute', src: 'winter-salute.js?v=20261223', pages: /^/,
