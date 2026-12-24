@@ -1,0 +1,57 @@
+/* «История линии»: объёмная сцена над схемой шага (history-3d.js); общие правила сцены — cell-3d.css */
+.c3-try .c3.h3d{min-height:0}
+.h3d{margin:0;min-width:0}
+.c3-try .h3d{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.c3-try:not(.c3-on) .wrap>.at-note{display:none}
+.h3d:empty{display:none}
+.h3d .c3-stage{height:clamp(340px,56vh,600px)}
+.h3d .c3-stage[data-tr] .c3-cap{visibility:visible}
+.h3d .c3-labs{overflow:hidden}
+.c3.h3d .c3-lb.tg{font-size:14px;line-height:18px;padding:3px 9px;max-width:230px;white-space:normal;text-align:center;width:max-content;text-wrap:balance}
+.c3.h3d .c3-lb.tk{font-size:13px;line-height:16px;padding:0 2px;font-variant-numeric:tabular-nums}
+.c3.h3d button.c3-lb.tg:hover{border-color:var(--acc);color:var(--acc)}
+.h3d .c3-cap{position:absolute;left:12px;top:10px;max-width:calc(100% - 24px);z-index:2;background:var(--c3-glass);border:1px solid var(--line);border-radius:8px;padding:4px 11px;font-size:15px;font-weight:600;line-height:1.35}
+.h3d .c3-stage[data-split="2"] .c3-sc{left:10px;max-width:calc(100% - 20px);line-height:1.35}
+.h3d .c3-sc.b{color:var(--ink)}
+.h3d .c3-bar{display:flex;gap:10px 16px;align-items:flex-start;justify-content:space-between;padding:9px 12px;border-top:1px solid var(--line)}
+.h3d .c3-lgd{display:flex;flex-wrap:wrap;gap:3px 16px;font-size:14px;line-height:1.4}
+.h3d .c3-lgd i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1px solid rgba(0,0,0,.14)}
+.h3d .c3-nt{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
+.h3d .c3-zoom{position:static;flex:none}
+.c3.h3d .c3-zoom .c3-off{width:auto;font-size:14px;padding:0 10px}
+.h3d.full{display:flex;flex-direction:column;border:0;border-radius:0}
+.h3d.full .c3-stage{flex:1;height:auto}
+.h3d.full .c3-off{display:none}
+.h3d .c3-alt{margin:0;padding:0;text-align:left}
+@media (min-width:1001px){
+ .c3-on .h3grid{grid-template-columns:minmax(0,1.68fr) minmax(320px,1fr);grid-template-rows:auto 1fr}
+ .c3-on .h3grid>.h3d{grid-column:1;grid-row:1}
+ .c3-on .h3grid>.h3fig{grid-column:1;grid-row:2}
+ .c3-on .h3grid>.h3side{grid-column:2;grid-row:1/3}
+}
+.h3grid>.h3d:not(:empty){grid-column:1/-1}
+@media (min-width:1001px){.c3-on .h3grid>.h3d:not(:empty){grid-column:1}}
+/* телефон и планшет: сцена остаётся сверху, пока студент выбирает; схема шага наезжает на неё при прокрутке */
+@media (max-width:1000px){
+ .c3-on .h3grid{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+ .c3-on .h3grid>.h3d:not(.full){display:contents}
+ .c3-on .h3grid>.h3d:not(.full)>.c3-stage{order:1;position:sticky;top:0;z-index:5;border:1px solid var(--line)}
+ .c3-on .h3grid>.h3d:not(.full)>.c3-bar{order:1;margin-top:-13px;border:1px solid var(--line);border-radius:0 0 12px 12px;background:var(--surface)}
+ .c3-on .h3grid>.h3side{order:2}
+ .c3-on .h3grid>.h3fig{order:3;position:relative;z-index:6}
+ .h3d .c3-stage{height:44vh;height:44svh;min-height:280px;border-radius:0}
+ .h3d.full .c3-stage{height:auto}
+ .h3d .c3-stage[data-split="2"]:after{top:50%}
+ .h3d .c3-stage[data-split="2"] .c3-sc.b{top:calc(50% + 8px)}
+ .c3-on .h3chip,.c3-on .h3side .lnk{min-height:32px}
+}
+@media (max-width:700px){
+ .h3d .c3-stage{height:41vh;height:41svh;min-height:260px}
+ .h3d .c3-bar{flex-direction:column;gap:6px;padding:7px 10px}
+ .h3d .c3-lgd{font-size:13.5px;gap:2px 12px}
+ .h3d .c3-cap,.h3d .c3-sc{font-size:14px;padding:3px 9px}
+ .c3.h3d .c3-lb.tg{font-size:13px;line-height:16px;padding:2px 7px;max-width:162px}
+ .h3d .c3-zoom{top:auto;right:auto}
+ .c3.h3d .c3-zoom button{width:40px;height:34px}
+}
+@media print{.h3d{display:none!important}}

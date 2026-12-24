@@ -367,6 +367,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .cv{border-radius:10px;padding:8px 10px;margin:8px 0}.cv.ok{background:#E6F4EA;color:#1D5A2E}.cv.warn{background:#FFF4DE;color:#6B4A00}.cv.bad{background:#FDE8E6;color:#7A1F17}
 .h3data{list-style:none;padding-left:0}.h3data li{padding-left:14px;position:relative}.h3data li::before{content:'•';position:absolute;left:0;color:var(--muted)}
 </style>
+<!--c3:start--><link rel="stylesheet" href="cell-3d.css"><link rel="stylesheet" href="history-3d.css"><script>try{if(window.WebGL2RenderingContext&&localStorage.getItem("bio-cell-view")!=="flat")document.documentElement.classList.add("c3-try")}catch(e){document.documentElement.classList.add("c3-try")}</script><script src="history-3d.js" defer onerror="document.documentElement.classList.remove('c3-try')"></script><!--c3:end-->
 <!--winter:start--><script src="winter-theme.js" defer data-course="bio"></script><!--winter:end-->
 </head>
 <body>
@@ -380,6 +381,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <p class="at-note">Страница не вводит новых фактов: схемы — те же, что в шагах «Объяснений» семинаров 12–16, определения — из словаря курса, этапы — связи системной карты коллоквиума 3, числа — эталоны моделей семинаров.</p>
 <div class="seg h3modes" id="modes" role="group" aria-label="Режим"></div>
 <div class="h3grid">
+<!--c3-box:start--> <div class="c3 h3d" id="c3"></div><!--c3-box:end-->
  <section class="h3fig" aria-label="Рисунок">
   <div class="h3fig-top"><h2 id="fig-title"></h2><button type="button" class="btn ghost h3zoom" id="zoombtn" aria-pressed="false">Увеличить схему</button></div>
   <div id="figbox"></div>
