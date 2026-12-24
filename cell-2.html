@@ -311,6 +311,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <!--return-nav:end-->
+<!--c3:start--><link rel="stylesheet" href="cell-3d.css"><script>try{if(window.WebGL2RenderingContext&&localStorage.getItem("bio-cell-view")!=="flat")document.documentElement.classList.add("c3-try")}catch(e){document.documentElement.classList.add("c3-try")}</script><script src="cell-3d-2.js" defer onerror="document.documentElement.classList.remove('c3-try')"></script><!--c3:end-->
 <!--winter:start--><script src="winter-theme.js" defer data-course="bio"></script><!--winter:end-->
 </head>
 <body>
@@ -328,6 +329,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <li><b>Найти причину</b> — наблюдение описывает одно звено, а причина лежит в другом, часто в другом семинаре.</li>
 <li>Рисунок, размеры и число структур условны; чисел, которых нет в шагах, на странице нет.</li>
 </ul></details>
+<!--c3-box:start--><div class="c3" id="c3"></div><!--c3-box:end-->
 <div class="at-bar"><div class="seg" id="cmodes" role="group" aria-label="Режим"><button type="button" data-m="overview" aria-pressed="true">Обзор</button><button type="button" data-m="track" aria-pressed="false">Проследить</button><button type="button" data-m="cond" aria-pressed="false">Изменить условия</button><button type="button" data-m="cause" aria-pressed="false">Найти причину</button><button type="button" data-m="origin" aria-pressed="false">Происхождение</button></div></div>
 <div class="cellwrap"><div class="cellbox"><div id="cellsvg"></div>
 <div class="strip" id="strip" hidden><button type="button" class="btn ghost" id="prev">←</button><span id="stages"></span><button type="button" class="btn ghost" id="next">→</button><button type="button" class="btn" id="play">▶ Запуск</button><span class="scap" id="scap"></span></div></div>
