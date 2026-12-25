@@ -162,3 +162,5 @@
 }
 @media (prefers-reduced-motion:reduce){.c3 *{transition:none!important}}
 @media print{.c3-try .c3{display:none}.c3-try .cellwrap{display:grid}}
+.c3-pt{margin:.2em 0 .8em;padding-left:1.5em;line-height:1.45}
+.c3-pt li::marker{font-weight:700;color:var(--acc)}

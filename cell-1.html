@@ -890,7 +890,9 @@ const CELL = (function () {
     cortex.forEach((p, i) => { if (i % 2 === 0) { const q = cortex[(i + 1) % cortex.length]; d += `M${f(p[0])},${f(p[1])} L${f(q[0])},${f(q[1])} `; } });
     s += `<path class="cg-actin" d="${d}"/>`;
     /* промежуточные филаменты: от ядра к межклеточным контактам */
-    [[620, 760, 90, 860], [640, 520, 140, 330], [700, 860, 330, 1180]].forEach(([x0, y0, x1, y1]) => { s += `<path class="cg-if" d="M${x0},${y0} C${(x0 + x1) / 2 + 60},${y0} ${(x0 + x1) / 2 - 60},${y1} ${x1},${y1}"/>`; });
+    s += `<circle class="cg-if" cx="${P.nucleus[0]}" cy="${P.nucleus[1]}" r="246"/>`;   /* сеть вокруг ядра; у десмосомы филамент делает петлю и возвращается */
+    [[610, 760, 90, 860, 1, 0], [630, 530, 124, 330, 1, 0], [690, 850, 330, 1184, 0, -1]].forEach(([x0, y0, x1, y1, dx, dy]) => { const mx = (x0 + x1) / 2, e = k => [x1 + 44 * dx - k * dy, y1 + 44 * dy + k * dx], a = e(-15), b = e(15), u = p => `${p[0] - 58 * dx},${p[1] - 58 * dy}`;
+      s += `<path class="cg-if" d="M${x0},${y0 - 22} C${mx + 60},${y0 - 22} ${a[0] + 110 * dx},${a[1] + 110 * dy} ${a} C${u(a)} ${u(b)} ${b} C${b[0] + 110 * dx},${b[1] + 110 * dy} ${mx + 60},${y0 + 22} ${x0},${y0 + 22}"/>`; });
     [[78, 860], [112, 330], [330, 1196]].forEach(([x, y]) => { s += `<rect class="cg-desmo" x="${x - 10}" y="${y - 22}" width="20" height="44" rx="4"/>`; });
     return s;
   }
@@ -1106,7 +1108,7 @@ const CELL = (function () {
     bacterium: () => `<svg class="cg cg-small" viewBox="0 0 800 300" role="img" aria-label="Бактерия: оперон"><rect class="cg-cyto" x="40" y="40" width="720" height="220" rx="110" stroke="#3B6FB0" stroke-width="6"/><path class="cg-dna1" d="M120,150 H680"/>` +
       `<rect class="cg-prom" x="140" y="138" width="60" height="24" rx="6"/><rect class="cg-enh" x="205" y="138" width="40" height="24" rx="6"/>` + [0, 1, 2].map(i => `<rect x="${260 + i * 130}" y="132" width="120" height="36" rx="8" fill="var(--cg-nucleolus)"/>`).join('') +
       `<path class="cg-rna" d="M260,210 H640"/><text class="cg-lab" x="170" y="120" text-anchor="middle">промотор</text><text class="cg-lab" x="225" y="196" text-anchor="middle">оператор</text><text class="cg-lab" x="450" y="250" text-anchor="middle">одна мРНК на три гена</text></svg>`,
-    mito: () => `<svg class="cg cg-small" viewBox="0 0 800 300" role="img" aria-label="Митохондрия с собственной ДНК"><ellipse class="cg-mitoIMS" cx="400" cy="150" rx="330" ry="120" stroke="#3B6FB0" stroke-width="6"/><ellipse class="cg-matrix" cx="400" cy="150" rx="290" ry="88" stroke="#3B6FB0" stroke-width="5"/>` +
+    mito: () => `<svg class="cg cg-small" viewBox="0 0 800 300" role="img" aria-label="Митохондрия с собственной ДНК"><ellipse class="cg-mitoIMS" cx="400" cy="150" rx="330" ry="120" stroke="#3B6FB0" stroke-width="6"/><path class="cg-matrix" d="M108,150 A292,90 0 0 1 180,90.8 Q187,90.8 187,99.8 L187,165 A13,13 0 0 0 213,165 L213,88.1 Q213,79.1 220,79.1 A292,90 0 0 1 380,60.2 Q387,60.2 387,69.2 L387,159 A13,13 0 0 0 413,159 L413,69.2 Q413,60.2 420,60.2 A292,90 0 0 1 570,76.8 Q577,76.8 577,85.8 L577,169 A13,13 0 0 0 603,169 L603,96.5 Q603,87.5 610,87.5 A292,90 0 0 1 692,150 A292,90 0 0 1 665,187.8 Q658,187.8 658,178.8 L658,135 A13,13 0 0 0 632,135 L632,198.4 Q632,207.4 625,207.4 A292,90 0 0 1 275,231.3 Q268,231.3 268,222.3 L268,131 A13,13 0 0 0 242,131 L242,215.3 Q242,224.3 235,224.3 A292,90 0 0 1 108,150 Z" stroke="#3B6FB0" stroke-width="5" stroke-linejoin="round"/>` +
       `<circle cx="330" cy="150" r="42" fill="none" stroke="var(--cg-chrom)" stroke-width="7"/><ellipse class="cg-ribo" cx="480" cy="130" rx="18" ry="13"/><ellipse class="cg-ribo" cx="520" cy="170" rx="18" ry="13"/><text class="cg-lab" x="330" y="215" text-anchor="middle">мтДНК</text><text class="cg-lab" x="510" y="215" text-anchor="middle">рибосомы</text></svg>`
   };
   /* ---------- запуск ---------- */
