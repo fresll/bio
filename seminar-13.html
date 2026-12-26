@@ -2318,7 +2318,7 @@ const OCALIAS = {};
 const POPF = (function () {
   const F = S4F, f = F.f;
   const C = { A: '#2C7FB8', a: '#E8912A', AL: '#CFE3F1', aL: '#F8DFC0', def: '#C0392B', rep: '#9AA5B1', sel: '#2C7FB8', ink: '#15202B', muted: '#5A6676',
-    line: '#D3DAE3', axis: '#8A97A8', field: '#F6F8FB', fieldE: '#C9D3DF', hl: '#15202B', eq: '#5A6676', pop1: '#6F8FA8', pop2: '#9C8570' };
+    line: '#D3DAE3', axis: '#8A97A8', field: '#F6F8FB', fieldE: '#C9D3DF', hl: '#15202B', eq: '#5A6676', pop1: '#006CA3', pop2: '#D9705A' };
   const G = (g, s) => (typeof POP_G2T !== 'undefined' && POP_G2T[g]) ? F.G(g, s) : s;
   const MIN = o => Object.assign(o, { size: Math.max(11, o.size || 12) });
   const T = (x, y, s, o = {}) => F.T(x, y, s, MIN(Object.assign({ size: 12 }, o)));
@@ -2925,7 +2925,7 @@ const S5F = (function () {
     macropinosome: 'T43', degron: 'T10' };
   const G = (g, s) => (g && G2T[g]) ? F.G(g, s) : s;
   const C = Object.assign({}, F.C, {
-    lumen: '#EAF1F9', cyto: '#FBF8F1', matrix: '#E8F3EA', ims: '#F3ECF7', out: '#EEF3F8',
+    lumen: '#EAF1F9', cyto: '#FBF8F1', matrix: '#E8F3EA', ims: '#F3ECF7', out: '#EAF3F9',
     ub: '#8E44AD', p20: '#7C8DA6', p19: '#34495E', hyd: '#2E8B57', hplus: '#C0392B', el: '#D4A017', h2o2: '#E67E22', atp: '#2F6DB5',
     agg: '#A9744F', bact: '#6B8E23', mito: '#C9705A', hsc: '#16A085', lamp: '#1F618D', pex: '#2E86C1', ox: '#B9770E', cat: '#7D3C98', er: '#F4ECD8', erE: '#C9B68A',
   });
@@ -3013,7 +3013,7 @@ const A0 = a => Array.isArray(a) ? (a[0] || {}) : (a || {});
 GN.s13_a1 = {
   mk(t){
   const Q = POPF, f = Q.f, C = Q.C;
-  const P1 = '#6F8FA8', P2 = '#9C8570';
+  const P1 = '#006CA3', P2 = '#D9705A';
   const CUR = '#5A6676';
   const A1 = [{ k: 'ui', v: 3.7 }, { k: 'ranis', v: 5.2 }, { k: 'vindija', v: 7.0 }, { k: 'zlaty', v: 7.2 }];
   function drawA1(o){
@@ -3041,7 +3041,7 @@ GN.s13_a1 = {
 GN.s13_a2 = {
   mk(t){
   const Q = POPF, f = Q.f, C = Q.C;
-  const P1 = '#6F8FA8', P2 = '#9C8570';
+  const P1 = '#006CA3', P2 = '#D9705A';
   const CUR = '#5A6676';
   const KA = 1800, Ya = ka => 40 + (KA - ka) / KA * 320;   /* вертикальная шкала: тыс. лет назад, настоящее — внизу (визуальный словарь, разд. 2) */
   function drawA2(o){
@@ -3077,10 +3077,204 @@ GN.s13_a2 = {
   },
   view(a, t){ return this.mk(t).drawA2(Object.assign({ m: 4, wait: false }, a)); }
 };
+/* =====================================================================
+   dots.js — истории популяций из точек (решение автора 26.12.2026, 13:15): точка — копия участка ДНК, ряд — поколение (условно).
+   Там, где доля указана, число цветных точек равно ей в каждом блоке: группа data-dp="доля" содержит ровно round(N · доля) таких точек.
+   Доли: Cousins et al., 2025, doi:10.1038/s41588-025-02117-1 — 79 и 21 %; Ragsdale et al., 2023, doi:10.1038/s41586-023-06055-y, модель
+   слияния (с. 757–758, табл. 1): обмен стволов до 479 тыс. лет назад, затем изоляция; 119 тыс. — 70 % от ствола 2 (нама); 98 тыс. — поровну.
+   ===================================================================== */
+const DP = (function () {
+  /* цвета: BL и OR — происхождение копий (популяция 1 / 2, виды К, Л / М), BLL — светлый тон первой; нейтральные — общая предковая популяция */
+  let BL = '#006CA3', BLL = '#7DB6D6', OR = '#D9705A', GR = '#93A5B5', PALE = '#C2D2DE', FL = '#F0F6FA', EDG = '#A9C2D3', BT = '#00507A', OT = '#A23F2B', MT = '#E3AFA3';
+  const INK = '#16242F', MUT = '#5A6B7A', GOLD = '#8A6A12', VI = '#7A4FB0', TE = '#1F8A7A', NV = '#1F3A5F';
+  const pal = o => { ({ BL, BLL, OR, GR, PALE, FL, EDG, BT, OT, MT } = Object.assign({ BL, BLL, OR, GR, PALE, FL, EDG, BT, OT, MT }, o)); };
+  const f = x => Math.round(x * 100) / 100; let uid = 0, H = 300, TOP = 56, ST = 8, RD = 2.9;
+  const T = (x, y, s, o = {}) => `<text x="${f(x)}" y="${f(y)}" font-size="${o.z || 13}" font-weight="${o.w || 500}" fill="${o.c || INK}" text-anchor="${o.a || 'start'}">${s}</text>`;
+  const ML = (x, y, L, o = {}) => L.map((s, i) => T(x, y + i * (o.lh || 16), s, o)).join('');
+  const lg = t => Math.log(2000 / t) / Math.log(2000 / 40);   /* логарифмическая шкала: 0 — 2 млн, 1 — 40 тыс. лет назад и позднее */
+  const ez = u => { u = Math.max(0, Math.min(1, u)); return u < .5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u); };
+  const pw = P => u => { if (u <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (u <= P[i][0]) return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * ez((u - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); return P[P.length - 1][1]; };
+  const E = { a: lg(1500), b: lg(478), c: lg(290), d: lg(119), e: lg(98) };
+  const Y = u => TOP + u * H, U = j => (5 + j * ST) / H, ROWS = () => Math.floor((H - 6) / ST), rowAt = u => { let j = 0; while (U(j) < u) j++; return j; };
+  const hash = (a, b, k = 1) => { let h = (a * 374761393 + b * 668265263 + k * 974634777) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const fn = c => typeof c === 'function' ? c : () => c;
+  /* лента: край — по нормали к средней линии, поэтому ветви сходятся без уступов */
+  const rib = (u0, u1, c, a, b, col) => { const N = 90, P = [], A = [], B = []; for (let i = 0; i <= N; i++) { const u = u0 + (u1 - u0) * i / N; P.push([c(u), Y(u)]); }
+    for (let i = 0; i <= N; i++) { const u = u0 + (u1 - u0) * i / N, p = P[Math.max(0, i - 1)], q = P[Math.min(N, i + 1)], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, k = fn(a)(u), m = fn(b)(u); A.push(`${f(P[i][0] - nx * k)} ${f(P[i][1] - ny * k)}`); B.unshift(`${f(P[i][0] + nx * m)} ${f(P[i][1] + ny * m)}`); }
+    return `<path d="M${A.join(' L')} L${B.join(' L')} Z" fill="${col}"/>`; };
+  const bgs = L => { const w = (t, d) => u => fn(t.n)(u) * ST / 2 + 1.6 + d; return L.map(t => rib(t.a, t.b, fn(t.c), w(t, 1.3), w(t, 1.3), EDG)).join('') + L.map(t => rib(t.a - .002, t.b + .002, fn(t.c), w(t, 0), w(t, 0), FL)).join(''); };
+  const dot = (x, u, c, r = RD) => `<circle cx="${f(x)}" cy="${f(Y(u))}" r="${f(r)}" fill="${c}"/>`;
+  const dots = (t, col, skip) => { let q = ''; const c = fn(t.c); for (let j = 0; j <= ROWS(); j++) { const u = U(j); if (u < t.a || u > t.b) continue; let n = Math.max(1, Math.round(fn(t.n)(u))); if (t.fill) { const g = (c(u + .004) - c(u - .004)) / (.008 * H); n = Math.max(n, Math.floor((n * ST * Math.hypot(1, g) - 1) / ST)); }
+      for (let i = 0; i < n; i++) { const x = c(u) + (i - (n - 1) / 2) * ST; if (skip && skip(x, u, i)) continue; const k = fn(col)(u, i, j); if (k) q += dot(x, u, k); } } return q; };
+  /* ровно n ячеек из списка [j, k, вес]: взвешенный выбор без возвращения */
+  const pick = (cells, n, seed) => new Set(cells.map(([j, k, w]) => [Math.pow(hash(j, k, seed), 1 / Math.max(1e-4, w)), j + ',' + k]).sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]));
+  /* блок смеси: ряды j0…j1 по n точек; снизу вверх — блоки по 10 рядов; в каждом доля цвета c1 точная; init(k) — доля до смешения */
+  const blend = (j0, j1, n, c, share, o = {}) => { let s = '', b = j1; const init = o.init || (() => share), gr = o.grad == null ? 7 : o.grad;
+    while (b >= j0) { const a = Math.max(j0, b - 9), cells = []; for (let j = a; j <= b; j++) for (let k = 0; k < n; k++) { const t = Math.min(1, (j - j0 + .5) / gr); cells.push([j, k, k === o.not ? 0 : (1 - t) * init(k) + t * share]); }
+      const N = cells.length, on = pick(cells, Math.round(N * share), o.seed || 3); s += `<g data-dp="${share}" data-n="${N}">` + cells.map(([j, k]) => { const u = U(j); return dot(fn(c)(u) + (k - (n - 1) / 2) * ST, u, on.has(j + ',' + k) ? o.c1 || OR : o.c0 || BL); }).join('') + '</g>'; b = a - 1; } return s; };
+  const lin = (P, pos, col, w = 2.6) => { const q = []; let d = ''; for (let k = 1; k < P.length; k++) { const [j0, c0] = P[k - 1], [j1, c1] = P[k], N = j1 - j0; for (let j = j0; j <= j1; j++) { if (k > 1 && j === j0) continue; const c = N ? Math.round(c0 + (c1 - c0) * (j - j0) / N) : c1, u = U(j), x = pos(c, u); q.push(`${f(x)} ${f(Y(u))}`); d += dot(x, u, col, RD + .5); } } return `<path d="M${q.join(' L')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>` + d; };
+  const nd = (x, u, c) => `<circle cx="${f(x)}" cy="${f(Y(u))}" r="6.2" fill="#fff" stroke="${c}" stroke-width="2.5"/>`;
+  const head = (x, y, d, k = 1, c = GOLD) => `<path d="M${f(x)} ${f(y)} l${f(-7 * d * k)} ${f(-4.2 * k)} v${f(8.4 * k)} Z" fill="${c}"/>`;
+  const ex = (x1, x2, u) => `<path d="M${f(x1 + 5)} ${f(Y(u))} H${f(x2 - 5)}" stroke="${GOLD}" stroke-width="1.8" stroke-dasharray="4 3"/>` + head(x1, Y(u), -1, .9) + head(x2, Y(u), 1, .9);
+  const arr = (x1, x2, u) => { const d = x2 > x1 ? 1 : -1; return `<path d="M${f(x1)} ${f(Y(u))} H${f(x2 - 6 * d)}" stroke="${GOLD}" stroke-width="2.4" stroke-dasharray="5 4" fill="none"/>` + head(x2, Y(u), d, 1.15); };
+  /* лента событий: [u, x начала выноски | null, заголовок, строки, цвет, выделить 0/1] */
+  const feed = (L, X = 172) => { let y = TOP + 8, s = ''; const P = L.map(e => { const h = 16 + (e[3] || []).length * 15 + 9, q = { e, h, y: Math.max(y, Y(e[0]) + 4) }; y = q.y + h; return q; }); let lim = Y(1) + 6; for (let i = P.length - 1; i >= 0; i--) { const m = lim - P[i].h + 13; if (P[i].y > m) P[i].y = m; lim = P[i].y - 13; }
+    P.forEach(({ e, y }) => { const y0 = Y(e[0]), x1 = X - 6, dim = e[5] === 0; let g = ''; if (e[1] != null) { const xm = Math.max(e[1], X - 28); g += `<path d="M${f(e[1])} ${f(y0)} H${f(xm)} C${f((xm + x1) / 2)} ${f(y0)} ${f((xm + x1) / 2)} ${f(y - 4)} ${x1} ${f(y - 4)}" fill="none" stroke="${e[5] ? '#C3662F' : '#9AA8B5'}" stroke-width="${e[5] ? 2 : 1.2}"/>`; } g += T(X, y, e[2], { z: 13.5, w: 800, c: e[5] ? '#A84F1D' : e[4] || INK }) + ML(X, y + 16, e[3] || [], { z: 12.5, lh: 15 }); if (e[6]) g = e[6](g); s += dim ? `<g opacity=".62">${g}</g>` : g; }); return s; };
+  const base = (x0, x1, labs, scale) => `<path d="M${x0} ${f(Y(1) + .5)} H${x1}" stroke="${MUT}" stroke-width="1.4" stroke-linecap="round"/>` + (labs || []).map(([x, t, c, z]) => T(x, Y(1) + 18, t, { z: z || 13, w: 700, a: 'middle', c: c || INK })).join('') + (scale === '' ? '' : T(352, Y(1) + 18, scale || 'время условно', { z: 11.5, c: MUT, a: 'end' }));
+  const ttl = (l, t) => T(14, 24, (l ? `<tspan font-weight="800">${l}.</tspan> ` : '') + t, { z: 14.5, w: 700 });
+  const past = x => T(x, TOP - 8, 'прошлое', { z: 12, c: MUT, w: 600, a: 'middle' });
+  const fade = () => { const id = 'dpf' + (++uid); return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect x="0" y="${TOP - 1}" width="168" height="17" fill="url(#${id})"/>`; };
+  const seg = (y, w, t) => T(172, y, 'Длина общего участка', { z: 12.5, w: 700 }) + `<rect x="172" y="${f(y + 9)}" width="176" height="13" rx="6.5" fill="#E3E9EF"/><rect x="${172 + 88 - w / 2}" y="${f(y + 9)}" width="${w}" height="13" rx="6.5" fill="#C9A66B"/>` + T(172, y + 38, t, { z: 12.5 });
+  const legend = (x, y, L) => L.map(([c, t], i) => `<circle cx="${x + 5}" cy="${f(y + i * 20)}" r="4.6" fill="${c}"/>` + T(x + 16, y + i * 20 + 4.5, t, { z: 12.5, w: 600 })).join('');
+  const G0 = (g, s) => s;
+  /* кадры: card — схема шириной 366; vb — собственный размер кадра в «Объяснениях»; fit — та же схема внутри кадра практикума */
+  const vb = c => `<!--vb:366,${Math.ceil(c.h)}-->` + c.s, fit = (c, x, y, w, h) => { const k = Math.min(w / 366, h / c.h); return `<g transform="translate(${f(x + (w - 366 * k) / 2)} ${f(y)}) scale(${f(k * 1000) / 1000})">${c.s}</g>`; };
+
+  /* ---------- модель 1 (Ragsdale et al., 2023) */
+  function m1(g = G0, letter = '') { H = 340; TOP = 62; ST = 7.4; RD = 2.7; const J = ROWS(), a = 26.5, b = 86, c = 145.5, cL = 45, cR = 127, q = E.d - .15;
+    const n2 = e => pw([[q, 3], [e - .02, 5]]), l2 = pw([[q, b - 1.5 * ST], [E.e, cL + 2.5 * ST]]), r2 = pw([[q, b + 1.5 * ST], [E.d, cR - 2.5 * ST]]), cS = pw([[E.b - .05, a], [E.b + .2, c]]);
+    const tl = { a: 0, b: E.e + .01, c: l2, n: n2(E.e) }, tr = { a: 0, b: E.d + .01, c: r2, n: n2(E.d) }, t1 = { a: 0, b: E.e + .01, c: () => a, n: 5 }, tS = { a: E.b - .05, b: E.d + .01, c: cS, n: 5, fill: 1 }, L = { a: E.e, b: 1, c: () => cL, n: 10 }, R = { a: E.d, b: 1, c: () => cR, n: 10 };
+    const jL = rowAt(E.e), jR = rowAt(E.d), few = .07, S1 = i0 => (u, i, j) => u < E.b && u > .04 && hash(j, i + i0, 3) < few ? OR : BL, S2 = i0 => (u, i, j) => u < E.b && u > .04 && hash(j, i + i0, 5) < few ? BL : OR;
+    const lim = 2.5 * ST + 5, near = (x, u) => u > E.b - .05 && u < E.b + .2 && Math.abs(x - cS(u)) / Math.hypot(1, (cS(u + .004) - cS(u - .004)) / (.008 * H)) < lim + RD + .6;
+    const before = e => (u, i, j) => rowAt(e) > j;
+    let s = g('a2_tube', bgs([tl, tr, R, L]) + dots(tl, (u, i, j) => j < jL ? S2(10)(u, i, j) : null, near) + dots(tr, (u, i, j) => j < jR ? S2(20)(u, i, j) : null, near) + rib(E.b - .02, E.b + .2, cS, lim, lim, '#fff') + bgs([t1, tS]) + rib(E.e + .006, 1, () => cL, 5 * ST + 1.6, 5 * ST + 1.6, FL) + rib(E.d + .006, 1, () => cR, 5 * ST + 1.6, 5 * ST + 1.6, FL)
+      + dots(t1, (u, i, j) => j < jL ? S1(0)(u, i, j) : null) + dots(tS, (u, i, j) => j < jR ? BL : null, (x, u) => x < a + 2.5 * ST + 2));
+    s += g('a2_struct', blend(jL, J, 10, cL, .5, { init: k => k > 4 ? 1 : 0, seed: 4 }) + blend(jR, J, 10, cR, .7, { init: k => k < 5 ? 1 : 0, seed: 7 }));
+    [.07, .18, .29].forEach(u => { s += ex(a + 2.5 * ST + 3, b - 3 * ST - 3, u); });
+    s += T(a, TOP - 9, 'ствол 1', { z: 12, w: 700, c: BT, a: 'middle' }) + T(b + 2, TOP - 9, 'ствол 2', { z: 12, w: 700, c: OT, a: 'middle' });
+    return { h: 440, s: ttl(letter, 'Модель 1: слабоструктурированный ствол') + s + fade() + feed([[.1, b + 3 * ST + 4, 'Более 1 млн лет', ['стволы обмениваются', 'генами']], [E.b + .125, 154, '478 тыс. лет назад', ['ствол 1 разделяется', 'на две ветви; далее', 'обмена генами нет']], [E.d, cR + 5 * ST + 3, '119 тыс. лет назад', ['предки нама: 70 % —', 'от ствола 2, 30 % —', 'от ствола 1']], [E.e + .05, null, '98 тыс. лет назад', ['предки остальных: по 50 %', 'от каждого ствола']]], 176) + base(6, 166, [[cL, 'остальные', INK, 12], [cR, 'нама', INK, 12]], 'шкала логарифмическая') }; }
+  /* ---------- модель 2 (Cousins et al., 2025) */
+  function m2(g = G0, letter = '') { H = 320; TOP = 58; ST = 8; RD = 2.9; const x = 84, D = 44, cA = pw([[E.a, x - 2.5 * ST], [E.a + .15, x - D], [E.c - .15, x - D], [E.c, x - 2.5 * ST]]), cB = u => 2 * x - cA(u), jm = rowAt(E.c), J = ROWS(), t0 = { a: 0, b: E.a + .01, c: x, n: 10 }, tA = { a: E.a - .005, b: E.c + .01, c: cA, n: 5 }, tB = { ...tA, c: cB }, tr = { a: E.c, b: 1, c: x, n: 10 }, ja = rowAt(E.a);
+    const s = g('a2_tube', bgs([t0, tA, tB, tr]) + dots(t0, (u, i, j) => j < ja ? GR : null) + dots(tA, (u, i, j) => j >= ja && j < jm ? BL : null) + dots(tB, (u, i, j) => j >= ja && j < jm ? OR : null)) + g('a2_struct', blend(jm, J, 10, x, .21, { init: k => k > 4 ? 1 : 0, seed: 3 }));
+    return { h: 420, s: ttl(letter, 'Модель 2: две разделённые популяции') + s + fade() + feed([[E.a, x + 5 * ST + 5, '1,5 млн лет назад', ['предковая популяция', 'разделяется на две']], [.29, null, 'Обмена генами нет', []], [E.c + .01, x + 5 * ST + 5, '290 тыс. лет назад', ['популяции смешиваются']]]) + T(172, Y(.72), 'Из каждых 100 точек:', { z: 12.5, w: 700 }) + legend(172, Y(.72) + 18, [[BL, '79 — от популяции 1'], [OR, '21 — от популяции 2']]) + base(14, 154, [[x, 'сейчас', MUT]], 'шкала логарифмическая') }; }
+  /* ---------- семинар 13: та же история, точек в ряду тем больше, чем выше численность. stage 1–4; hl — выделенное событие; wait — без будущих событий */
+  function d13(o = {}, g = G0) { H = 340; TOP = 58; ST = 8.2; RD = 2.95; const N = o.names || ['1', '2'], st = o.stage || 4, x = 84, J = ROWS(), a = E.a, c = E.c, jm = rowAt(c), ja = rowAt(a);
+    const nA = pw([[a, 5], [a + .09, 1], [a + .2, 1], [c - .03, 5], [c, 5]]), nB = pw([[a, 5], [a + .1, 6], [c - .1, 6], [c, 5]]), cA = pw([[a, x - 2.5 * ST], [a + .16, x - 44], [c - .14, x - 44], [c, x - 2.5 * ST]]), cB = pw([[a, x + 2.5 * ST], [a + .16, x + 40], [c - .14, x + 40], [c, x + 2.5 * ST]]);
+    const t0 = { a: 0, b: a + .01, c: x, n: 10 }, tA = { a: a - .005, b: c + .01, c: cA, n: nA }, tB = { a: a - .005, b: c + .01, c: cB, n: nB }, tr = { a: c, b: 1, c: x, n: 10 }, on = k => o.hl == null ? undefined : o.hl === k ? 1 : 0;
+    let s = bgs([t0].concat(!o.wait || st >= 2 ? [tA, tB] : [], !o.wait || st >= 3 ? [tr] : [])) + g('anc', dots(t0, (u, i, j) => j < ja ? GR : null));
+    if (st >= 2) s += g('pop1', dots(tA, (u, i, j) => j >= ja && j < jm ? BL : null)) + g('pop2', dots(tB, (u, i, j) => j >= ja && j < jm ? OR : null));
+    if (st >= 3) s += g('merge', blend(jm, st === 3 ? jm + 9 : J, 10, x, .21, { init: k => k > 4 ? 1 : 0, seed: 3 }));
+    const F = []; if (st === 1) F.push([.03, x + 5 * ST + 5, 'До 1,5 млн лет назад', ['одна предковая популяция'], null, on('anc')]);
+    if (st >= 2) F.push([a, x + 5 * ST + 5, '1,5 млн лет назад', ['предковая популяция', 'разделяется на две'], null, on('split')], [a + .1, null, 'Популяция ' + N[0], ['эффективная численность', 'резко сократилась'], BT, on('bott')], [.36, null, 'Популяция ' + N[1], ['эффективная численность —', 'в среднем около 39 200'], OT, on('pop2')]);
+    if (st >= 3) F.push([c + .02, x + 5 * ST + 5, '290 тыс. лет назад', ['смешение: из каждых 100', 'копий 79 — от популяции ' + N[0] + ',', '21 — от популяции ' + N[1]], null, on('admix')]);
+    if (st >= 4) F.push([.86, x + 5 * ST + 5, 'Общая популяция', ['предков всех современных', 'людей'], null, on('now')]);
+    return { h: 444, s: ttl(o.letter || '', o.title || 'Две предковые популяции в модели') + s + fade() + feed(F) + base(14, 154, [[x, 'сейчас', MUT]], 'шкала логарифмическая') + T(14, 434, 'Чем выше численность, тем больше точек в ряду (условно)', { z: 11.5, c: MUT }) }; }
+  /* ---------- семинар 16, шаг 11 */
+  function o1() { H = 272; TOP = 56; ST = 8; RD = 2.9; const x = 84, n = 16, t = { a: 0, b: 1, c: x, n }, pos = c => x + (c - (n - 1) / 2) * ST, J = ROWS();
+    const s = bgs([t]) + dots(t, PALE) + lin([[0, 4], [5, 4], [8, 2], [14, 1], [22, 2], [J, 2]], pos, VI) + lin([[5, 4], [9, 5], [15, 6], [J, 6]], pos, VI) + lin([[0, 11], [18, 11], [22, 10], [J, 10]], pos, TE) + lin([[18, 11], [22, 13], [J, 13]], pos, TE) + nd(pos(4), U(5), VI) + nd(pos(11), U(18), TE);
+    return { h: 366, s: ttl('', 'Одна популяция') + past(x) + s + fade() + feed([[U(5), x + 8 * ST + 5, 'Участок 1', ['общий предок копий', 'жил раньше'], VI], [U(18), x + 8 * ST + 5, 'Участок 2', ['общий предок копий', 'жил позже'], TE], [.82, null, 'Даже в одной популяции', ['у разных участков генома', 'разный возраст предков']]]) + base(14, 154, [[x, 'сейчас', MUT]]) }; }
+  function o2() { H = 292; TOP = 56; ST = 8; RD = 2.9; const x = 84, m = .6, D = 42, J = ROWS(), jm = rowAt(m), cA = pw([[m - .24, x - D], [m, x - 2.5 * ST]]), cB = u => 2 * x - cA(u), tA = { a: 0, b: m + .01, c: cA, n: 5 }, tB = { ...tA, c: cB }, tr = { a: m, b: 1, c: x, n: 10 }, few = (c0, c1, k0) => (u, i, j) => j >= jm ? null : hash(j, i + k0, 4) < .09 && u > .06 ? c1 : c0;
+    let s = bgs([tA, tB, tr]) + dots(tA, few(BL, OR, 0)) + dots(tB, few(OR, BL, 9)) + blend(jm, J, 10, x, .5, { init: k => k > 4 ? .9 : .1, seed: 5 }); [.12, .23, .34].forEach(u => { s += ex(x - D + 2.5 * ST + 4, x + D - 2.5 * ST - 4, u); });
+    return { h: 386, s: ttl('', 'Структура с обменом генами') + past(x) + s + fade() + feed([[.07, null, 'Обособленные популяции', ['существуют длительное', 'время']], [.34, x + D + 2.5 * ST + 5, 'Поток генов', ['отдельные копии переходят', 'в соседнюю популяцию'], GOLD], [m, x + 5 * ST + 5, 'Объединение', ['копии постепенно', 'перемешиваются; в примере', 'вклад популяций одинаков']]]) + base(14, 154, [[x, 'сейчас', MUT]]) }; }
+  const two = (o = {}) => { const x = 84, a = o.a || .26, m = o.m, D = o.d || 42, h = 2.5 * ST, cA = m ? pw([[a, x - h], [a + .17, x - D], [m - .17, x - D], [m, x - h]]) : pw([[a, x - h], [a + .36, x - D]]), cB = u => 2 * x - cA(u), tA = { a: 0, b: 1, c: cA, n: 5 }, tB = { a: 0, b: 1, c: cB, n: 5 }; return { x, D, tA, tB, pos: (c, u) => c < 5 ? cA(u) + (c - 2) * ST : cB(u) + (c - 7) * ST, bg: bgs([tA, tB]) }; };
+  function o3() { H = 292; TOP = 56; ST = 8; RD = 2.9; const a = .27, m = .76, t = two({ a, m }), p = t.pos, J = ROWS(); let s = t.bg + dots(t.tA, PALE) + dots(t.tB, PALE) + lin([[0, 4], [3, 4], [7, 3], [13, 1], [25, 2], [J, 3]], p, VI) + lin([[3, 4], [7, 6], [13, 7], [25, 7], [J, 6]], p, VI); [.46, .56].forEach(u => { s += ex(t.x - t.D + 2.5 * ST + 4, t.x + t.D - 2.5 * ST - 4, u); }); s += nd(p(4, U(3)), U(3), VI);
+    return { h: 386, s: ttl('', 'Коалесцентная дата') + past(t.x) + s + fade() + feed([[U(3), t.x + 5 * ST + 5, 'Общий предок копий', ['жил до разделения', 'популяций'], VI], [a + .03, t.x + 5 * ST + 7, 'Разделение популяций', []], [.51, t.x + t.D + 2.5 * ST + 5, 'Поток генов', [], GOLD], [m, t.x + 5 * ST + 5, 'Объединение', []], [.9, null, 'Возраст предка копий —', ['не возраст вида']]]) + base(14, 154, [[t.x, 'сейчас', MUT]]) }; }
+  /* ---------- семинар 16, шаг 15 */
+  const pops = x => [[x - 42, 'популяция 1', INK, 11.5], [x + 42, 'популяция 2', INK, 11.5]];
+  function l1() { H = 246; TOP = 56; ST = 8; RD = 2.9; const t = two({ a: .38 }), p = t.pos, J = ROWS(), s = t.bg + dots(t.tA, PALE) + dots(t.tB, PALE) + lin([[0, 5], [4, 5], [8, 3], [15, 2], [J, 2]], p, VI) + lin([[4, 5], [8, 7], [15, 7], [J, 7]], p, VI) + nd(p(5, U(4)), U(4), VI);
+    return { h: 340, s: ttl('', 'Неполная сортировка линий') + past(t.x) + s + fade() + feed([[U(4), t.x + 5 * ST + 5, 'Общий предок копий', ['жил до разделения', 'популяций'], VI], [.42, t.x + 5 * ST + 7, 'Разделение популяций', []]]) + seg(Y(.7), 30, 'обычно короткий') + base(8, 160, pops(t.x)) }; }
+  function l2() { H = 246; TOP = 56; ST = 8; RD = 2.9; const J = ROWS(), jv = J - 9, v = U(jv) - .5 * ST / H, t = two({ a: .28 }), ja = rowAt(.28), s = t.bg + dots(t.tA, (u, i, j) => j < ja ? PALE : j < jv ? BLL : null) + dots(t.tB, (u, i, j) => j < ja ? PALE : OR) + blend(jv, J, 5, t.tA.c, .2, { init: k => k > 2 ? .5 : .02, grad: 4, seed: 6, c0: BLL }) + arr(t.x + t.D - 2.5 * ST - 4, t.x - t.D + 2.5 * ST + 5, v);
+    return { h: 340, s: ttl('', 'Интрогрессия') + past(t.x) + s + fade() + seg(TOP + 6, 140, 'сравнительно длинный') + feed([[.36, t.x + 5 * ST + 7, 'Разделение популяций', []], [v, t.x + t.D + 2.5 * ST + 5, 'Обмен генами', ['копии из популяции 2', 'распространяются', 'в популяции 1; в примере', 'их доля — 20 %'], GOLD]]) + base(8, 160, pops(t.x)) }; }
+
+  /* ---------- дерево трёх видов: n точек в ряду у каждого вида; столбцы 0…n−1 — К, n…2n−1 — Л, далее — М */
+  const US = .55, UR = { short: .41, mid: .25, long: .09 }, key = t => t <= 10000 ? 'short' : t <= 40000 ? 'mid' : 'long';
+  const tree = (tk, n, hh) => { H = hh; TOP = 56; ST = n > 3 ? 6.6 : 8; RD = n > 3 ? 2.45 : 2.9; const uR = UR[tk], uS = US, xr = 84, D = n * ST, kl = n > 3 ? 52 : 54, k0 = n > 3 ? 26 : 28, l0 = n > 3 ? 77 : 80, m0 = n > 3 ? 131 : 136, d = Math.min(.17, uS - uR), mid = (n - 1) / 2;
+    const cK = pw([[uR, xr - D], [uR + d, kl - D / 2], [uS, kl - D / 2], [uS + .17, k0]]), cL = pw([[uR, xr], [uR + d, kl + D / 2], [uS, kl + D / 2], [uS + .17, l0]]), cM = pw([[uR, xr + D], [uR + .18, m0]]), tb = c => ({ a: 0, b: 1, c, n });
+    const J = ROWS(), jR = rowAt(uR), jS = rowAt(uS), jv = J - 9, v = U(jv) - .5 * ST / H;
+    return { n, uR, uS, xr, k0, l0, m0, mid, J, jR, jS, jv, v, K: tb(cK), L: tb(cL), M: tb(cM), bg: bgs([tb(cK), tb(cL), tb(cM)]), pos: (c, u) => c < n ? cK(u) + (c - mid) * ST : c < 2 * n ? cL(u) + (c - n - mid) * ST : cM(u) + (c - 2 * n - mid) * ST, RX: xr + 1.5 * D + 5 }; };
+  const nms = t => [[t.k0, 'К'], [t.l0, 'Л'], [t.m0, 'М']];
+  /* линии копий: type — какая пара сливается первой; via — участок Л получен от М; coal — показывать слияния */
+  function lines(t, type, o = {}) { const { n, mid, J, jR, jS, jv } = t, C = TRF.C, r = o.result, p = t.pos, c = r ? C[type] : INK, z = r ? '#66788A' : INK, jd = Math.max(1, Math.round(jR * .28)), ja = Math.max(jd + 2, Math.round(jR * .62)), jc = Math.round(jR + (jS - jR) * .5), c0 = n + mid, K1 = [[jS - 1, n - 1], [jS + 4, mid], [J, mid]], L1 = [[jS - 1, n], [jS + 4, n + mid], [J, n + mid]], M1 = [[jR - 1, 2 * n], [jR + 5, 2 * n + mid], [J, 2 * n + mid]];
+    let s = ''; const nodes = []; const add = (P, q) => { s += lin(P, p, q); };
+    if (o.coal === false) { add([[jR - 1, n - 1]].concat(K1), INK); add([[jR - 1, 2 * n - 1]].concat(L1), INK); add(M1, INK); return { s, nodes }; }
+    if (type === 'KL') { add([[jd, c0]].concat(M1), z); add([[jd, c0], [jR - 1, n], [jc, n]], c); add([[jc, n]].concat(K1), c); add([[jc, n]].concat(L1), c); nodes.push([jd, c0, z], [jc, n, c]); }
+    else if (o.via) { const jx = jv - 5; add([[jd, c0], [ja, 1], [jR - 1, n - 1]].concat(K1), z); add([[jd, c0], [jR - 1, 2 * n], [jR + 5, 2 * n + mid], [J, 2 * n + mid]], c); add([[jx, 2 * n + mid], [jv - 2, 2 * n], [jv - 1, 2 * n]], c); add([[jv, n + mid], [J, n + mid]], c); nodes.push([jd, c0, z], [jx, 2 * n + mid, c]); }
+    else if (type === 'LM') { add([[jd, c0], [ja, 1], [jR - 1, n - 1]].concat(K1), z); add([[jd, c0], [ja, 2 * n - 1]], c); add([[ja, 2 * n - 1], [jR - 1, 2 * n - 1]].concat(L1), c); add([[ja, 2 * n - 1]].concat(M1), c); nodes.push([jd, c0, z], [ja, 2 * n - 1, c]); }
+    else { add([[jd, c0], [ja, 2 * n], [jR - 1, 2 * n - 2]].concat(L1), z); add([[jd, c0], [ja, n - 1]], c); add([[ja, n - 1], [jR - 1, n - 2]].concat(K1), c); add([[ja, n - 1]].concat(M1), c); nodes.push([jd, c0, z], [ja, n - 1, c]); }
+    return { s, nodes, jd, ja, jc }; }
+  /* трубки с точками и, если есть обмен, ровно 10 % точек вида М среди копий вида Л */
+  const body = (t, o, g) => { const net = o.net, jR = t.jR, col = (a, b) => net ? (u, i, j) => j < jR ? PALE : b : PALE; let s = t.bg;
+    if (o.stg === 0) return s + g('tube', [t.K, t.L, t.M].map((q, k) => dots(q, (u, i, j) => j < jR ? [PALE, VI, TE, OR][Math.floor(hash(j, i + k * 9, 11) * 4)] : null)).join(''));
+    s += g('tube', dots(t.K, col(0, BLL)) + dots(t.L, net ? (u, i, j) => j < jR ? PALE : j < t.jv ? BLL : null : PALE) + dots(t.M, col(0, OR)) + (net ? blend(t.jv, t.J, t.n, t.L.c, o.gamma || .1, { grad: 1, seed: 12, c0: BLL, init: () => .1, not: o.lines ? t.mid : -1 }) : ''));
+    return s; };
+  const bridge = t => arr(t.m0 - t.n / 2 * ST - 4, t.l0 + t.n / 2 * ST + 5, t.v);
+  const num = x => x.toLocaleString('ru-RU');
+  /* схема А шагов 17 и 19 и вкладки 3 практикума: o = { t, Ne, type, net, stage 0–4, label, hh, rev: 0–100 } */
+  function treeCard(o, g = G0) { const t = tree(key(o.t), o.Ne === 50000 ? 5 : 3, o.hh || 265), st = o.stage == null ? 4 : o.stage, L = st >= 1 ? lines(t, o.type, { coal: st >= 2, result: st >= 3, via: o.net }) : { s: '', nodes: [] };
+    const nm = { KL: 'К и Л', LM: 'Л и М', KM: 'К и М' }, C = TRF.C, F = []; let s = body(t, { net: o.net && st >= 1, stg: st, lines: st >= 1 }, g), ls = (L.s ? g('gene_line', L.s) : '') + g('coal', L.nodes.map(([j, c, q]) => nd(t.pos(c, U(j)), U(j), q)).join(''));
+    if (o.rev != null) { const id = 'dpc' + (++uid), y = Y(1) - (Y(1) - TOP) * o.rev / 100; ls = `<defs><clipPath id="${id}"><rect x="0" y="${f(y)}" width="170" height="${f(Y(1) - y + 6)}"/></clipPath></defs><g clip-path="url(#${id})">${ls}</g>` + (o.rev < 99.5 ? `<path d="M10 ${f(y)} H160" stroke="#C0392B" stroke-width="1.8" stroke-dasharray="5 4"/><path d="M10 ${f(y - 3)} l-4.5 0 l4.5 -8 l4.5 8 Z" fill="#C0392B"/>` : ''); }
+    s += fade() + ls + (o.net && st >= 1 ? g('net_bridge', bridge(t)) : '');
+    if (st >= 2 && L.nodes.length && o.rev == null) { const [j, c] = L.nodes[1]; F.push([U(j), o.type === 'KL' ? null : o.net ? t.m0 + t.n / 2 * ST + 4 : t.RX, 'Общий предок копий ' + nm[o.type], o.type === 'KL' ? [] : o.net ? ['жил в популяции вида М'] : ['жил до отделения вида М'], st >= 3 ? C[o.type] : INK]); }
+    const ns = q => g('node_spec', q); if (st >= 1) F.push([t.uR + .02, t.RX + 3, 'Отделилась линия М', [], null, undefined, ns], [(t.uR + t.uS) / 2 + .03, null, 't = ' + num(o.t) + ' поколений', ['Nₑ = ' + num(o.Ne)]], [t.uS + .02, null, 'Разделились К и Л', [], null, undefined, ns]); else F.push([.1, null, 'Предковая популяция', ['трёх видов: несколько', 'вариантов участка']]);
+    if (o.net && st >= 1) F.push([t.v, t.m0 + t.n / 2 * ST + 5, 'Обмен генами из М в Л', ['от вида М получены', '10 из каждых 100 участков'], GOLD]);
+    F.sort((a, b) => a[0] - b[0]); if (o.label) F.push([.9, null, 'Первыми слились Л и М', ['а ближе друг к другу', 'виды К и Л'], C.LM]);
+    return { h: 56 + H + 30, s: ttl('А', o.title || 'Линии копий гена внутри дерева видов') + past(t.xr) + s + (o.side ? o.side(F) : feed(F)) + base(8, 160, st >= 1 ? nms(t) : [], '') }; }
+  /* доли трёх типов деревьев: столбики и точки. o = { p, show, hide2, dots: {n:[…], seq, lab}, x, y, w, cols, fx } */
+  function shareCard(o) { const C = TRF.C, K3 = ['KL', 'LM', 'KM'], N = ['совпадает: (К, Л)', 'не совпадает: (Л, М)', 'не совпадает: (К, М)']; let s = T(o.x, o.y, '<tspan font-weight="800">Б.</tspan> Доли деревьев участков', { z: 14, w: 700 }), y = o.y;
+    K3.forEach((k, i) => { const v = o.p[k], hid = !o.show || (o.hide2 && i > 0), stack = o.w < 260, q = y + 14 + i * (stack ? 36 : 25), bx = stack ? o.x : o.x + 156, bw = stack ? o.w - 52 : o.w - 214, by = stack ? q + 19 : q + 1;
+      s += TRF.mark(k, o.x + 6, q + 8, 5.5) + T(o.x + 17, q + 12, N[i], { z: 12.5, w: 700, c: C[k] }); const b = `<rect x="${bx}" y="${by}" width="${bw}" height="12" rx="6" fill="#E9EEF3"/>` + (hid || v * bw < .5 ? '' : `<rect x="${bx}" y="${by}" width="${f(v * bw)}" height="12" rx="${f(Math.min(6, v * bw / 2))}" fill="${C[k]}"/>`); s += (o.g || G0)('gt_bars', b) + T(o.x + o.w, by + 11, hid ? '?' : o.fx(v), { z: 13, w: 800, a: 'end', c: hid ? MUT : INK }); });
+    y += o.w < 260 ? 136 : 106; const D = o.dots; if (!D) return s;
+    if (D.hidden) return s + `<rect x="${o.x}" y="${y}" width="${o.w}" height="64" rx="8" fill="#F3F5F8" stroke="#C9D3DF" stroke-dasharray="5 4"/>` + T(o.x + o.w / 2, y + 37, D.hidden, { z: 12, c: MUT, a: 'middle' });
+    s += ML(o.x, y, D.lab, { z: 12.5, w: 700, lh: 16 }); y += (D.lab.length - 1) * 16 + 17; const cols = o.cols, sx = o.w / cols, sy = o.sy || Math.min(sx, 13.5), r = Math.min(sx, sy) * .36; let q = '';
+    D.seq.forEach((k, i) => { q += D.mark ? TRF.mark(k, o.x + (i % cols + .5) * sx, y + Math.floor(i / cols) * sy, r + .6) : `<circle cx="${f(o.x + (i % cols + .5) * sx)}" cy="${f(y + Math.floor(i / cols) * sy)}" r="${f(r)}" fill="${C[k]}"/>`; });
+    return s + (o.g || G0)('loci_row', `<g data-loci="${D.n.join('/')}">${q}</g>`); }
+  /* ожидание модели на 200 участков: доли 0,60/0,20/0,20 и 0,91/0,045/0,045 дают целые числа точек */
+  function expected(p) { const v = [p.KL, p.LM, p.KM].map(x => x * 200), n = v.map(Math.round); while (n.reduce((a, b) => a + b, 0) !== 200) n[0] += 200 > n.reduce((a, b) => a + b, 0) ? 1 : -1; const seq = []; ['KL', 'LM', 'KM'].forEach((k, i) => { for (let j = 0; j < n[i]; j++) seq.push(k); }); return { n, seq, mark: 1, lab: ['Ожидание на 200 участков:', n.join(' / ')] }; }
+  const st = { route: false };
+  const narrow = () => st.route && TRF.narrow();
+  /* вкладка 3 практикума и шаги 17, 19: кадр 600 × 420 (А слева, Б справа) или 366 × H на телефоне (А над Б) */
+  function t3(o, fx, g = G0) { const net = o.g > 0 && !o.hideMode, smp = GT.sample(o.t, o.Ne, o.g, o.rep || 1), of = { a: 'KL', b: 'LM', c: 'KM' }, type = o.fixedLM ? 'LM' : o.type || of[smp.seq[0]], p = GT.probs(o.t, o.Ne, o.g), nw = narrow();
+    const A = treeCard({ t: o.t, Ne: o.Ne, type, net, stage: o.stg == null ? 4 : o.stg, label: o.label, hh: nw ? 265 : 312, rev: o.rev, side: o.side }, g);
+    const D = o.sum ? o.sum : o.icons === false ? { hidden: 'точки появятся после ответа' } : st.route ? expected(p) : { n: [smp.KL, smp.LM, smp.KM], seq: Array.from(smp.seq, c => of[c]).sort((a, b) => 'KL LM KM'.indexOf(a) - 'KL LM KM'.indexOf(b)), mark: 1, lab: ['Выборка 100 участков,', 'повтор ' + (o.rep || 1) + ': ' + smp.KL + ' / ' + smp.LM + ' / ' + smp.KM] };
+    const P = { p, show: o.show, hide2: o.hide2, dots: D, fx: v => fx(v, o.g), g };
+    if (nw) { const y = A.h + 24; return `<!--vb:366,${Math.ceil(y + 106 + 33 + 10 * 12.4 + 4)}-->` + A.s + `<path d="M14 ${A.h} H352" stroke="#DCE4EB"/>` + shareCard({ ...P, x: 14, y, w: 338, cols: 20, sy: 12.4 }); }
+    return A.s + `<path d="M366 14 V396" stroke="#DCE4EB"/>` + shareCard({ ...P, x: 380, y: 24, w: 208, cols: D.seq && D.seq.length === 200 ? 20 : 10, sy: D.seq && D.seq.length === 200 ? 12 : 17 }); }
+  /* движение: линии одного участка прослеживаются от настоящего к предкам; каждый запуск — следующий участок выборки */
+  function ils(v, k, A) { const smp = GT.sample(A.t, A.Ne, A.g || 0, 1), of = { a: 'KL', b: 'LM', c: 'KM' }, n = Math.max(1, k), type = of[smp.seq[(n - 1) % 100]], C = TRF.C, end = v > 99, cnt = { KL: 0, LM: 0, KM: 0 }; for (let i = 0; i < n - (end ? 0 : 1); i++) cnt[of[smp.seq[i % 100]]]++;
+    const nm = { KL: 'К и Л', LM: 'Л и М', KM: 'К и М' }, X = 172, rows = ['KL', 'LM', 'KM'];
+    const side = () => T(X, 70, 'Участок ' + n, { z: 15, w: 800 }) + ML(X, 90, ['Прослеживаем три копии', 'участка от настоящего', 'к общему предку'], { z: 12.5 }) + (end ? T(X, 156, 'Первыми слились копии ' + nm[type], { z: 12.5, w: 800, c: C[type] }) + ML(X, 173, [type === 'KL' ? 'дерево участка совпало' : 'дерево участка не совпало', 'с деревом видов'], { z: 12.5 }) : '') + T(X, 222, 'Просмотрено участков:', { z: 12.5, w: 700 }) + rows.map((q, i) => TRF.mark(q, X + 7, 240 + i * 21, 6) + T(X + 20, 244.5 + i * 21, 'первые ' + nm[q] + ' — ' + cnt[q], { z: 12.5, w: 600 })).join('') + ML(X, 312, ['«Ещё раз» — следующий', 'участок генома'], { z: 12, c: MUT });
+    return t3({ t: A.t, Ne: A.Ne, g: A.g || 0, type, show: true, rev: v, stg: end ? null : 2, side }, st.fx, G0); }
+  /* ---------- семинар 15, шаг 20: дерево видов и сеть */
+  function net(on) { const t = tree('mid', 3, 265), s = body(t, { net: on }, G0) + (on ? bridge(t) : dots(t.K, (u, i, j) => j >= t.jR ? BLL : null) + dots(t.L, (u, i, j) => j >= t.jR ? BLL : null) + dots(t.M, (u, i, j) => j >= t.jR ? MT : null)), F = [[.06, null, 'Общая предковая', ['популяция трёх видов']], [t.uR + .02, t.RX + 3, 'Отделилась линия М', []], [t.uS + .02, null, 'Разделились К и Л', []]]; if (on) F.push([t.v, t.m0 + 1.5 * ST + 5, 'Интрогрессия из М в Л', ['γ = 0,1: от вида М', 'получены 10 из каждых', '100 участков'], GOLD]);
+    return { h: 356, s: ttl('', on ? 'Филогенетическая сеть' : 'Дерево видов ((К, Л), М)') + past(t.xr) + s + fade() + feed(F) + base(8, 160, nms(t)) }; }
+  function netMini(x, y, w) { const t = tree('mid', 3, 265); return `<g transform="translate(${x} ${y}) scale(${f(w / 168)})">` + body(t, { net: true }, G0) + bridge(t) + nms(t).map(([q, l]) => T(q, Y(1) + 22, l, { z: 17, w: 800, a: 'middle' })).join('') + '</g>'; }
+  /* ---------- семинар 15, шаг 16 */
+  const mini = y => { const tr = (x, t, o, c) => { const [p, q, r] = o, z = (a, b, yy, h) => `M${a} ${yy + h} V${yy + 6} Q${a} ${yy} ${a + 6} ${yy} H${b - 6} Q${b} ${yy} ${b} ${yy + 6} V${yy + h}`; return T(x + 50, y, t, { z: 12.5, w: 700, a: 'middle', c }) + `<path d="${z(x + 20, x + 52, y + 34, 22)} ${z(x + 36, x + 84, y + 16, 18)} M${x + 84} ${y + 30} V${y + 56} M${x + 60} ${y + 16} V${y + 9}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>` + T(x + 20, y + 72, p, { z: 13, w: 700, a: 'middle' }) + T(x + 52, y + 72, q, { z: 13, w: 700, a: 'middle' }) + T(x + 84, y + 72, r, { z: 13, w: 700, a: 'middle' }); }; return `<path d="M14 ${y - 20} H352" stroke="#DCE4EB"/>` + tr(48, 'дерево видов', ['К', 'Л', 'М'], '#4B5B6A') + tr(218, 'дерево участка', ['Л', 'М', 'К'], VI); };
+  function causes(c) { const lift = (t, F, s, l, h) => ({ h: 56 + H + 145, s: ttl(l, h) + past(t.xr) + s + fade() + feed(F) + base(8, 160, nms(t)) + mini(Y(1) + 50) });
+    if (c === 'ils') { const t = tree('short', 3, 275), L = lines(t, 'LM', { result: true }), s = body(t, {}, G0) + L.s + L.nodes.map(([j, q, k]) => nd(t.pos(q, U(j)), U(j), k)).join(''); return lift(t, [[U(L.jd), t.RX, 'Общий предок всех копий', []], [U(L.ja), t.RX, 'Общий предок копий Л и М', ['жил до отделения вида М'], VI], [t.uR + .02, t.RX + 3, 'Отделилась линия М', []], [.62, null, 'Разделились К и Л', ['ближе друг к другу виды', 'К и Л, а копии — Л и М']]], s, '', 'Неполная сортировка линий'); }
+    if (c === 'intro') { const t = tree('mid', 3, 275), s = t.bg + dots(t.K, (u, i, j) => j < t.jR ? PALE : BLL) + dots(t.M, (u, i, j) => j < t.jR ? PALE : OR) + dots(t.L, (u, i, j) => j < t.jR ? PALE : j < t.jv ? BLL : null) + blend(t.jv, t.J, 3, t.L.c, 1 / 3, { init: k => k > 1 ? .4 : .02, grad: 5, seed: 9, c0: BLL }) + bridge(t); return lift(t, [[.05, null, 'Общая предковая', ['популяция трёх видов']], [t.uR + .02, t.RX + 3, 'Отделилась линия М', []], [t.uS, null, 'Разделились К и Л', []], [t.v, t.m0 + 1.5 * ST + 5, 'Гибридизация', ['участок генома вида М', 'вошёл в генофонд вида Л', 'и распространился', '(доля условна)'], GOLD]], s, '', 'Интрогрессия'); }
+    return lift2(c); }
+  /* линии внутри дерева видов: дупликация и потеря, горизонтальный перенос */
+  const TU = '#DDE7F0', RED = '#C0392B', K = (u0, u1, c, w, col) => rib(u0, u1, fn(c), w, w, col), gl = (u0, u1, c, col = VI, w = 3) => { const q = []; for (let i = 0; i <= 80; i++) { const u = u0 + (u1 - u0) * i / 80; q.push(`${f(c(u))} ${f(Y(u))}`); } return `<path d="M${q.join(' L')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`; };
+  const cross = (x, u) => ['#fff', RED].map((c, i) => `<path d="M${f(x - 4)} ${f(Y(u) - 4)} l8 8 m0 -8 l-8 8" stroke="${c}" stroke-width="${i ? 2.8 : 6}" stroke-linecap="round" fill="none"/>`).join('');
+  const sp = (uR, uS, w = 13) => { const xr = 88, kl = 62, xk = 32, xl = 84, xm = 134, d = Math.min(.17, (uS - uR) * .95), c1 = [[uR, xr - 13], [uR + d, kl]], k = pw(c1.concat([[uS - .02, kl], [uS + .17, xk]])), l = pw(c1.concat([[uS - .02, kl], [uS + .17, xl]])), m = pw([[uR, xr + 13], [uR + .2, xm]]); return { xr, k0: xk, l0: xl, m0: xm, k, l, m, bg: K(0, uR + .004, xr, 26, TU) + K(uR, 1, k, w, TU) + K(uR, 1, l, w, TU) + K(uR, 1, m, w, TU) }; };
+  function lift2(c) { H = 275; TOP = 56; if (c === 'dl') { const t = sp(.4, .62), d = .13, a0 = pw([[d, t.xr], [.3, t.xr - 9]]), b0 = u => 2 * t.xr - a0(u), mix = (g, o1, o2) => u => { const z = ez((u - .3) / .12); return (1 - z) * (u <= .3 ? o1(u) : o1(.3)) + z * (g(u) + o2); }, [aK, aL, aM] = [t.k, t.l, t.m].map(g => mix(g, a0, -5)), [bK, bL, bM] = [t.k, t.l, t.m].map(g => mix(g, b0, 5));
+      const s = t.bg + fade() + gl(0, d, () => t.xr, GR) + gl(d, .86, aL, '#A9CBE6') + gl(d, .72, aM, '#A9CBE6') + gl(d, .86, bK, '#F3CDA3') + gl(d, 1, aK, '#2C7FB8') + gl(d, 1, bL, '#D9791A') + gl(d, 1, bM, '#D9791A') + cross(aL(.86), .86) + cross(aM(.72), .72) + cross(bK(.86), .86) + nd(t.xr, d, INK);
+      return { h: 56 + H + 145, s: ttl('', 'Дупликация и потеря генов') + past(t.xr) + s + feed([[d, t.xr + 9, 'Дупликация', ['появились копии а и б']], [.43, t.xr + 30, 'Отделилась линия М', []], [.63, null, 'Разделились К и Л', []], [.8, t.m0 + 16, 'Утрата копий', ['у К осталась копия а,', 'у Л и М — копия б'], RED]]) + base(8, 160, [[t.k0, 'К: а', '#2C7FB8'], [t.l0, 'Л: б', OT], [t.m0, 'М: б', OT]]) + mini(Y(1) + 50) }; }
+    const t = sp(.36, .57), k2 = .14, v = .82, to = (g, o, x0) => u => { const z = ez((u - .28) / .14); return (1 - z) * x0(u) + z * (g(u) + o); }, gk = to(t.k, 0, pw([[k2, t.xr], [.28, t.xr - 9]])), gM = to(t.m, 0, pw([[k2, t.xr], [.28, t.xr + 9]])), y = Y(v);
+    const s = t.bg + fade() + gl(0, k2, () => t.xr, NV) + gl(k2, 1, gk, '#66788A') + gl(k2, 1, gM) + gl(v, 1, t.l) + `<path d="M${t.m0 - 9} ${f(y)} H${t.l0 + 14}" stroke="${GOLD}" stroke-width="2.6"/>` + head(t.l0 + 7, y, -1, 1.15) + nd(t.xr, k2, NV) + nd(t.m0, v, VI);
+    return { h: 56 + H + 145, s: ttl('', 'Горизонтальный перенос') + past(t.xr) + s + feed([[k2, t.xr + 9, 'Общий предок копий', ['К и М']], [.39, t.xr + 30, 'Отделилась линия М', []], [.58, null, 'Разделились К и Л', []], [v, t.m0 + 9, 'Перенос гена от М к Л', ['вне связи', '«родитель — потомок»'], GOLD]]) + base(8, 160, nms(t)) + mini(Y(1) + 50) }; }
+  /* ---------- 100 точек с заданной долей: сетка 10 × 10 вокруг (cx, cy) */
+  function hundred(cx, cy, n, c1, c0, o = {}) { const cols = o.cols || 10, N = o.N || 100, sp = o.sp || 9, r = o.r || 3.5, cells = []; for (let i = 0; i < N; i++) cells.push([Math.floor(i / cols), i % cols, .5]); const on = o.sorted ? new Set(cells.slice(0, n).map(([j, k]) => j + ',' + k)) : pick(cells, n, o.seed || 8), rows = Math.ceil(N / cols); return `<g data-dp="${n / N}" data-n="${N}" data-c="${c1}">` + cells.map(([j, k]) => `<circle cx="${f(cx + (k - (cols - 1) / 2) * sp)}" cy="${f(cy + (j - (rows - 1) / 2) * sp)}" r="${r}" fill="${on.has(j + ',' + k) ? c1 : c0}"/>`).join('') + '</g>'; }
+  /* ---------- семинар 16, шаг 20: два объяснения сходства варианта EPAS1 */
+  function epas(t, x, y, pw0, mode, fz) { H = 118; TOP = 0; ST = 7; RD = 2.5; const w = two({ a: .24, d: 42 }), J = ROWS(), jv = J - 5, v = U(jv) - .5 * ST / H, ja = rowAt(.24), V = '#08776E'; let s = w.bg;
+    if (mode === 'intro') s += dots(w.tA, (u, i, j) => j < ja ? PALE : j < jv ? BLL : null) + dots(w.tB, (u, i, j) => j < ja ? PALE : j > ja + 1 && hash(j, i, 31) < .4 ? V : MT) + blend(jv, J, 5, w.tA.c, .2, { init: k => k > 2 ? .5 : .02, grad: 3, seed: 6, c0: BLL, c1: V }) + arr(w.x + w.D - 2.5 * ST - 3, w.x - w.D + 2.5 * ST + 4, v);
+    else s += dots(w.tA, (u, i, j) => hash(j, i, 21) < .2 ? V : j < ja ? PALE : BLL) + dots(w.tB, (u, i, j) => hash(j, i + 5, 21) < .2 ? V : j < ja ? PALE : MT);
+    const X = x + 2, R = x + pw0 - 12, L = mode === 'intro' ? [[16, 'предковая популяция'], [80, 'перенос варианта', 700, GOLD], [95, 'после разделения']] : [[16, 'вариант уже был', 700, V], [31, 'у общих предков'], [72, 'вариант', 700, V], [87, 'сохранился', 700, V], [102, 'в обеих линиях']];
+    return `<g transform="translate(${X} ${y})">${s}</g>` + L.map(([q, l, wt, c]) => T(R, y + q, l, { z: fz, a: 'end', w: wt || 500, c })).join('') + [[-1, 'современная'], [1, 'архаическая']].map(([k, l]) => T(X + w.x + k * w.D, y + H + 15, l, { z: fz - 1, a: 'middle' }) + T(X + w.x + k * w.D, y + H + 29, 'линия', { z: fz - 1, a: 'middle' })).join(''); }
+  return Object.assign(st, { pal, m1, m2, d13, o1, o2, o3, l1, l2, t3, ils, net, netMini, causes, hundred, epas, treeCard, shareCard, vb, fit, narrow, T, ML, BL, OR, INK, MUT });
+})();
+GN.s13_a2.mk = t => ({ drawA2(o) {
+  const Q = POPF, C = Q.C, m = Math.min(o.stg != null ? Math.min(o.stg, o.m) : o.m, o.wait ? 3 : 4), bx = 384, by = 132;
+  let s = Q.defs() + DP.fit(DP.d13({ stage: m, wait: o.wait, letter: 'А' }, (g, x) => Q.G(g, x)), 0, 0, 366, 420) + `<path d="M372 14 V400" stroke="${C.line}"/>`;
+  s += DP.T(bx, 24, '<tspan font-weight="800">Б.</tspan> Одна кривая — две истории', { z: 13.5, w: 700 }) + DP.ML(bx, 48, ['Различные демографические', 'модели могут давать сходные', 'геномные данные'], { z: 12.5 });
+  s += `<rect x="${bx}" y="${by}" width="200" height="80" rx="6" fill="#fff" stroke="${C.line}"/>` + Q.G('curve', `<path d="M${bx},${by + 26} C${bx + 56},${by + 26} ${bx + 78},${by + 68} ${bx + 111},${by + 64} S${bx + 167},${by + 22} ${bx + 200},${by + 22}" fill="none" stroke="${C.ink}" stroke-width="2.4"/>`);
+  s += DP.T(bx, by - 8, t('a2_B_axis'), { z: 12, c: DP.MUT }) + DP.ML(bx, by + 106, ['а) одна популяция', 'с меняющейся численностью'], { z: 12.5 }) + DP.ML(bx, by + 148, ['б) две популяции:', 'расхождение и слияние'], { z: 12.5 });
+  return s; } });
 GN.s13_a3 = {
   mk(t){
   const Q = POPF, f = Q.f, C = Q.C;
-  const P1 = '#6F8FA8', P2 = '#9C8570';
+  const P1 = '#006CA3', P2 = '#D9705A';
   const CUR = '#5A6676';
   const Xk = ka => 60 + (2000 - ka) / 2000 * 500;   /* ось времени 2 млн — 0 лет назад, настоящее — справа */
   function drawA3(o){
@@ -3109,7 +3303,7 @@ GN.s13_a3 = {
 GN.s13_a4 = {
   mk(t){
   const Q = POPF, f = Q.f, C = Q.C;
-  const P1 = '#6F8FA8', P2 = '#9C8570';
+  const P1 = '#006CA3', P2 = '#D9705A';
   const CUR = '#5A6676';
   const A4 = { hla: [{ y: 4000, p: 0 }, { y: 0, p: 20 }], tyk: [{ y: 9000, p: 0 }, { y: 3000, p: 9 }, { y: 0, p: 3 }] };
   const Xy = y => 70 + (10000 - y) / 10000 * 480, Yp = p => 330 - p / 30 * 260;   /* тыс. лет назад 10–0 (настоящее справа); частота 0–30 % */
@@ -4958,7 +5152,7 @@ const MVS = (function () {
   const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const T = (x, y, s, o = {}) => `<text x="${f(x)}" y="${f(y)}" font-size="${o.size || 12}" font-weight="${o.w || 500}" style="fill:${o.col || '#15202B'}" text-anchor="${o.a === 'l' ? 'start' : o.a === 'r' ? 'end' : 'middle'}" dominant-baseline="central"${o.op != null ? ` opacity="${f(o.op)}"` : ''}>${s}</text>`;
   const dec = (x, n = 0) => x.toFixed(n).replace('.', ',');
-  const INK = '#15202B', MUT = '#5A6676', SAP = '#6E8CA8', ARC = '#A08C74', RED = '#C0392B', GRID = '#E3E8EE';
+  const INK = '#15202B', MUT = '#5A6676', SAP = '#006CA3', ARC = '#D9705A', RED = '#C0392B', GRID = '#E3E8EE';
 
   /* Д3. Длина участка другого происхождения: в каждом поколении один обмен между хромосомой-носителем и гомологом; прослежена линия, в которой
      участок сохранился. 1 единица рисунка — 1/5 сМ хромосомы длиной 100 сМ. */
@@ -5013,6 +5207,7 @@ const MVS = (function () {
   /* Д2. Линии копий гена идут назад во времени внутри трубок видов (рисунок трубок — TRF.contained, тот же, что в схеме шага).
      Каждый запуск — следующий участок выборки модели: в короткой внутренней ветви порядок слияния меняется от участка к участку. */
   function ils(v, k, A) {
+    if (typeof DP !== 'undefined') return DP.ils(v, k, A);   /* решение автора 26.12.2026: схема из точек */
     const { C } = S15, smp = GT.sample(A.t, A.Ne, A.g || 0, 1), of = ch => ({ a: 'KL', b: 'LM', c: 'KM' })[ch], n = Math.max(1, k), ty = of(smp.seq[(n - 1) % 100]), box = { x: 10, y: 40, w: 580, h: 206 };
     const o = { vertical: false, t: { 10000: 'short', 40000: 'mid', 160000: 'long' }[A.t], ne: A.Ne === 50000 ? 'big' : 'small', type: ty, stage: 4, result: v > 99, T: { sp: { К: 'К', Л: 'Л', М: 'М' }, ring: '', past: 'прошлое', now: 'сейчас' } };
     const full = TRF.contained(Object.assign({}, o, box)), tubes = TRF.contained(Object.assign({ lines: false }, o, box)); let a = 0; while (a < tubes.length && tubes[a] === full[a]) a++; a = full.lastIndexOf('<', a); const e = full.indexOf(tubes.slice(a, a + 60), a);   /* линии копий — вставка между одинаковыми началом и концом */
@@ -5050,6 +5245,15 @@ const MVS = (function () {
   }
   /* Д6. Поток протонов через АТФ-синтазу; k1 = 1 — разобщитель переносит протоны через мембрану в обход фермента.
      Число протонов на оборот в рисунке условное (10); на один оборот приходится 3 молекулы АТФ. */
+  /* роторная АТФ-синтаза сбоку: вращаются кольцо c и субъединица γ; неподвижны субъединица a, периферический стебель, α- и β-субъединицы */
+  function synth(X, Y, turn, act) {
+    const c = 10; let s = `<path d="M${X + 66} ${Y + 20} C${X + 84} ${Y + 40} ${X + 82} ${Y + 60} ${X + 82} ${Y + 100} C${X + 82} ${Y + 146} ${X + 50} ${Y + 158} ${X + 6} ${Y + 152}" fill="none" stroke="#4F6B86" stroke-width="11" stroke-linecap="round"/><path d="M${X + 66} ${Y + 20} C${X + 84} ${Y + 40} ${X + 82} ${Y + 60} ${X + 82} ${Y + 100} C${X + 82} ${Y + 146} ${X + 50} ${Y + 158} ${X + 6} ${Y + 152}" fill="none" stroke="#8FA8C0" stroke-width="8" stroke-linecap="round"/>`;
+    s += `<path d="M${X + 46} ${Y - 26} h26 v52 h-26 Z" fill="#8FA8C0" stroke="#4F6B86" stroke-width="1.4"/>`;
+    for (let i = 0; i < c; i++) { const a = (i / c + turn) * 6.2832, z = Math.sin(a); if (z < -.15) continue; const x = X + Math.cos(a) * 40; s += `<rect x="${f(x - 7)}" y="${Y - 24}" width="14" height="48" rx="6" fill="#4C9A84" stroke="#fff" stroke-width="1.2" opacity="${f(.55 + .45 * z)}"/>`; }
+    const g = turn * 6.2832; s += `<path d="M${X} ${Y + 24} V${Y + 104}" stroke="#2F7A66" stroke-width="15" stroke-linecap="round"/><path d="M${f(X + 7 * Math.cos(g))} ${Y + 28} V${Y + 100}" stroke="#BFE3D8" stroke-width="3"/>`;
+    [-1, 0, 1].forEach((d, i) => { s += `<ellipse cx="${X + d * 34}" cy="${Y + 112}" rx="24" ry="34" fill="${i === act ? '#F3B562' : '#DDE5EC'}" stroke="#6E7F90" stroke-width="1.4"/>`; });
+    return s;
+  }
   function atp(v, k, A) {
     const unc = !!A.unc, tt = v, Y = 150, X = 236, c = 10; let up = 26, passed = 0, H = '';
     const rate = unc ? .4 : 1, nF = Math.floor(tt * rate), nU = unc ? Math.floor(tt * 1.6) : 0; passed = nF; const turn = tt * rate / c;
@@ -5058,22 +5262,18 @@ const MVS = (function () {
     const slot = i => [34 + (i % 13) * 43 + (Math.floor(i / 13) % 2) * 18, 52 + Math.floor(i / 13) * 28];
     let s = T(12, 18, unc ? 'С разобщителем' : 'Протоны идут через АТФ-синтазу', { a: 'l', size: 14, w: 800 }) + T(588, 18, 'снаружи: протонов много', { a: 'r', size: 12, col: MUT });
     s += `<rect x="0" y="${Y - 18}" width="600" height="36" fill="#F1E6C6"/>`; for (let x = 6; x < 600; x += 11) if (Math.abs(x - X) > 48) s += `<circle cx="${x}" cy="${Y - 18}" r="4.6" fill="#C08A1E"/><circle cx="${x}" cy="${Y + 18}" r="4.6" fill="#C08A1E"/><path d="M${x - 2} ${Y - 13} v11 M${x + 2} ${Y - 13} v11 M${x - 2} ${Y + 13} v-11 M${x + 2} ${Y + 13} v-11" stroke="#CDAA5B" stroke-width="1.2"/>`;
-    /* ротор: с-кольцо видно сбоку, субъединицы проходят спереди; ось и головка F1 */
-    s += `<path d="M${X + 46} ${Y - 26} h26 v52 h-26 Z" fill="#8FA8C0" stroke="#4F6B86" stroke-width="1.4"/>`;
-    for (let i = 0; i < c; i++) { const a = (i / c + turn) * 6.2832, z = Math.sin(a); if (z < -.15) continue; const x = X + Math.cos(a) * 40; s += `<rect x="${f(x - 7)}" y="${Y - 24}" width="14" height="48" rx="6" fill="#4C9A84" stroke="#fff" stroke-width="1.2" opacity="${f(.55 + .45 * z)}"/>`; }
-    const g = turn * 6.2832; s += `<path d="M${X} ${Y + 24} V${Y + 104}" stroke="#2F7A66" stroke-width="15" stroke-linecap="round"/><path d="M${f(X + 7 * Math.cos(g))} ${Y + 28} V${Y + 100}" stroke="#BFE3D8" stroke-width="3"/>`;
-    const n3 = Math.floor(turn * 3 + 1e-6), act = n3 % 3; [-1, 0, 1].forEach((d, i) => { s += `<ellipse cx="${X + d * 34}" cy="${Y + 112}" rx="24" ry="34" fill="${i === act ? '#F3B562' : '#DDE5EC'}" stroke="#6E7F90" stroke-width="1.4"/>`; });
-    s += T(X - 78, Y + 112, 'АТФ-синтаза', { a: 'r', size: 12.5, w: 700 }) + T(X - 62, Y - 34, 'ротор', { a: 'r', size: 12, w: 700, col: '#2F7A66' });
+    const n3 = Math.floor(turn * 3 + 1e-6); s += synth(X, Y, turn, n3 % 3);
+    s += T(X - 70, Y + 104, 'α- и β-субъединицы:', { a: 'r', size: 12, w: 700 }) + T(X - 70, Y + 120, 'здесь образуется АТФ', { a: 'r', size: 12 }) + T(X + 96, Y + 78, 'периферический стебель', { a: 'l', size: 12, w: 700, col: '#4F6B86' }) + T(X + 96, Y + 94, 'удерживает их на месте', { a: 'l', size: 12 }) + T(X - 24, Y + 50, 'субъединица γ', { a: 'r', size: 12, w: 700, col: '#2F7A66' }) + T(X - 52, Y - 34, 'кольцо из субъединиц c', { a: 'r', size: 12, w: 700, col: '#2F7A66' });
     /* протоны снаружи и на пути */
     for (let i = 0; i < left; i++) { const [x, y] = slot(i); H += prot(x + 2 * Math.sin(tt * 2 + i), y + 2 * Math.cos(tt * 1.7 + i * 2)); }
     const fr = tt * rate - nF; { const y = fr < .35 ? 90 + (Y - 90) * fr / .35 : fr < .6 ? Y : Y + (fr - .6) / .4 * 74, x = fr < .35 ? X + 58 : fr < .6 ? X + 58 - 0 : X + 60; H += prot(x, y); }
-    for (let i = 0; i < Math.min(12, nF + nU); i++) H += prot(388 + (i % 6) * 34, 262 + Math.floor(i / 6) * 30, .75);
+    for (let i = 0; i < Math.min(12, nF + nU); i++) H += prot(388 + (i % 6) * 34, 280 + Math.floor(i / 6) * 28, .75);
     if (unc) { const w = (tt * .8) % 1, y = w < .5 ? Y - 34 + 68 * ez(w * 2) : Y + 34 - 68 * ez(w * 2 - 1); s += `<rect x="452" y="${f(y - 13)}" width="36" height="26" rx="13" fill="#7C4DBE"/>` + T(500, Y - 36, 'разобщитель', { a: 'l', size: 12, w: 700, col: '#5E35A0' }); if (w < .5) H += prot(470, y - 2); }
-    s += H + T(588, 244, 'внутри клетки', { a: 'r', size: 12, col: MUT });
+    s += H + T(588, 192, 'внутри клетки', { a: 'r', size: 12, col: MUT });
     s += T(26, 352, 'Прошло через фермент: ' + nF, { a: 'l', size: 13, w: 700 }) + T(230, 352, 'АТФ: ' + n3, { a: 'l', size: 14, w: 800, col: '#B25A00' }) + (unc ? T(330, 352, 'в обход фермента: ' + nU, { a: 'l', size: 13, w: 700, col: '#5E35A0' }) : '');
     return s + T(26, 374, unc ? 'Протоны возвращаются мимо фермента: градиент исчезает быстрее,' : 'Поток протонов вращает ротор; за оборот образуются 3 молекулы АТФ.', { a: 'l', size: 12, col: MUT }) + T(26, 391, unc ? 'АТФ образуется меньше.' : '10 протонов на оборот — условно.', { a: 'l', size: 12, col: MUT });
   }
-  return { vesicle, atp, ils, dilute, uec, rng, T, f, seg, ez, clamp, dec };
+  return { vesicle, atp, synth, ils, dilute, uec, rng, T, f, seg, ez, clamp, dec };
 })();
 /* Практикум: движение на вкладке K. o.on() — подходит ли выбранная панель; кадры рисуются в ту же схему. В сценарии движения нет:
    ход процесса был бы подсказкой. Любая смена условия возвращает схему вкладки. */
