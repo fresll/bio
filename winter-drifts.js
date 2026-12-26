@@ -1,21 +1,24 @@
-/* MAZUNIN / EDU — «Сугробы»: сход снега при наклоне телефона, v1.0 (26.12.2026).
+/* MAZUNIN / EDU — «Сугробы»: сход снега при наклоне телефона, v1.1 (26.12.2026).
    Источник: _Каркас_Биология/kit/зимняя_тема/ (копии на сайтах обновляет зимняя_тема.py; руками не править).
    Только телефоны и планшеты; на компьютере сугробы прежние. Рост и формы — в оболочке winter-theme.js (DRIFTS).
    Модуль загружается при включённом оформлении, флаге WINTER_FEATURES.snowDrifts и без prefers-reduced-motion.
 
-   Сценарий: телефон наклонили влево или вправо — снег на видимых карточках съезжает к нижнему краю, осыпается комьями, остаётся
-   тонкий слой, и снег копится заново, уже другой формы. Хватает лёгкого наклона, но не привычного положения в руках: у того, кто держит
-   телефон чуть набок или читает лёжа, снег спокойно копится. Экран не наклоняли или снега мало — ничего не происходит.
-   Доступ к датчику на iPhone и iPad модуль сам не спрашивает: это делает «Снежный шар» (одно разрешение на оба модуля).
+   Сценарий: телефон чуть наклонили влево или вправо (≈2° от того, как держали) — снег на видимых карточках съезжает к нижнему краю,
+   осыпается комьями, остаётся тонкий слой, и снег копится заново, уже другой формы. Телефон держат неподвижно, пусть и под углом, —
+   снег спокойно копится. Снега меньше 28 % — ждёт, пока накопится.
+   iPhone и iPad отдают данные датчика только после системного разрешения, а окно с вопросом Safari показывает только во время касания.
+   Модуль спрашивает сам (раздел «разрешение»): раньше это делал один «Снежный шар», на карте дисциплин его нет, и снег там не сходил.
    Без сети, библиотек, звука и текста; касания проходят насквозь. */
 (function () {
   'use strict';
   var W = window, D = document, WT = W.EDUWinter, C = WT && WT.ctx, DR = C && C.drifts;
   if (!DR || W.__eduDrifts) return; W.__eduDrifts = true;
   var CF = {
-    tilt: 9,                   // лёгкий наклон вбок, градусы: снег сходит (слово владельца 26.12.2026: «при лёгком наклоне, как обычно бывает в руках»)
-    more: 5, restSec: 3,       // …и не меньше стольких градусов от привычного положения — среднего за последние секунды
-    holdMs: 120,               // наклон держится столько — это наклон, а не толчок
+    tilt: 1.5,                 // нижний по склону край должен быть и правда ниже, градусы
+    more: 2, restSec: 8,       // на столько градусов от привычного положения (среднего за последние секунды) — снег сходит (слово владельца 26.12.2026: «буквально небольшой наклон вбок, на 2–3»)
+    backSec: 0.8,              // телефон вернули ближе к ровному — привычное положение догоняет быстро: следующий наклон снова считается от него
+    settleMs: 4000,            // после схода привычное положение — то, в котором телефон остановился: пока его так держат, сам второй раз не сходит
+    holdMs: 100,               // наклон держится столько — это наклон, а не толчок
     min: 0.28,                 // меньше этой доли полной высоты — сходить нечему
     dur: 1.1,                  // секунд на сход с карточки шириной 350 px (шире — дольше, как корень из ширины)
     clumps: 0.2                // комьев на каждый px пути
@@ -28,17 +31,19 @@
   var g = null, last = 0, ySum = 0, yN = 0, UA = navigator.userAgent || '';
   // iPhone и iPad отдают оси с обратным знаком (по requestPermission судить нельзя: он есть и в Chrome); через секунду знак уточняется по самому датчику
   var sign = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1) ? -1 : 1;
-  var side = 0, since = 0, deg = 0, rest = null, lastT = 0;
+  var got = false;             // данные датчика приходят: разрешение есть или не нужно
+  var settle = 0, side = 0, since = 0, deg = 0, rest = null, lastT = 0;
   function angle() {   // поворот экрана: window.orientation есть на iPhone и Android и одинаково понимается; остальные — screen.orientation
     try { if (num(W.orientation)) return W.orientation; if (W.screen && screen.orientation && num(screen.orientation.angle)) return screen.orientation.angle; } catch (e) { /* нет */ }
     return 0;
   }
   function onMotion(e) {
     var r = e.accelerationIncludingGravity, t = performance.now(); if (!r || !num(r.x) || !num(r.y) || !num(r.z)) return;
+    got = true;
     if (!g || t - last > 1000) { g = { x: r.x, y: r.y, z: r.z }; since = 0; }
     var k = 1 - Math.exp(-cl((t - last) / 1000, 0.001, 0.2) / 0.15); last = t;
     g.x += (r.x - g.x) * k; g.y += (r.y - g.y) * k; g.z += (r.z - g.z) * k;
-    var m = Math.sqrt(g.x * g.x + g.y * g.y + g.z * g.z); if (m < 7.5 || m > 12.5) { since = 0; return; }   // рывок — наклон не судим
+    var m = Math.sqrt(g.x * g.x + g.y * g.y + g.z * g.z); if (m < 6.5 || m > 13.5) { since = 0; return; }   // рывок — наклон не судим
     var an = angle();
     if (!an && Math.abs(g.y) > 4 && Math.abs(g.x) < Math.abs(g.y)) { ySum += g.y > 0 ? 1 : -1; if (++yN > 60) { sign = ySum >= 0 ? 1 : -1; ySum *= 0.5; yN = 30; } }   // телефон обычно держат верхом вверх
     var th = -an * Math.PI / 180, x = (-sign * g.x * Math.cos(th) - sign * g.y * Math.sin(th)) / m;
@@ -46,10 +51,11 @@
   }
   function tilt(a, t) {   // a > 0 — правый край экрана ниже левого
     if (rest === null || t - lastT > 1000) rest = a;       // страница открыта или вкладка снова видна: как держат сейчас — то и привычно
-    rest += (a - rest) * (1 - Math.exp(-Math.max(0, t - lastT) / 1000 / CF.restSec)); lastT = t; deg = a;
+    if (t < settle) rest = a; else rest += (a - rest) * (1 - Math.exp(-Math.max(0, t - lastT) / 1000 / (Math.abs(a) < Math.abs(rest) ? CF.backSec : CF.restSec)));
+    lastT = t; deg = a;
     var s = a >= CF.tilt && a - rest >= CF.more ? 1 : a <= -CF.tilt && rest - a >= CF.more ? -1 : 0;
     if (!s || s !== side) { side = s; since = t; return; }
-    if (t - since >= CF.holdMs && shed(s)) rest = a;       // снег сошёл: дальше отсчёт от этого положения
+    if (t - since >= CF.holdMs && shed(s)) { rest = a; settle = t + CF.settleMs; }   // снег сошёл: дальше отсчёт от того положения, где телефон остановится
   }
 
   /* ---------- сход ---------- */
@@ -135,12 +141,44 @@
     return (arts[night] = out);
   }
 
+  /* ---------- разрешение на датчик: iPhone и iPad ----------
+     Окно Safari — только из касания, поэтому первое касание страницы и спрашивает. На карте дисциплин, главных и страницах разделов почти всё —
+     ссылки: касание ссылки сначала показывает окно, после ответа (любого) переход продолжается сам. В семинарах ссылки не трогаем.
+     Ответ Safari помнит, пока открыт, и передаёт следующим страницам сайта сам (WebKit: WebPageProxy, WebsitePolicies); странице, возвращённой кнопкой
+     «Назад», нужно беззвучное обращение (quiet) — без касания окна не бывает. Отказ — общий со «Снежным шаром», до конца сезона не спрашиваем
+     (отказ шару, записанный до 26.12.2026, не в счёт: сугробы спросят один раз).
+     Данные уже идут (Android, разрешение дано) — ничего не спрашивается. */
+  var DM = W.DeviceMotionEvent, API = !!DM && typeof DM.requestPermission === 'function', KEY = 'edu-winter-drifts-motion', busy = false, tries = 0, pass = false;
+  function season() { try { return String(C.seasonId ? C.seasonId() : ''); } catch (e) { return ''; } }
+  function no() { try { return W.localStorage.getItem(KEY) === 'denied:' + season(); } catch (e) { return false; } }
+  function request() { try { return Promise.resolve(DM.requestPermission()); } catch (e) { return Promise.reject(e); } }   // вызов — синхронно в обработчике касания
+  function quiet() { if (API && !got) request().then(function (r) { if (r === 'granted' && !got) C.events.emit('motion'); }, function () { /* ещё не спрашивали — спросит касание */ }); }
+  function ask(then) {
+    busy = true; tries++;
+    request().then(function (r) {
+      if (r === 'granted') C.events.emit('motion'); else try { W.localStorage.setItem(KEY, 'denied:' + season()); W.localStorage.setItem('edu-snowglobe-motion', 'denied:' + season()); } catch (e) { /* нет хранилища */ }
+    }, function () { /* Safari не принял касание — следующее */ }).then(function () { busy = false; if (then) then(); });
+  }
+  function onClick(e) {
+    if (pass || !API || got || busy || tries > 2 || !C.on() || e.defaultPrevented || no()) return;
+    var t = e.target; if (t && t.nodeType !== 1) t = t.parentElement;
+    if (!t || !t.closest || t.closest('.wt-btn,input,select,textarea,label,[contenteditable],dialog,[role=dialog],[role=alertdialog]') || C.events.current || D.querySelector('dialog[open]')) return;
+    var a = t.closest('a[href]');
+    if (!a) { if (!W.__eduSnowGlobe) ask(); return; }   // касание мимо ссылок там, где есть «Снежный шар», спрашивает он
+    if (!(C.edu || D.body.classList.contains('cat')) || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (a.target && a.target !== '_self') || a.hasAttribute('download') ||
+      a.origin !== location.origin || (a.hash && a.pathname === location.pathname)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    ask(function () { pass = true; try { a.click(); } finally { pass = false; } });
+  }
+
   /* ---------- жизнь: только пока оформление включено ---------- */
   var S = C.scope();
   S.add(function () {
     var on = function () { W.addEventListener('devicemotion', onMotion, { passive: true }); }, off = function () { W.removeEventListener('devicemotion', onMotion, { passive: true }); };
     var again = function () { off(); on(); };            // разрешение на iPhone только что получено — подключиться заново
-    g = null; rest = null; side = 0; on(); C.events.on('motion', again);
-    return function () { off(); C.events.off('motion', again); clear(); };
+    var shown = function (e) { if (e.persisted) { got = false; quiet(); } };   // страница вернулась из памяти браузера
+    g = null; rest = null; side = 0; settle = 0; on(); C.events.on('motion', again);
+    D.addEventListener('click', onClick, true); W.addEventListener('pageshow', shown);
+    return function () { off(); C.events.off('motion', again); D.removeEventListener('click', onClick, true); W.removeEventListener('pageshow', shown); clear(); };
   });
 })();

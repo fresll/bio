@@ -276,7 +276,7 @@
       if (r === 'granted') { perm = 'разрешено'; diag('разрешение на датчик получено'); listen(false); sync(); C.events.emit('motion'); }   // подключить заново и ждать данные
       else {
         perm = 'отказано'; diag('в доступе к датчику отказано — до конца сезона не спрашиваем');
-        try { W.localStorage.setItem(PERM_KEY, 'denied:' + seasonKey()); } catch (err2) { /* нет хранилища — не спросим до перезагрузки */ }
+        try { W.localStorage.setItem(PERM_KEY, 'denied:' + seasonKey()); W.localStorage.setItem('edu-winter-drifts-motion', 'denied:' + seasonKey()); } catch (err2) { /* нет хранилища — не спросим до перезагрузки */ }
       }
     }, function (err) { permBusy = false; perm = 'не запрошено'; diag('браузер не принял запрос разрешения (нужно касание)', err); });
   }
