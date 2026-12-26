@@ -273,7 +273,7 @@
     try { p = W.DeviceMotionEvent.requestPermission(); } catch (err) { p = Promise.reject(err); }   // вызов — синхронно в обработчике касания
     Promise.resolve(p).then(function (r) {
       permBusy = false;
-      if (r === 'granted') { perm = 'разрешено'; diag('разрешение на датчик получено'); listen(false); sync(); }   // подключить заново и ждать данные
+      if (r === 'granted') { perm = 'разрешено'; diag('разрешение на датчик получено'); listen(false); sync(); C.events.emit('motion'); }   // подключить заново и ждать данные
       else {
         perm = 'отказано'; diag('в доступе к датчику отказано — до конца сезона не спрашиваем');
         try { W.localStorage.setItem(PERM_KEY, 'denied:' + seasonKey()); } catch (err2) { /* нет хранилища — не спросим до перезагрузки */ }

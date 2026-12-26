@@ -266,10 +266,11 @@ function drawHero(t, dt) {
 /* ================= Снежные шапки на карточках ================= */
 const caps = new Map();
 function buildCaps() {
+  const dr = !!C.drifts;   // сугробы копятся и у каждой карточки своей формы (26.12.2026) — вершины выше прежних
   const set = (host, o) => { let c = caps.get(host); if (!c) { c = D.createElement('canvas'); c.className = 'wt-cap'; c.setAttribute('aria-hidden', 'true'); host.append(c); caps.set(host, c); } if (C.snowCap) C.snowCap(c, host.offsetWidth, o, nightTo > 0.5); };
-  D.querySelectorAll('body.cat .tile').forEach((t, i) => set(t, EDU ? { up: 14, down: 5, over: 3, seed: 3 + i * 7.3, at: 0 } : { up: 25, down: 11, over: 5, seed: 3 + i * 7.3, at: 0 }));
-  D.querySelectorAll('body.cat .lesson').forEach((t, i) => set(t, { up: 17, down: 9, over: 5, seed: 5 + i * 7.3, at: 0 }));
-  const hd = $('body.cat .cat-head'); if (hd) set(hd, { up: 10, down: 5, over: 4, seed: 41, at: hd.offsetHeight - 2 }); const ft = $('body.cat .cat-foot'); if (ft) set(ft, { up: 16, down: 4, over: 4, seed: 67, at: 0 });
+  D.querySelectorAll('body.cat .tile').forEach((t, i) => set(t, EDU ? { up: 14, down: 5, over: 3, seed: 3 + i * 7.3, form: i, at: 0 } : { up: dr ? 28 : 25, down: 11, over: 5, seed: 3 + i * 7.3, form: i, at: 0 }));
+  D.querySelectorAll('body.cat .lesson').forEach((t, i) => set(t, { up: dr ? 27 : 17, down: 9, over: 5, seed: 5 + i * 7.3, form: i + 1, at: 0 }));
+  const hd = $('body.cat .cat-head'); if (hd) set(hd, { up: 10, down: 5, over: 4, seed: 41, form: dr ? C.pageForm() : 0, at: hd.offsetHeight - 2 }); const ft = $('body.cat .cat-foot'); if (ft) set(ft, { up: 16, down: 4, over: 4, seed: 67, form: 6, at: 0 });
 }
 /* ================= Цикл ================= */
 let now = 0, lt = 0, raf = 0, odd = 0, acc = 0, cnt = 0, still = false, shown = false, was = false;
