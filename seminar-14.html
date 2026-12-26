@@ -2317,7 +2317,7 @@ const OCALIAS = {};
 const POPF = (function () {
   const F = S4F, f = F.f;
   const C = { A: '#2C7FB8', a: '#E8912A', AL: '#CFE3F1', aL: '#F8DFC0', def: '#C0392B', rep: '#9AA5B1', sel: '#2C7FB8', ink: '#15202B', muted: '#5A6676',
-    line: '#D3DAE3', axis: '#8A97A8', field: '#F6F8FB', fieldE: '#C9D3DF', hl: '#15202B', eq: '#5A6676', pop1: '#6F8FA8', pop2: '#9C8570' };
+    line: '#D3DAE3', axis: '#8A97A8', field: '#F6F8FB', fieldE: '#C9D3DF', hl: '#15202B', eq: '#5A6676', pop1: '#006CA3', pop2: '#D9705A' };
   const G = (g, s) => (typeof POP_G2T !== 'undefined' && POP_G2T[g]) ? F.G(g, s) : s;
   const MIN = o => Object.assign(o, { size: Math.max(11, o.size || 12) });
   const T = (x, y, s, o = {}) => F.T(x, y, s, MIN(Object.assign({ size: 12 }, o)));
@@ -3412,7 +3412,7 @@ const S5F = (function () {
     macropinosome: 'T43', degron: 'T10' };
   const G = (g, s) => (g && G2T[g]) ? F.G(g, s) : s;
   const C = Object.assign({}, F.C, {
-    lumen: '#EAF1F9', cyto: '#FBF8F1', matrix: '#E8F3EA', ims: '#F3ECF7', out: '#EEF3F8',
+    lumen: '#EAF1F9', cyto: '#FBF8F1', matrix: '#E8F3EA', ims: '#F3ECF7', out: '#EAF3F9',
     ub: '#8E44AD', p20: '#7C8DA6', p19: '#34495E', hyd: '#2E8B57', hplus: '#C0392B', el: '#D4A017', h2o2: '#E67E22', atp: '#2F6DB5',
     agg: '#A9744F', bact: '#6B8E23', mito: '#C9705A', hsc: '#16A085', lamp: '#1F618D', pex: '#2E86C1', ox: '#B9770E', cat: '#7D3C98', er: '#F4ECD8', erE: '#C9B68A',
   });
@@ -5546,7 +5546,7 @@ const MVS = (function () {
   const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const T = (x, y, s, o = {}) => `<text x="${f(x)}" y="${f(y)}" font-size="${o.size || 12}" font-weight="${o.w || 500}" style="fill:${o.col || '#15202B'}" text-anchor="${o.a === 'l' ? 'start' : o.a === 'r' ? 'end' : 'middle'}" dominant-baseline="central"${o.op != null ? ` opacity="${f(o.op)}"` : ''}>${s}</text>`;
   const dec = (x, n = 0) => x.toFixed(n).replace('.', ',');
-  const INK = '#15202B', MUT = '#5A6676', SAP = '#6E8CA8', ARC = '#A08C74', RED = '#C0392B', GRID = '#E3E8EE';
+  const INK = '#15202B', MUT = '#5A6676', SAP = '#006CA3', ARC = '#D9705A', RED = '#C0392B', GRID = '#E3E8EE';
 
   /* Д3. Длина участка другого происхождения: в каждом поколении один обмен между хромосомой-носителем и гомологом; прослежена линия, в которой
      участок сохранился. 1 единица рисунка — 1/5 сМ хромосомы длиной 100 сМ. */
@@ -5601,6 +5601,7 @@ const MVS = (function () {
   /* Д2. Линии копий гена идут назад во времени внутри трубок видов (рисунок трубок — TRF.contained, тот же, что в схеме шага).
      Каждый запуск — следующий участок выборки модели: в короткой внутренней ветви порядок слияния меняется от участка к участку. */
   function ils(v, k, A) {
+    if (typeof DP !== 'undefined') return DP.ils(v, k, A);   /* решение автора 26.12.2026: схема из точек */
     const { C } = S15, smp = GT.sample(A.t, A.Ne, A.g || 0, 1), of = ch => ({ a: 'KL', b: 'LM', c: 'KM' })[ch], n = Math.max(1, k), ty = of(smp.seq[(n - 1) % 100]), box = { x: 10, y: 40, w: 580, h: 206 };
     const o = { vertical: false, t: { 10000: 'short', 40000: 'mid', 160000: 'long' }[A.t], ne: A.Ne === 50000 ? 'big' : 'small', type: ty, stage: 4, result: v > 99, T: { sp: { К: 'К', Л: 'Л', М: 'М' }, ring: '', past: 'прошлое', now: 'сейчас' } };
     const full = TRF.contained(Object.assign({}, o, box)), tubes = TRF.contained(Object.assign({ lines: false }, o, box)); let a = 0; while (a < tubes.length && tubes[a] === full[a]) a++; a = full.lastIndexOf('<', a); const e = full.indexOf(tubes.slice(a, a + 60), a);   /* линии копий — вставка между одинаковыми началом и концом */
@@ -5638,6 +5639,15 @@ const MVS = (function () {
   }
   /* Д6. Поток протонов через АТФ-синтазу; k1 = 1 — разобщитель переносит протоны через мембрану в обход фермента.
      Число протонов на оборот в рисунке условное (10); на один оборот приходится 3 молекулы АТФ. */
+  /* роторная АТФ-синтаза сбоку: вращаются кольцо c и субъединица γ; неподвижны субъединица a, периферический стебель, α- и β-субъединицы */
+  function synth(X, Y, turn, act) {
+    const c = 10; let s = `<path d="M${X + 66} ${Y + 20} C${X + 84} ${Y + 40} ${X + 82} ${Y + 60} ${X + 82} ${Y + 100} C${X + 82} ${Y + 146} ${X + 50} ${Y + 158} ${X + 6} ${Y + 152}" fill="none" stroke="#4F6B86" stroke-width="11" stroke-linecap="round"/><path d="M${X + 66} ${Y + 20} C${X + 84} ${Y + 40} ${X + 82} ${Y + 60} ${X + 82} ${Y + 100} C${X + 82} ${Y + 146} ${X + 50} ${Y + 158} ${X + 6} ${Y + 152}" fill="none" stroke="#8FA8C0" stroke-width="8" stroke-linecap="round"/>`;
+    s += `<path d="M${X + 46} ${Y - 26} h26 v52 h-26 Z" fill="#8FA8C0" stroke="#4F6B86" stroke-width="1.4"/>`;
+    for (let i = 0; i < c; i++) { const a = (i / c + turn) * 6.2832, z = Math.sin(a); if (z < -.15) continue; const x = X + Math.cos(a) * 40; s += `<rect x="${f(x - 7)}" y="${Y - 24}" width="14" height="48" rx="6" fill="#4C9A84" stroke="#fff" stroke-width="1.2" opacity="${f(.55 + .45 * z)}"/>`; }
+    const g = turn * 6.2832; s += `<path d="M${X} ${Y + 24} V${Y + 104}" stroke="#2F7A66" stroke-width="15" stroke-linecap="round"/><path d="M${f(X + 7 * Math.cos(g))} ${Y + 28} V${Y + 100}" stroke="#BFE3D8" stroke-width="3"/>`;
+    [-1, 0, 1].forEach((d, i) => { s += `<ellipse cx="${X + d * 34}" cy="${Y + 112}" rx="24" ry="34" fill="${i === act ? '#F3B562' : '#DDE5EC'}" stroke="#6E7F90" stroke-width="1.4"/>`; });
+    return s;
+  }
   function atp(v, k, A) {
     const unc = !!A.unc, tt = v, Y = 150, X = 236, c = 10; let up = 26, passed = 0, H = '';
     const rate = unc ? .4 : 1, nF = Math.floor(tt * rate), nU = unc ? Math.floor(tt * 1.6) : 0; passed = nF; const turn = tt * rate / c;
@@ -5646,22 +5656,18 @@ const MVS = (function () {
     const slot = i => [34 + (i % 13) * 43 + (Math.floor(i / 13) % 2) * 18, 52 + Math.floor(i / 13) * 28];
     let s = T(12, 18, unc ? 'С разобщителем' : 'Протоны идут через АТФ-синтазу', { a: 'l', size: 14, w: 800 }) + T(588, 18, 'снаружи: протонов много', { a: 'r', size: 12, col: MUT });
     s += `<rect x="0" y="${Y - 18}" width="600" height="36" fill="#F1E6C6"/>`; for (let x = 6; x < 600; x += 11) if (Math.abs(x - X) > 48) s += `<circle cx="${x}" cy="${Y - 18}" r="4.6" fill="#C08A1E"/><circle cx="${x}" cy="${Y + 18}" r="4.6" fill="#C08A1E"/><path d="M${x - 2} ${Y - 13} v11 M${x + 2} ${Y - 13} v11 M${x - 2} ${Y + 13} v-11 M${x + 2} ${Y + 13} v-11" stroke="#CDAA5B" stroke-width="1.2"/>`;
-    /* ротор: с-кольцо видно сбоку, субъединицы проходят спереди; ось и головка F1 */
-    s += `<path d="M${X + 46} ${Y - 26} h26 v52 h-26 Z" fill="#8FA8C0" stroke="#4F6B86" stroke-width="1.4"/>`;
-    for (let i = 0; i < c; i++) { const a = (i / c + turn) * 6.2832, z = Math.sin(a); if (z < -.15) continue; const x = X + Math.cos(a) * 40; s += `<rect x="${f(x - 7)}" y="${Y - 24}" width="14" height="48" rx="6" fill="#4C9A84" stroke="#fff" stroke-width="1.2" opacity="${f(.55 + .45 * z)}"/>`; }
-    const g = turn * 6.2832; s += `<path d="M${X} ${Y + 24} V${Y + 104}" stroke="#2F7A66" stroke-width="15" stroke-linecap="round"/><path d="M${f(X + 7 * Math.cos(g))} ${Y + 28} V${Y + 100}" stroke="#BFE3D8" stroke-width="3"/>`;
-    const n3 = Math.floor(turn * 3 + 1e-6), act = n3 % 3; [-1, 0, 1].forEach((d, i) => { s += `<ellipse cx="${X + d * 34}" cy="${Y + 112}" rx="24" ry="34" fill="${i === act ? '#F3B562' : '#DDE5EC'}" stroke="#6E7F90" stroke-width="1.4"/>`; });
-    s += T(X - 78, Y + 112, 'АТФ-синтаза', { a: 'r', size: 12.5, w: 700 }) + T(X - 62, Y - 34, 'ротор', { a: 'r', size: 12, w: 700, col: '#2F7A66' });
+    const n3 = Math.floor(turn * 3 + 1e-6); s += synth(X, Y, turn, n3 % 3);
+    s += T(X - 70, Y + 104, 'α- и β-субъединицы:', { a: 'r', size: 12, w: 700 }) + T(X - 70, Y + 120, 'здесь образуется АТФ', { a: 'r', size: 12 }) + T(X + 96, Y + 78, 'периферический стебель', { a: 'l', size: 12, w: 700, col: '#4F6B86' }) + T(X + 96, Y + 94, 'удерживает их на месте', { a: 'l', size: 12 }) + T(X - 24, Y + 50, 'субъединица γ', { a: 'r', size: 12, w: 700, col: '#2F7A66' }) + T(X - 52, Y - 34, 'кольцо из субъединиц c', { a: 'r', size: 12, w: 700, col: '#2F7A66' });
     /* протоны снаружи и на пути */
     for (let i = 0; i < left; i++) { const [x, y] = slot(i); H += prot(x + 2 * Math.sin(tt * 2 + i), y + 2 * Math.cos(tt * 1.7 + i * 2)); }
     const fr = tt * rate - nF; { const y = fr < .35 ? 90 + (Y - 90) * fr / .35 : fr < .6 ? Y : Y + (fr - .6) / .4 * 74, x = fr < .35 ? X + 58 : fr < .6 ? X + 58 - 0 : X + 60; H += prot(x, y); }
-    for (let i = 0; i < Math.min(12, nF + nU); i++) H += prot(388 + (i % 6) * 34, 262 + Math.floor(i / 6) * 30, .75);
+    for (let i = 0; i < Math.min(12, nF + nU); i++) H += prot(388 + (i % 6) * 34, 280 + Math.floor(i / 6) * 28, .75);
     if (unc) { const w = (tt * .8) % 1, y = w < .5 ? Y - 34 + 68 * ez(w * 2) : Y + 34 - 68 * ez(w * 2 - 1); s += `<rect x="452" y="${f(y - 13)}" width="36" height="26" rx="13" fill="#7C4DBE"/>` + T(500, Y - 36, 'разобщитель', { a: 'l', size: 12, w: 700, col: '#5E35A0' }); if (w < .5) H += prot(470, y - 2); }
-    s += H + T(588, 244, 'внутри клетки', { a: 'r', size: 12, col: MUT });
+    s += H + T(588, 192, 'внутри клетки', { a: 'r', size: 12, col: MUT });
     s += T(26, 352, 'Прошло через фермент: ' + nF, { a: 'l', size: 13, w: 700 }) + T(230, 352, 'АТФ: ' + n3, { a: 'l', size: 14, w: 800, col: '#B25A00' }) + (unc ? T(330, 352, 'в обход фермента: ' + nU, { a: 'l', size: 13, w: 700, col: '#5E35A0' }) : '');
     return s + T(26, 374, unc ? 'Протоны возвращаются мимо фермента: градиент исчезает быстрее,' : 'Поток протонов вращает ротор; за оборот образуются 3 молекулы АТФ.', { a: 'l', size: 12, col: MUT }) + T(26, 391, unc ? 'АТФ образуется меньше.' : '10 протонов на оборот — условно.', { a: 'l', size: 12, col: MUT });
   }
-  return { vesicle, atp, ils, dilute, uec, rng, T, f, seg, ez, clamp, dec };
+  return { vesicle, atp, synth, ils, dilute, uec, rng, T, f, seg, ez, clamp, dec };
 })();
 /* Практикум: движение на вкладке K. o.on() — подходит ли выбранная панель; кадры рисуются в ту же схему. В сценарии движения нет:
    ход процесса был бы подсказкой. Любая смена условия возвращает схему вкладки. */
