@@ -27,7 +27,7 @@ jobs:
           # Проверка наследования сезонного оформления (MAZUNIN / EDU; RC3 — ответ на независимый аудит 26.11.2026, IA-05). Только чтение.
           BLOCK = re.compile(r'<!--winter:start-->(.*?)<!--winter:end-->', re.S)
           MODS = ['winter-theme.js', 'winter-theme.css', 'grinch.js', 'grinch.css', 'frozen-seminar.js', 'frozen-seminar.css',
-                  'winter-snowglobe.js', 'winter-mitochondria.js', 'winter-salute.js', 'winter-scene.js', 'winter-crack.js',
+                  'winter-snowglobe.js', 'winter-mitochondria.js', 'winter-salute.js', 'winter-scene.js', 'winter-crack.js', 'winter-drifts.js',
                   'winter-snowball.js', 'winter-snowball/hero.webp', 'winter-snowball/ball.webp', 'winter-snowball/hill.webp'] + [
                   f'winter-thief/{n}.webp' for n in ('base', 'mood', 'final')] + [
                   f'winter-mitochondria/{n}.webp' for n in ('base', 'r1', 'r2', 'r3', 'r4')] + [
