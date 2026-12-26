@@ -1182,12 +1182,12 @@ const MVS = (function () {
     return lines[k] = L; }
   function dilute(v, k, A, t, P) {
     P = P || {};
-    const L = dil(k), G = L.length - 1, g = Math.min(G, Math.floor(v + 1e-9)), u = g >= G ? 0 : v - g, X0 = 60, W = 5, cur = L[g], px = c => X0 + c * W;
+    const L = dil(k), G = L.length - 1, g = Math.min(G, Math.floor(v + 1e-9)), u = g >= G ? 0 : v - g, N = !!(P.nar && typeof DP !== 'undefined' && DP.narrow()), X0 = N ? 14 : 60, W = N ? 3.38 : 5, cur = L[g], px = c => X0 + c * W;
     const bar = (y, a, b, from, to, op = 1) => { const x = px(from), w = (to - from) * W; let s = `<rect x="${f(x)}" y="${f(y - 10)}" width="${f(Math.max(0, w))}" height="20" fill="${SAP}"/>`; const p = Math.max(a, from), q = Math.min(b, to); if (q > p) s += `<rect x="${f(px(p))}" y="${f(y - 10)}" width="${f(Math.max(1.2, (q - p) * W))}" height="20" fill="${ARC}"/><rect x="${f(px(p))}" y="${f(y - 10)}" width="${f(Math.max(1.2, (q - p) * W))}" height="20" fill="url(#mvh)"/>`; return `<g opacity="${f(op)}">${s}</g>`; };
     let s = `<defs><pattern id="mvh" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="1.8" height="6" fill="#fff" opacity=".45"/></pattern></defs>`;
-    s += T(12, 16, 'Поколение после смешения: ' + g, { a: 'l', size: 14, w: 800 }) + T(588, 16, 'участок — ' + dec(cur.b - cur.a, cur.b - cur.a < 10 ? 1 : 0) + ' сМ', { a: 'r', size: 14, w: 800, col: '#6B5636' });
-    s += T(12, 44, 'пара хромосом носителя', { a: 'l', size: 12, col: MUT });
-    const y1 = 70, y2 = 104, x = cur.x == null ? 50 : cur.x, sw = seg(u, .28, .5), show = seg(u, .12, .24), down = seg(u, .58, .82), out = 1 - seg(u, .86, .98), fade = 1 - seg(u, .56, .7) , inn = g && u < .1 ? seg(u, 0, .1) : 1;
+    s += T(12, 16, 'Поколение после смешения: ' + g, { a: 'l', size: 14, w: 800 }) + T(N ? 12 : 588, N ? 36 : 16, 'участок — ' + dec(cur.b - cur.a, cur.b - cur.a < 10 ? 1 : 0) + ' сМ', { a: N ? 'l' : 'r', size: 14, w: 800, col: '#A23F2B' });
+    s += T(N ? 354 : 12, N ? 36 : 44, 'пара хромосом носителя', { a: N ? 'r' : 'l', size: 12, col: MUT });
+    const y1 = 70, y2 = 104, x = cur.x == null ? 50 : cur.x, sw = seg(u, .28, .5), show = seg(u, .12, .24), down = seg(u, .58, .82), out = 1 - seg(u, .86, .98), fade = 1 - seg(u, .56, .7) , inn = g && u > 0 && u < .1 ? Math.max(.4, seg(u, 0, .1)) : 1;
     const yL1 = y1, yR1 = y1 + (y2 - y1) * sw, yL2 = y2, yR2 = y2 - (y2 - y1) * sw, keepTop = cur.left, dy = 62 * down;
     /* линия-носитель: левая и правая части; гомолог целиком C */
     const kL = cur.left ? dy : 0, kR = cur.left ? 0 : dy, sep = sw > .99;
@@ -1198,10 +1198,11 @@ const MVS = (function () {
     if (show > 0 && fade > 0 && g < G) s += `<g stroke="${RED}" stroke-width="2.6" opacity="${f(show * fade)}"><path d="M${f(px(x) - 9)} ${y1 + 11} L${f(px(x) + 9)} ${y2 - 11} M${f(px(x) + 9)} ${y1 + 11} L${f(px(x) - 9)} ${y2 - 11}"/></g>` + T(px(x), y2 + 22, 'обмен', { size: 11.5, w: 700, col: RED, op: show * fade });
     if (down > 0 && out > 0) s += T(px(100), y1 + 62 + 20, 'передана потомку', { a: 'r', size: 11.5, w: 700, col: MUT, op: down * out });
     /* график: длина участка по поколениям; пунктир — средняя длина 100/t сМ */
-    const gx = 60, gy = 214, gw = 500, gh = 130, X = q => gx + q / G * gw, Y = c => gy + gh - c / 100 * gh; s += `<path d="M${gx} ${gy} V${gy + gh} H${gx + gw}" fill="none" stroke="#8A97A8" stroke-width="1.2"/>` + [0, 50, 100].map(c => T(gx - 8, Y(c), c, { a: 'r', size: 11, col: MUT })).join('') + [0, 6, 12, 18, 24].map(q => T(X(q), gy + gh + 14, q, { size: 11, col: MUT })).join('') + T(gx, gy - 14, 'длина участка, сМ', { a: 'l', size: 11.5, col: MUT }) + T(gx + gw, gy + gh + 30, 'поколения после смешения', { a: 'r', size: 11.5, col: MUT });
+    const gx = N ? 42 : 60, gy = 214, gw = N ? 308 : 500, gh = 130, X = q => gx + q / G * gw, Y = c => gy + gh - c / 100 * gh; s += `<path d="M${gx} ${gy} V${gy + gh} H${gx + gw}" fill="none" stroke="#8A97A8" stroke-width="1.2"/>` + [0, 50, 100].map(c => T(gx - 8, Y(c), c, { a: 'r', size: 11, col: MUT })).join('') + [0, 6, 12, 18, 24].map(q => T(X(q), gy + gh + 14, q, { size: 11, col: MUT })).join('') + T(gx, gy - 14, 'длина участка, сМ (сантиморганиды)', { a: 'l', size: 11.5, col: MUT }) + T(gx + gw, gy + gh + 30, 'поколения после смешения', { a: 'r', size: 11.5, col: MUT });
     let d = ''; for (let q = 1; q <= G; q += .5) d += (d ? 'L' : 'M') + f(X(q)) + ' ' + f(Y(100 / q)); s += `<path d="${d}" fill="none" stroke="${MUT}" stroke-width="1.4" stroke-dasharray="5 4"/>` + T(X(14), Y(100 / 14) - 20, 'в среднем 100/t', { a: 'l', size: 11.5, col: MUT });
     let p = `M${f(X(0))} ${f(Y(100))}`; for (let q = 1; q <= g; q++) p += ` H${f(X(q))} V${f(Y(L[q].b - L[q].a))}`; s += `<path d="${p}" fill="none" stroke="#7A5C2E" stroke-width="2.6"/><circle cx="${f(X(g))}" cy="${f(Y(cur.b - cur.a))}" r="4.6" fill="#7A5C2E" stroke="#fff"/>`;
-    s += `<rect x="60" y="392" width="16" height="12" fill="${ARC}"/><rect x="60" y="392" width="16" height="12" fill="url(#mvh)"/>` + T(82, 398, P.leg || 'участок архаичного происхождения', { a: 'l', size: 11.5 }) + `<rect x="320" y="392" width="16" height="12" fill="${SAP}"/>` + T(342, 398, 'остальная хромосома', { a: 'l', size: 11.5 });
+    if (N) s += `<rect x="14" y="398" width="16" height="12" fill="${ARC}"/><rect x="14" y="398" width="16" height="12" fill="url(#mvh)"/>` + T(35, 404, P.leg, { a: 'l', size: 12 }) + `<rect x="196" y="398" width="16" height="12" fill="${SAP}"/>` + T(217, 404, 'остальная хромосома', { a: 'l', size: 12 });
+    else s += `<rect x="60" y="392" width="16" height="12" fill="${ARC}"/><rect x="60" y="392" width="16" height="12" fill="url(#mvh)"/>` + T(82, 398, P.leg || 'участок архаичного происхождения', { a: 'l', size: 11.5 }) + `<rect x="320" y="392" width="16" height="12" fill="${SAP}"/>` + T(342, 398, 'остальная хромосома', { a: 'l', size: 11.5 });
     return s;
   }
 
@@ -3178,10 +3179,10 @@ GN.s14_t1 = {
         else s += V.G('ratio_bar', `<rect x="${f(x - 30)}" y="${f(y1 - 2)}" width="60" height="4" fill="#2C7FB8"/>`);
         s += LB(x, fp.ratio >= 1 ? Math.min(yv, y1) - 14 : Math.max(yv, y1) + 14, t('t1_k_v', { k: V.ratio(fp.ratio) }), { size: 12.5, w: 800 });
       } else s += LB(x, y1 - 16, '?', { size: 14, w: 800, col: C.muted });
-      if (on) s += `<rect x="${f(x - 40)}" y="62" width="80" height="${f(y0 - 52)}" rx="6" fill="none" stroke="${C.ink}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+      if (on) s += `<rect x="${f(x - 40)}" y="62" width="80" height="${f(y0 - (o.wait ? 35 : 19))}" rx="6" fill="none" stroke="${C.ink}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
       s += T(x, y0 + 16, 'N = ' + N, { size: 12.5, w: on ? 800 : 600 }) + (o.wait ? '' : T(x, y0 + 32, '2Ns = ' + V.trim(V.dec(2 * N * o.s, 1)).replace('-', '−'), { size: 11.5, col: C.muted }));   /* Р-22: 2Ns — подсказка 2-го уровня, до ответа скрыта */
     });
-    if (o.wait) s += LB(345, 110, t('s4_hidden'), { size: 12, col: C.muted });
+    if (o.wait) s += T(570, 46, t('s4_hidden'), { a: 'r', size: 12, col: C.muted });
     return s;
   }
   /* панель «Спектр» (шаг 1.5; ·4): родитель и ребёнок, три различия, одно — C→T в сочетании CG; счётчик классов (соотношения условны) */
