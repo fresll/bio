@@ -1,4 +1,4 @@
-/* MAZUNIN / EDU — «Сугробы»: сход снега при наклоне телефона, v1.1 (26.12.2026).
+/* MAZUNIN / EDU — «Сугробы»: сход снега при наклоне телефона, v1.2 (26.12.2026).
    Источник: _Каркас_Биология/kit/зимняя_тема/ (копии на сайтах обновляет зимняя_тема.py; руками не править).
    Только телефоны и планшеты; на компьютере сугробы прежние. Рост и формы — в оболочке winter-theme.js (DRIFTS).
    Модуль загружается при включённом оформлении, флаге WINTER_FEATURES.snowDrifts и без prefers-reduced-motion.
@@ -147,16 +147,18 @@
      Ответ Safari помнит, пока открыт, и передаёт следующим страницам сайта сам (WebKit: WebPageProxy, WebsitePolicies); странице, возвращённой кнопкой
      «Назад», нужно беззвучное обращение (quiet) — без касания окна не бывает. Отказ — общий со «Снежным шаром», до конца сезона не спрашиваем
      (отказ шару, записанный до 26.12.2026, не в счёт: сугробы спросят один раз).
+     Ответ «нет» быстрее 0,4 с — не человек: Safari помнит прежний отказ и окна не показал. Его не записываем: Safari закроют — спросим снова
+     (в v1.1 записывался, и телефон молчал до конца сезона; поэтому у записи новое имя — v2).
      Данные уже идут (Android, разрешение дано) — ничего не спрашивается. */
-  var DM = W.DeviceMotionEvent, API = !!DM && typeof DM.requestPermission === 'function', KEY = 'edu-winter-drifts-motion', busy = false, tries = 0, pass = false;
+  var DM = W.DeviceMotionEvent, API = !!DM && typeof DM.requestPermission === 'function', KEY = 'edu-winter-drifts-motion:v2', busy = false, tries = 0, pass = false;
   function season() { try { return String(C.seasonId ? C.seasonId() : ''); } catch (e) { return ''; } }
   function no() { try { return W.localStorage.getItem(KEY) === 'denied:' + season(); } catch (e) { return false; } }
   function request() { try { return Promise.resolve(DM.requestPermission()); } catch (e) { return Promise.reject(e); } }   // вызов — синхронно в обработчике касания
   function quiet() { if (API && !got) request().then(function (r) { if (r === 'granted' && !got) C.events.emit('motion'); }, function () { /* ещё не спрашивали — спросит касание */ }); }
   function ask(then) {
-    busy = true; tries++;
+    busy = true; tries++; var t0 = performance.now();
     request().then(function (r) {
-      if (r === 'granted') C.events.emit('motion'); else try { W.localStorage.setItem(KEY, 'denied:' + season()); W.localStorage.setItem('edu-snowglobe-motion', 'denied:' + season()); } catch (e) { /* нет хранилища */ }
+      if (r === 'granted') C.events.emit('motion'); else if (performance.now() - t0 > 400) try { W.localStorage.setItem(KEY, 'denied:' + season()); W.localStorage.setItem('edu-snowglobe-motion', 'denied:' + season()); } catch (e) { /* нет хранилища */ }
     }, function () { /* Safari не принял касание — следующее */ }).then(function () { busy = false; if (then) then(); });
   }
   function onClick(e) {
