@@ -1378,10 +1378,10 @@ var fixedDate = null;
       when: function () { return !RM.matches && ((navigator.maxTouchPoints || 0) > 0); } },
     // «Снежный шар»: все страницы курсов, где есть оформление; файл загружается только там, где есть сенсорный ввод и датчик движения
     // (окончательное решение об устройстве и о данных датчика — в самом модуле); демо-параметр работает только на локальных адресах
-    { flag: 'snowGlobe', src: 'winter-snowglobe.js?v=20261226', pages: /^/,   // ?v= — версия файла: после правки модуля браузер не берёт старый из кэша
+    { flag: 'snowGlobe', src: 'winter-snowglobe.js?v=20261226b', pages: /^/,   // ?v= — версия файла: после правки модуля браузер не берёт старый из кэша
       when: function () { return !RM.matches && (((navigator.maxTouchPoints || 0) > 0 && typeof W.DeviceMotionEvent !== 'undefined')); } },
-    // «Сугробы»: сход снега при наклоне; рост и формы — здесь, в оболочке. Доступ к датчику на iPhone спрашивает «Снежный шар»
-    { flag: 'snowDrifts', src: 'winter-drifts.js?v=20261226', pages: /^/,
+    // «Сугробы»: сход снега при наклоне; рост и формы — здесь, в оболочке; доступ к датчику на iPhone модуль спрашивает сам
+    { flag: 'snowDrifts', src: 'winter-drifts.js?v=20261226b', pages: /^/,
       when: function () { return !RM.matches && driftsOn(); } },
     // «Митохондрия в шапочке»: все страницы курсов, где есть оформление; частота, безопасный момент и место — в самом модуле
     { flag: 'mitochondria', src: 'winter-mitochondria.js?v=20261224', pages: /^/ },
