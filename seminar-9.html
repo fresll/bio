@@ -1350,13 +1350,17 @@ const GN = (function () {
     return G(o.g || 'envelope', s);
   }
   /* ядерная оболочка (две мембраны) с порой между xp1 и xp2 */
-  function envelope(x1, x2, y, xp1, xp2) {
-    let s = bilayer(x1, xp1, y - 11) + bilayer(x1, xp1, y + 11) + bilayer(xp2, x2, y - 11) + bilayer(xp2, x2, y + 11);
-    /* мембраны соединяются у края поры (общий изгиб бислоя), в поре — белки ядерного порового комплекса */
-    s += G('npc', `<path d="M${f(xp1)},${f(y - 18)} Q${f(xp1 + 9)},${f(y)} ${f(xp1)},${f(y + 18)}" fill="none" stroke="#3B6FB0" stroke-width="3"/>` +
-      `<path d="M${f(xp2)},${f(y - 18)} Q${f(xp2 - 9)},${f(y)} ${f(xp2)},${f(y + 18)}" fill="none" stroke="#3B6FB0" stroke-width="3"/>` +
-      `<rect x="${f(xp1 + 2)}" y="${f(y - 22)}" width="9" height="44" rx="4" fill="#7E8CA3"/><rect x="${f(xp2 - 11)}" y="${f(y - 22)}" width="9" height="44" rx="4" fill="#7E8CA3"/>` +
-      [0, 1, 2].map(i => `<path d="M${f(xp1 + 11)},${f(y - 14 + i * 14)} q${f((xp2 - xp1 - 22) / 4)},4 ${f((xp2 - xp1 - 22) / 2)},0 t${f((xp2 - xp1 - 22) / 2)},0" fill="none" stroke="#A9B4C6" stroke-width="1.2"/>`).join(''));
+  function envelope(x1, x2, y, xp1, xp2, k = 1) {
+    /* две мембраны с перинуклеарным пространством между ними; у поры одна переходит в другую (исправлено 26.12.2026) */
+    const M = 12 * k, H = 5 * k, step = 5.8 * Math.sqrt(k), r = 2.3 * Math.sqrt(k), z = 22 * k;
+    const side = (xo, xe, d) => {
+      const xc = xe - d * (M + H + .5), line = R => { const P = [[xo, y - R], [xc, y - R]]; for (let k = 1; k < 24; k++) { const a = -Math.PI / 2 + Math.PI * k / 24; P.push([xc + d * R * Math.cos(a), y + R * Math.sin(a)]); } P.push([xc, y + R], [xo, y + R]); return P; };
+      const leaf = (R, w) => { const P = line(R); let a = '', b = '', acc = step / 2; for (let j = 1; j < P.length; j++) { const p = P[j - 1], q = P[j], l = Math.hypot(q[0] - p[0], q[1] - p[1]); let u = acc; for (; u < l; u += step) { const X = p[0] + (q[0] - p[0]) * u / l, Y = p[1] + (q[1] - p[1]) * u / l, nx = -(q[1] - p[1]) / l * d * w, ny = (q[0] - p[0]) / l * d * w; a += `M${f(X)} ${f(Y)}l${f(nx * 4.2 * k)} ${f(ny * 4.2 * k)}`; b += `<circle cx="${f(X)}" cy="${f(Y)}" r="${r}" fill="${C.memH}" stroke="#3B6FB0" stroke-width=".7"/>`; } acc = u - l; } return `<path d="${a}" fill="none" stroke="${C.mem}" stroke-width="1"/>` + b; };
+      return `<path d="M${line(M + H).map(p => f(p[0]) + ' ' + f(p[1])).join('L')}Z" fill="#F8F8F6"/><path d="M${line(M - H).map(p => f(p[0]) + ' ' + f(p[1])).join('L')}Z" fill="#DCE9F3"/>` + leaf(M + H, 1) + leaf(M - H, -1);
+    };
+    let s = G('envelope', `<rect x="${f(xp1 - 2)}" y="${f(y - M - H)}" width="${f(xp2 - xp1 + 4)}" height="${f(2 * (M + H))}" fill="#F8F8F6"/>` + side(x1, xp1, 1) + side(x2, xp2, -1));
+    s += G('npc', `<rect x="${f(xp1 + 2)}" y="${f(y - z)}" width="9" height="${f(2 * z)}" rx="4" fill="#7E8CA3"/><rect x="${f(xp2 - 11)}" y="${f(y - z)}" width="9" height="${f(2 * z)}" rx="4" fill="#7E8CA3"/>` +
+      [0, 1, 2].map(i => `<path d="M${f(xp1 + 11)},${f(y - 14 * k + i * 14 * k)} q${f((xp2 - xp1 - 22) / 4)},4 ${f((xp2 - xp1 - 22) / 2)},0 t${f((xp2 - xp1 - 22) / 2)},0" fill="none" stroke="#A9B4C6" stroke-width="1.2"/>`).join(''));
     return s;
   }
   /* молекула мРНК (или пре-мРНК) горизонтально: части parts = [{ w, kind: 'utr'|'cds'|'intron', g }], cap, pa — поли(А) */
@@ -1492,7 +1496,7 @@ GN.a3 = (function () {
     const r = round(o.ser[tm], o.s);
     let s = `<rect x="16" y="22" width="568" height="150" rx="10" fill="${C.nuc}" stroke="${C.line}"/><rect x="16" y="196" width="568" height="78" rx="10" fill="${C.cyt}" stroke="${C.line}"/>`;
     s += text(28, 38, t('s3a_pN', { m: tm }), { a: 'l', size: 13.5, w: 700, col: C.muted }) + text(28, 266, t('s3a_pC'), { a: 'l', size: 13.5, w: 700, col: C.muted });
-    s += bilayer(16, 396, 178) + bilayer(16, 396, 192) + bilayer(436, 584, 178) + bilayer(436, 584, 192) + G('npc', `<rect x="398" y="170" width="8" height="30" rx="3" fill="#7E8CA3"/><rect x="426" y="170" width="8" height="30" rx="3" fill="#7E8CA3"/>`);
+    s += GN.envelope(16, 584, 188, 396, 436, .74);
     const pool = (x, y, k, v, col, g, hide) => G(g, `<rect x="${f(x - 75)}" y="${f(y - 24)}" width="150" height="48" rx="10" fill="#fff" stroke="${col}" stroke-width="2"/>`) +
       text(x, y - 8, t(k), { size: 11.5, col: C.muted }) + text(x, y + 11, hide ? '?' : String(v), { size: 16, w: 700, col });
     const hid = !!mask;
