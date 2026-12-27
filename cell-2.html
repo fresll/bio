@@ -325,7 +325,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <li><b>Проследить</b> — сквозной маршрут по этапам: этап — связь системной карты; кнопки шкалы переключают этапы.</li>
 <li><b>Изменить условия</b> — одно вмешательство рядом с контролем; исходы — из моделей практикумов и текстов шагов.</li>
 <li><b>Найти причину</b> — наблюдение описывает одно звено, а причина лежит в другом, часто в другом семинаре.</li>
-<li>Рисунок, размеры и число структур условны; чисел, которых нет в шагах, на странице нет.</li>
 </ul></details>
 <!--c3-box:start--><div class="c3" id="c3"></div><!--c3-box:end-->
 <div class="at-bar"><div class="seg" id="cmodes" role="group" aria-label="Режим"><button type="button" data-m="overview" aria-pressed="true">Обзор</button><button type="button" data-m="track" aria-pressed="false">Проследить</button><button type="button" data-m="cond" aria-pressed="false">Изменить условия</button><button type="button" data-m="cause" aria-pressed="false">Найти причину</button><button type="button" data-m="origin" aria-pressed="false">Происхождение</button></div></div>
@@ -1041,7 +1040,7 @@ const CELL = (function () {
       drawStage(g);
     } else if (st.mode === 'cond') {
       spotsShow(st.cond ? [CD.conds.find(c => c.id === st.cond).s] : []);
-      if (!st.cond) { P.innerHTML = `<h2>Изменить условия</h2><p class="q">Одно вмешательство в сравнении с контролем. Исходы — из моделей практикумов и текстов шагов; рисунок и размеры условны.</p>` +
+      if (!st.cond) { P.innerHTML = `<h2>Изменить условия</h2><p class="q">Одно вмешательство в сравнении с контролем. Исходы — из моделей практикумов и текстов шагов.</p>` +
         CD.conds.map(c => `<button type="button" class="mini-ln" data-c="${c.id}">${esc(c.title)} <i>· семинар ${c.sem}</i></button>`).join('');
         P.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => { st.cond = b.dataset.c; render(); })); $('#hl').innerHTML = ''; return; }
       const c = CD.conds.find(x => x.id === st.cond), s = S[c.s];
