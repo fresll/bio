@@ -4758,7 +4758,7 @@ const MVS = (function () {
   /* Д5. Рост и деление везикулы: жирные кислоты входят в бислой, площадь растёт, везикула вытягивается и делится; каждая молекула РНК
      попадает в одну из двух дочерних везикул случайно (новый жребий при каждом запуске). */
   function vesicle(v, k) {
-    const u = v / 100, r = rng(910 + k * 31), N = 8, cx = 300, cy = 170, grow = seg(u, .05, .45), el = seg(u, .4, .74), sp = seg(u, .74, .95), R = 58 + 16 * grow, div = u >= .74;
+    const u = v / 100, r = rng(910 + k * 31), N = 8, cx = 183, cy = 182, grow = seg(u, .05, .45), el = seg(u, .4, .74), sp = seg(u, .74, .95), R = 58 + 16 * grow, div = u >= .74;
     const rna = Array.from({ length: N }, () => { const a = r() * 6.283, q = Math.sqrt(r()) * .62, side = r() < .5 ? -1 : 1; return { x: q * Math.cos(a), y: q * Math.sin(a), side, ph: r() * 6.28, dx: (r() - .5) * .9, dy: (r() - .5) * .9 }; });
     const mem = (pts, op = 1) => { const n = pts.length, d = pts.map((p, i) => (i ? 'L' : 'M') + f(p[0]) + ' ' + f(p[1])).join('') + 'Z', off = w => pts.map((p, i) => { const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], tx = b[0] - a[0], ty = b[1] - a[1], L = Math.hypot(tx, ty) || 1; return [p[0] + ty / L * w, p[1] - tx / L * w]; }).map((p, i) => (i ? 'L' : 'M') + f(p[0]) + ' ' + f(p[1])).join('') + 'Z';
       return `<path d="${d}" fill="#F7F3E6" stroke="#E9D9A8" stroke-width="13"/><path d="${d}" fill="none" stroke="#fff" stroke-width="1.6"/>` + [6.5, -6.5].map(w => `<path d="${off(w)}" fill="none" stroke="#C08A1E" stroke-width="5.4" stroke-linecap="round" stroke-dasharray="0 6.6"/>`).join(''); };
@@ -4772,11 +4772,11 @@ const MVS = (function () {
       s += `<path d="M${f(x - 9)} ${f(y)} q3 -6 6 0 t6 0 t6 0" fill="none" stroke="#7C4DBE" stroke-width="2.6" stroke-linecap="round"/>`; });
     /* жирные кислоты: головка и хвост, путь к мембране */
     for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 + .2, t0 = .04 + .34 * (i % 8) / 8, w = clamp((u - t0) / .13), R0 = 138, D = R0 + (R + 6 - R0) * ez(w); if (w >= 1) continue; const x = cx + D * Math.cos(a), y = cy + D * Math.sin(a) * .9, ux = Math.cos(a), uy = Math.sin(a) * .9; s += `<path d="M${f(x)} ${f(y)} L${f(x - ux * 12)} ${f(y - uy * 12)}" stroke="#C9A65A" stroke-width="2"/><circle cx="${f(x)}" cy="${f(y)}" r="3.4" fill="#C08A1E"/>`; }
-    const st = u < .05 ? 'Везикула из жирных кислот с молекулами РНК' : u < .42 ? 'Жирные кислоты из раствора входят в бислой: площадь мембраны растёт' : u < .74 ? 'Мембраны больше, чем нужно для шара: везикула вытягивается' : 'Деление: молекулы РНК распределились случайно';
-    s = T(300, 22, st, { size: 14, w: 800 }) + s;
-    if (sp > .4) s += T(c1, cy + q + 30, 'РНК: ' + L, { size: 14, w: 800, col: '#5E35A0' }) + T(c2, cy + q + 30, 'РНК: ' + (N - L), { size: 14, w: 800, col: '#5E35A0' });
-    s += `<circle cx="36" cy="330" r="3.8" fill="#C08A1E"/><path d="M36 330 h14" stroke="#C9A65A" stroke-width="2"/>` + T(58, 330, 'жирная кислота', { a: 'l', size: 12.5 }) + `<path d="M190 330 q3 -6 6 0 t6 0 t6 0" fill="none" stroke="#7C4DBE" stroke-width="2.6"/>` + T(218, 330, 'молекула РНК', { a: 'l', size: 12.5 });
-    return s + T(26, 356, '«Ещё раз» — новое случайное распределение:', { a: 'l', size: 12, col: MUT }) + T(26, 374, 'равные доли не гарантированы.', { a: 'l', size: 12, col: MUT });
+    const st = u < .05 ? ['Везикула из жирных кислот', 'с молекулами РНК'] : u < .42 ? ['Жирные кислоты из раствора входят', 'в бислой: площадь мембраны растёт'] : u < .74 ? ['Мембраны больше, чем нужно для шара:', 'везикула вытягивается'] : ['Деление: молекулы РНК', 'распределились случайно'];
+    s = T(183, 18, st[0], { size: 14.5, w: 700 }) + T(183, 37, st[1], { size: 14.5, w: 700 }) + s;
+    if (sp > .4) s += T(c1, cy + q + 30, 'РНК: ' + L, { size: 14.5, w: 700, col: '#5E35A0' }) + T(c2, cy + q + 30, 'РНК: ' + (N - L), { size: 14.5, w: 700, col: '#5E35A0' });
+    s += `<circle cx="18" cy="336" r="3.8" fill="#C08A1E"/><path d="M18 336 h14" stroke="#C9A65A" stroke-width="2"/>` + T(40, 336, 'жирная кислота', { a: 'l', size: 13.4 }) + `<path d="M190 336 q3 -6 6 0 t6 0 t6 0" fill="none" stroke="#7C4DBE" stroke-width="2.6"/>` + T(216, 336, 'молекула РНК', { a: 'l', size: 13.4 });
+    return '<!--vb 398-->' + s + T(12, 364, '«Ещё раз» — новое случайное распределение:', { a: 'l', size: 13.2, col: MUT }) + T(12, 382, 'равные доли не гарантированы.', { a: 'l', size: 13.2, col: MUT });
   }
   /* Д6. Поток протонов через АТФ-синтазу; k1 = 1 — разобщитель переносит протоны через мембрану в обход фермента.
      Число протонов на оборот в рисунке условное (10); на один оборот приходится 3 молекулы АТФ. */
@@ -4790,36 +4790,39 @@ const MVS = (function () {
     return s;
   }
   function atp(v, k, A) {
-    const unc = !!A.unc, tt = v, Y = 150, X = 236, c = 10; let up = 26, passed = 0, H = '';
+    const unc = !!A.unc, tt = v, Y = 150, X = 166, c = 10; let up = 26, passed = 0, H = '';
     const rate = unc ? .4 : 1, nF = Math.floor(tt * rate), nU = unc ? Math.floor(tt * 1.6) : 0; passed = nF; const turn = tt * rate / c;
     const left = Math.max(4, up - nF - nU);
     const prot = (x, y, op = 1) => `<g opacity="${f(op)}"><circle cx="${f(x)}" cy="${f(y)}" r="8" fill="${RED}"/><path d="M${f(x - 4)} ${f(y)} h8 M${f(x)} ${f(y - 4)} v8" stroke="#fff" stroke-width="1.8"/></g>`;
-    const slot = i => [34 + (i % 13) * 43 + (Math.floor(i / 13) % 2) * 18, 52 + Math.floor(i / 13) * 28];
-    let s = T(12, 18, unc ? 'С разобщителем' : 'Протоны идут через АТФ-синтазу', { a: 'l', size: 14, w: 800 }) + T(588, 18, 'снаружи: протонов много', { a: 'r', size: 12, col: MUT });
-    s += `<rect x="0" y="${Y - 18}" width="600" height="36" fill="#F1E6C6"/>`; for (let x = 6; x < 600; x += 11) if (Math.abs(x - X) > 48) s += `<circle cx="${x}" cy="${Y - 18}" r="4.6" fill="#C08A1E"/><circle cx="${x}" cy="${Y + 18}" r="4.6" fill="#C08A1E"/><path d="M${x - 2} ${Y - 13} v11 M${x + 2} ${Y - 13} v11 M${x - 2} ${Y + 13} v-11 M${x + 2} ${Y + 13} v-11" stroke="#CDAA5B" stroke-width="1.2"/>`;
+    const slot = i => [18 + (i % 13) * 26.5 + (Math.floor(i / 13) % 2) * 12, 58 + Math.floor(i / 13) * 28];
+    let s = T(12, 16, unc ? 'С разобщителем' : 'Протоны идут через АТФ-синтазу', { a: 'l', size: 14.5, w: 700 }) + T(12, 36, 'снаружи: протонов много', { a: 'l', size: 13.2, col: MUT });
+    s += `<rect x="0" y="${Y - 18}" width="366" height="36" fill="#F1E6C6"/>`; for (let x = 6; x < 366; x += 11) if (Math.abs(x - X) > 48) s += `<circle cx="${x}" cy="${Y - 18}" r="4.6" fill="#C08A1E"/><circle cx="${x}" cy="${Y + 18}" r="4.6" fill="#C08A1E"/><path d="M${x - 2} ${Y - 13} v11 M${x + 2} ${Y - 13} v11 M${x - 2} ${Y + 13} v-11 M${x + 2} ${Y + 13} v-11" stroke="#CDAA5B" stroke-width="1.2"/>`;
     const n3 = Math.floor(turn * 3 + 1e-6); s += synth(X, Y, turn, n3 % 3);
-    s += T(X - 70, Y + 104, 'α- и β-субъединицы:', { a: 'r', size: 12, w: 700 }) + T(X - 70, Y + 120, 'здесь образуется АТФ', { a: 'r', size: 12 }) + T(X + 96, Y + 78, 'периферический стебель', { a: 'l', size: 12, w: 700, col: '#4F6B86' }) + T(X + 96, Y + 94, 'удерживает их на месте', { a: 'l', size: 12 }) + T(X - 24, Y + 50, 'субъединица γ', { a: 'r', size: 12, w: 700, col: '#2F7A66' }) + T(X - 52, Y - 34, 'кольцо из субъединиц c', { a: 'r', size: 12, w: 700, col: '#2F7A66' });
+    const LS = (x, y, t, o) => t.map((q, i) => T(x, y + i * 17, q, Object.assign({ size: 13.2 }, o))).join('');
+    s += LS(8, Y + 40, ['кольцо из', 'субъединиц c'], { a: 'l', w: 700, col: '#2F7A66' }) + T(X - 13, Y + 62, 'γ', { a: 'r', size: 15, w: 700, col: '#2F7A66' }) + LS(8, Y + 98, ['α- и β-'], { a: 'l', w: 700 }) + LS(8, Y + 115, ['субъединицы:'], { a: 'l', w: 700 }) + LS(8, Y + 132, ['образуется', 'АТФ'], { a: 'l' }) + LS(X + 94, Y + 74, ['перифери-', 'ческий стебель'], { a: 'l', w: 700, col: '#4F6B86' }) + LS(X + 94, Y + 108, ['удерживает их', 'на месте'], { a: 'l' });
     /* протоны снаружи и на пути */
     for (let i = 0; i < left; i++) { const [x, y] = slot(i); H += prot(x + 2 * Math.sin(tt * 2 + i), y + 2 * Math.cos(tt * 1.7 + i * 2)); }
     const fr = tt * rate - nF; { const y = fr < .35 ? 90 + (Y - 90) * fr / .35 : fr < .6 ? Y : Y + (fr - .6) / .4 * 74, x = fr < .35 ? X + 58 : fr < .6 ? X + 58 - 0 : X + 60; H += prot(x, y); }
-    for (let i = 0; i < nF + nU; i++) H += prot(382 + (i % 9) * 23, 266 + Math.floor(i / 9) * 23, .75);   /* проверка R7: внутри — все прошедшие протоны */
-    if (unc) { const w = (tt * .8) % 1, y = w < .5 ? Y - 34 + 68 * ez(w * 2) : Y + 34 - 68 * ez(w * 2 - 1); s += `<rect x="452" y="${f(y - 13)}" width="36" height="26" rx="13" fill="#7C4DBE"/>` + T(500, Y - 36, 'разобщитель', { a: 'l', size: 12, w: 700, col: '#5E35A0' }); if (w < .5) H += prot(470, y - 2); }
-    s += H + T(588, 192, 'внутри клетки', { a: 'r', size: 12, col: MUT });
-    s += T(26, 352, 'Прошло через фермент: ' + nF, { a: 'l', size: 13, w: 700 }) + T(230, 352, 'АТФ: ' + n3, { a: 'l', size: 14, w: 800, col: '#B25A00' }) + (unc ? T(330, 352, 'в обход фермента: ' + nU, { a: 'l', size: 13, w: 700, col: '#5E35A0' }) : '');
-    return s + T(26, 374, unc ? 'Протоны возвращаются мимо фермента: градиент исчезает быстрее,' : 'Поток протонов вращает ротор; за оборот образуются 3 молекулы АТФ.', { a: 'l', size: 12, col: MUT }) + T(26, 391, unc ? 'АТФ образуется меньше.' : '', { a: 'l', size: 12, col: MUT });
+    for (let i = 0; i < nF + nU; i++) H += prot(24 + (i % 13) * 26.5, 332 + Math.floor(i / 13) * 23, .75);   /* проверка R7: внутри — все прошедшие протоны */
+    if (unc) { const w = (tt * .8) % 1, y = w < .5 ? Y - 34 + 68 * ez(w * 2) : Y + 34 - 68 * ez(w * 2 - 1); s += `<rect x="296" y="${f(y - 13)}" width="36" height="26" rx="13" fill="#7C4DBE"/>` + T(358, Y - 40, 'разобщитель', { a: 'r', size: 13.2, w: 700, col: '#5E35A0' }); if (w < .5) H += prot(314, y - 2); }
+    s += H + T(358, Y + 38, 'внутри клетки', { a: 'r', size: 13.2, col: MUT });
+    s += T(12, 388, 'Прошло через фермент: ' + nF, { a: 'l', size: 13.8, w: 700 }) + T(354, 388, 'АТФ: ' + n3, { a: 'r', size: 14.5, w: 700, col: '#B25A00' });
+    const nt = unc ? ['В обход фермента: ' + nU + '. Градиент исчезает', 'быстрее, АТФ образуется меньше.'] : ['Поток протонов вращает ротор;', 'за оборот образуются 3 молекулы АТФ.'];
+    return '<!--vb 440-->' + s + LS(12, 411, nt, { a: 'l', col: MUT });
   }
   return { vesicle, atp, synth, ils, dilute, uec, rng, T, f, seg, ez, clamp, dec };
 })();
 /* Практикум: движение на вкладке K. o.on() — подходит ли выбранная панель; кадры рисуются в ту же схему. В сценарии движения нет:
    ход процесса был бы подсказкой. Любая смена условия возвращает схему вкладки. */
 function MVP(K, o) {
-  const sc = $('sc' + K), z = sc && sc.querySelector('.zwrap'), svg = () => $('svg' + K); if (!z) return; let B = null, mine = false;
+  const sc = $('sc' + K), z = sc && sc.querySelector('.zwrap'), svg = () => $('svg' + K); if (!z) return; let B = null, mine = false, fr = null;
   const put = () => { if (B) return; B = MV.bar(z, { from: o.from, to: o.to, step: o.step, snap: o.snap, dur: o.dur, lab: o.lab, val: o.val, k: o.k0, fmt: v => String(Math.round(v)) + (o.unit ? ' ' + o.unit : ''),
-    draw: (v, k) => { mine = true; const e = svg(); if (e) e.innerHTML = defs(K) + `<g class="mvg">${o.draw(v, k)}</g>`; } }); };
+    draw: (v, k) => { mine = true; fr = [v, k]; const e = svg(); if (e) e.innerHTML = defs(K) + `<g class="mvg">${o.draw(v, k)}</g>`; } }); };
   const sync = () => { const ok = !(typeof POE !== 'undefined' && POE.on) && !sc.classList.contains('predict') && o.on(); if (o.side) o.side(ok); if (!ok) { if (B) { B.stop(); B.el.remove(); B = null; } return; } if (B && mine) { B.stop(); B.el.remove(); B = null; mine = false; } put(); };
   /* вкладка перерисовывает себя сама: состояние сверяется и после нажатия любой кнопки условий */
   sc.addEventListener('click', e => { if (e.target.closest('.side button, .tl button, .side input')) setTimeout(sync, 0); });
   const u = SCENES[K].update; SCENES[K].update = function () { const r = u.apply(this, arguments); sync(); return r; };
+  const rd = SCENES[K].redraw; if (rd) SCENES[K].redraw = function () { const b = B, w = mine && b ? fr : null, r = rd.apply(this, arguments); if (w && B === b && mine) { const e = svg(); if (e) e.innerHTML = defs(K) + `<g class="mvg">${o.draw(w[0], w[1])}</g>`; } return r; };
   const pr = poeRender; poeRender = function () { const r = pr.apply(this, arguments); if (cur === K) sync(); return r; };
   const sh = show; show = function () { MV.stop(); const r = sh.apply(this, arguments); return r; }; sync();
 }
