@@ -329,7 +329,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <!--c3-box:start--><div class="c3" id="c3"></div><!--c3-box:end-->
 <div class="at-bar"><div class="seg" id="cmodes" role="group" aria-label="Режим"><button type="button" data-m="overview" aria-pressed="true">Обзор</button><button type="button" data-m="track" aria-pressed="false">Проследить</button><button type="button" data-m="cond" aria-pressed="false">Изменить условия</button><button type="button" data-m="cause" aria-pressed="false">Найти причину</button><button type="button" data-m="origin" aria-pressed="false">Происхождение</button></div></div>
 <div class="cellwrap"><div class="cellbox"><div id="cellsvg"></div>
-<div class="strip" id="strip" hidden><button type="button" class="btn ghost" id="prev">←</button><span id="stages"></span><button type="button" class="btn ghost" id="next">→</button><button type="button" class="btn" id="play">▶ Запуск</button><span class="scap" id="scap"></span></div></div>
+<div class="strip" id="strip" hidden><button type="button" class="btn ghost" id="prev">←</button><span id="stages"></span><button type="button" class="btn ghost" id="next">→</button><button type="button" class="btn" id="play">▶ Запустить</button><span class="scap" id="scap"></span></div></div>
 <aside class="panel" id="side" aria-live="polite"></aside></div>
 <h2 class="semh">Окно в другую клетку</h2>
 <p class="at-note">Механизмы, которые в семинарах разобраны не в обобщённой клетке, а в клетках другого типа.</p>
@@ -1088,7 +1088,7 @@ const CELL = (function () {
     const step = now => { let t = Math.min(1, (now - t0) / dur); const u = 1 - t, x = u * u * g.a[0] + 2 * u * t * cx + t * t * g.b[0], y = u * u * g.a[1] + 2 * u * t * cy + t * t * g.b[1];
       mk.setAttribute('cx', x); mk.setAttribute('cy', y);
       if (t < 1) anim = requestAnimationFrame(step);
-      else if (st.play) { anim = setTimeout(() => { if (st.stage < r.stages.length - 1) { st.stage++; render(); } else { st.play = false; $('#play').textContent = '▶ Запуск'; } }, 900); } };
+      else if (st.play) { anim = setTimeout(() => { if (st.stage < r.stages.length - 1) { st.stage++; render(); } else { st.play = false; $('#play').textContent = '▶ Запустить'; } }, 900); } };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { mk.setAttribute('cx', g.b[0]); mk.setAttribute('cy', g.b[1]); } else anim = requestAnimationFrame(step);
   }
   function stopAnim() { if (anim) { cancelAnimationFrame(anim); clearTimeout(anim); anim = null; } }
@@ -1116,7 +1116,7 @@ const CELL = (function () {
   $$('#cmodes button').forEach(b => b.addEventListener('click', () => { st.sel = null; st.cond = null; st.cause = null; setMode(b.dataset.m); }));
   $('#prev').addEventListener('click', () => { if (st.route != null && st.stage > 0) { st.stage--; stopAnim(); render(); } });
   $('#next').addEventListener('click', () => { if (st.route != null && st.stage < CD.routes[st.route].stages.length - 1) { st.stage++; stopAnim(); render(); } });
-  $('#play').addEventListener('click', () => { st.play = !st.play; $('#play').textContent = st.play ? '❚❚ Пауза' : '▶ Запуск'; if (st.play) render(); else stopAnim(); });
+  $('#play').addEventListener('click', () => { st.play = !st.play; $('#play').textContent = st.play ? '❚❚ Пауза' : '▶ Запустить'; if (st.play) render(); else stopAnim(); });
   const h = location.hash.slice(1); if (h && S[h]) { st.sel = h; }
   setMode('overview');
 })();

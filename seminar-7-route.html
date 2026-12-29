@@ -2206,7 +2206,7 @@ const MV = (function () {
     host.insertAdjacentElement('afterend', b);
     const go = b.querySelector('.mvgo'), rng = b.querySelector('input'), lab = b.querySelector('.mvo'), show = x => { rng.value = x; lab.textContent = o.fmt ? o.fmt(x) : String(Math.round(x)).replace('.', ','); };
     show(v); go.hidden = still();
-    const name = () => { const on = !!(run && run.b === b); go.querySelector('path').setAttribute('d', on ? STOP : PLAY); go.querySelector('span').textContent = run && run.b === b ? 'Пауза' : v >= o.to - 1e-6 && seen ? 'Ещё раз' : seen && v > o.from ? 'Продолжить' : 'Запустить'; };
+    const name = () => { const on = !!(run && run.b === b); go.querySelector('path').setAttribute('d', on ? STOP : PLAY); go.querySelector('span').textContent = run && run.b === b ? 'Пауза' : v >= o.to - 1e-6 && seen ? 'Запустить' : seen && v > o.from ? 'Продолжить' : 'Запустить'; };
     go.onclick = () => {
       if (run && run.b === b) { stop(); return; } stop();
       if (v >= o.to - 1e-6 || !seen) { v = o.from; k++; } seen = true;
