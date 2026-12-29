@@ -2312,15 +2312,15 @@ s+=L1?T(183,250,'на месте T кодирующей цепи в РНК — U
 s+=T(98,279,'Синтез',{a:'end',s:14,w:700,c:RE})+T(108,279,'5′',{a:'start',s:14,w:700,c:RE})+path('M126 274H238',RE,2.6)+`<path d="M248 274l-12 -6v12z" fill="${RE}"/>`+T(254,279,'3′',{a:'start',s:14,w:700,c:RE});
 return{s,h:298,lg:[[CD,'кодирующая цепь'],[RN,'РНК'],[DK,'матричная цепь']]}}}
 {const{T,TT,path,box,f,INK,MUT}=P12,{DK,card,op}=K7,{CD,RN,RE,PL,BND,dna2,seq,tss,pol,rna,nasc,hyb}=K9;
-F9['9.3']=m=>{const Y=112;let s=card(1,250);const X=x=>366-x;const G1=(on)=>{const xp=138;let q=dna2(40,172,Y,{c:xp-3,b:20,H:14,c1:CD,c2:DK})+hyb(xp,90,Y+5,Y+13);q+=rna(nasc(xp,xp-40,Y+5,Y+56),5)+pol(xp,Y,{k:1.45,n:'',lab:0,fo:.5,g:'polymerase'});return op(on?1:.38,q+tss(42,Y-10,1,{h:38,l:34,t:0}))};
-const G2=(on)=>{const xp=138;let q=dna2(X(172),X(40),Y,{c:X(xp-3),b:20,H:14,c1:DK,c2:CD})+hyb(xp,90,Y-5,Y-13,X);q+=rna(nasc(xp,xp-40,Y-5,Y+56,X),5)+pol(X(xp),Y,{k:1.45,d:-1,n:'',lab:0,fo:.5,g:'polymerase'});return op(on?1:.38,q+tss(X(42),Y-10,-1,{h:38,l:34,t:0}))};
-s+=dna2(6,40,Y,{c1:CD,c2:CD})+dna2(172,X(172),Y,{c1:CD,c2:CD})+dna2(X(40),360,Y,{c1:CD,c2:CD})+G1(m===0)+G2(m===1)+op(m===0?1:.45,seq(14,36,Y,''))+op(m===1?1:.45,seq(X(36),X(14),Y,''));
-const c=k=>m===k?INK:MUT;
+F9['9.3']=m=>{const Y=112,NA=.17,PT='#A9B3BE';let s=card(1,250);const X=x=>366-x;const G1=(on)=>{const xp=138;let q=dna2(40,172,Y,{c:xp-3,b:20,H:14,c1:CD,c2:DK})+hyb(xp,90,Y+5,Y+13);q+=rna(nasc(xp,xp-40,Y+5,Y+56),5)+pol(xp,Y,{k:1.45,n:'',lab:0,fo:.5,g:'polymerase'});return op(on?1:NA,q+tss(42,Y-10,1,{h:38,l:34,t:0}))};
+const G2=(on)=>{const xp=138;let q=dna2(X(172),X(40),Y,{c:X(xp-3),b:20,H:14,c1:DK,c2:CD})+hyb(xp,90,Y-5,Y-13,X);q+=rna(nasc(xp,xp-40,Y-5,Y+56,X),5)+pol(X(xp),Y,{k:1.45,d:-1,n:'',lab:0,fo:.5,g:'polymerase'});return op(on?1:NA,q+tss(X(42),Y-10,-1,{h:38,l:34,t:0}))};
+s+=dna2(6,40,Y,{c1:CD,c2:CD})+dna2(172,X(172),Y,{c1:CD,c2:CD})+dna2(X(40),360,Y,{c1:CD,c2:CD})+G1(m===0)+G2(m===1)+op(m===0?1:NA,seq(14,36,Y,''))+op(m===1?1:NA,seq(X(36),X(14),Y,''));
+const c=k=>m===k?INK:PT;
 s+=T(12,Y-22,'5′',{a:'start',s:14,w:700})+T(12,Y+27,'3′',{a:'start',s:14,w:700})+T(354,Y-22,'3′',{a:'end',s:14,w:700})+T(354,Y+27,'5′',{a:'end',s:14,w:700});
 s+=T(37,Y-52,'+1',{a:'end',s:14,w:700,c:c(0)})+T(X(37),Y-52,'+1',{a:'start',s:14,w:700,c:c(1)});
-const e5=nasc(138,98,Y+5,Y+56).pop()[0]-7;s+=T(e5,Y+61,'5′',{a:'end',s:14,w:700,c:m===0?RE:MUT})+T(X(e5),Y+61,'5′',{a:'start',s:14,w:700,c:m===1?RE:MUT});
+const e5=nasc(138,98,Y+5,Y+56).pop()[0]-7;s+=T(e5,Y+61,'5′',{a:'end',s:14,w:700,c:m===0?RE:PT})+T(X(e5),Y+61,'5′',{a:'start',s:14,w:700,c:m===1?RE:PT});
 s+=T(92,30,'ген 1',{s:15,w:700,c:c(0)})+T(274,30,'ген 2',{s:15,w:700,c:c(1)});
-s+=TT(92,Y+94,['матрица —','нижняя цепь'],{s:14.5,w:700,c:m===0?DK:MUT,h:18})+TT(274,Y+94,['матрица —','верхняя цепь'],{s:14.5,w:700,c:m===1?DK:MUT,h:18})+path(`M183 ${Y+76}V${Y+122}`,'#C9D6E1',1.4);
+s+=TT(92,Y+94,['матрица —','нижняя цепь'],{s:14.5,w:700,c:m===0?DK:PT,h:18})+TT(274,Y+94,['матрица —','верхняя цепь'],{s:14.5,w:700,c:m===1?DK:PT,h:18})+path(`M183 ${Y+76}V${Y+122}`,'#C9D6E1',1.4);
 return{s,h:252,lg:[[DK,'матричная цепь'],[CD,'кодирующая цепь'],[RN,'РНК'],[BND,'промотор'],[PL,'РНК-полимераза']]}}}
 {const{T,TT,path,box,ar,f,INK,MUT}=P12,{DK,DB,BC,CM,card,op}=K7,{CD,RN,RE,dna2,seq,tss,rna}=K9,{comp,toU,tile,row,pairs,ends}=SEQ;
 const TOP='CATACGTTAGCCGATAGTCCGAATGCTTGA',BOT=comp(TOP),P=11.4,X=i=>12+P*(i+.5),a=12,b=17;
