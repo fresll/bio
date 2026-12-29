@@ -1137,7 +1137,7 @@ function renderLesson(l) {
 }
 /* =====================================================================
    Движение (аудит 26.12.2026, Д1–Д7). Правило: движение есть только там, где ход процесса и есть ответ. Кнопка «Запустить» ведёт
-   ползунок от начала до конца; ползунок можно двигать и рукой; повтор — «Ещё раз». Если в системе включено «уменьшить движение»,
+   ползунок от начала до конца; ползунок можно двигать и рукой; повтор — та же кнопка. Если в системе включено «уменьшить движение»,
    кнопки нет, остаётся ползунок. MV.bar(узел, o): o = { from, to, step, dur, lab, fmt(v), val, draw(v, k), first } — k — номер запуска.
    ===================================================================== */
 const MV = (function () {
@@ -1151,7 +1151,7 @@ const MV = (function () {
     host.insertAdjacentElement('afterend', b);
     const go = b.querySelector('.mvgo'), rng = b.querySelector('input'), lab = b.querySelector('.mvo'), show = x => { rng.value = x; lab.textContent = o.fmt ? o.fmt(x) : String(Math.round(x)).replace('.', ','); };
     show(v); go.hidden = still();
-    const name = () => { go.textContent = run && run.b === b ? 'Пауза' : v >= o.to - 1e-6 && seen ? 'Ещё раз' : seen && v > o.from ? 'Продолжить' : 'Запустить'; };
+    const name = () => { go.textContent = run && run.b === b ? 'Пауза' : v >= o.to - 1e-6 && seen ? 'Запустить' : seen && v > o.from ? 'Продолжить' : 'Запустить'; };
     go.onclick = () => {
       if (run && run.b === b) { stop(); return; } stop();
       if (v >= o.to - 1e-6 || !seen) { v = o.from; k++; } seen = true;
@@ -1242,7 +1242,7 @@ const MVS = (function () {
     const cnt = { KL: 0, LM: 0, KM: 0 }; for (let i = 0; i < n - (v > 99 ? 0 : 1); i++) cnt[of(smp.seq[i % 100])]++;
     s += T(12, 292, v > 99 ? ({ KL: 'Первыми сошлись копии К и Л: дерево участка совпало с деревом видов', LM: 'Первыми сошлись копии Л и М: дерево участка не совпало с деревом видов', KM: 'Первыми сошлись копии К и М: дерево участка не совпало с деревом видов' })[ty] : 'Прослеживаем три копии участка от настоящего к общему предку', { a: 'l', size: 13, w: 800, col: v > 99 ? C[ty] : INK });
     s += T(12, 322, 'Просмотренные участки:', { a: 'l', size: 12, w: 700 }); [['KL', 'первые К и Л'], ['LM', 'первые Л и М'], ['KM', 'первые К и М']].forEach(([q, l], i) => { s += TRF.mark(q, 184 + i * 140, 322, 6) + T(196 + i * 140, 322, l + ' — ' + cnt[q], { a: 'l', size: 12.5, w: 700 }); });
-    return s + T(12, 350, 'Нажмите «Ещё раз» — будет показан следующий участок генома.', { a: 'l', size: 12, col: MUT });
+    return s + T(12, 350, 'Нажмите «Запустить» — будет показан следующий участок генома.', { a: 'l', size: 12, col: MUT });
   }
   /* Д5. Рост и деление везикулы: жирные кислоты входят в бислой, площадь растёт, везикула вытягивается и делится; каждая молекула РНК
      попадает в одну из двух дочерних везикул случайно (новый жребий при каждом запуске). */
@@ -1265,7 +1265,7 @@ const MVS = (function () {
     s = T(300, 22, st, { size: 14, w: 800 }) + s;
     if (sp > .4) s += T(c1, cy + q + 30, 'РНК: ' + L, { size: 14, w: 800, col: '#5E35A0' }) + T(c2, cy + q + 30, 'РНК: ' + (N - L), { size: 14, w: 800, col: '#5E35A0' });
     s += `<circle cx="36" cy="330" r="3.8" fill="#C08A1E"/><path d="M36 330 h14" stroke="#C9A65A" stroke-width="2"/>` + T(58, 330, 'жирная кислота', { a: 'l', size: 12.5 }) + `<path d="M190 330 q3 -6 6 0 t6 0 t6 0" fill="none" stroke="#7C4DBE" stroke-width="2.6"/>` + T(218, 330, 'молекула РНК', { a: 'l', size: 12.5 });
-    return s + T(26, 356, '«Ещё раз» — новое случайное распределение:', { a: 'l', size: 12, col: MUT }) + T(26, 374, 'равные доли не гарантированы.', { a: 'l', size: 12, col: MUT });
+    return s + T(26, 356, '«Запустить» — новое случайное распределение:', { a: 'l', size: 12, col: MUT }) + T(26, 374, 'равные доли не гарантированы.', { a: 'l', size: 12, col: MUT });
   }
   /* Д6. Поток протонов через АТФ-синтазу; k1 = 1 — разобщитель переносит протоны через мембрану в обход фермента.
      Число протонов на оборот в рисунке условное (10); на один оборот приходится 3 молекулы АТФ. */
@@ -1311,7 +1311,7 @@ function MVR(S, s) {
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.s13lab [data-act]'); if (!b) return; const on = window.__run15; if (on && e.isTrusted) { clearInterval(on); window.__run15 = 0; if (b.dataset.act === 'run') { setTimeout(() => lab15('Продолжить'), 0); return; } }
   if (b.dataset.act !== 'run') return; const end = () => /→ (?:0,00|1,00)/.test((document.querySelector('.s13lab .s13lab-view') || {}).textContent || '');
   if (end()) setTimeout(() => { const q = document.querySelector('.s13lab [data-act="reset"]'); if (q) q.click(); }, 0);
-  window.__run15 = setInterval(() => { const n = document.querySelector('.s13lab [data-act="next"]'); if (!n) { clearInterval(window.__run15); window.__run15 = 0; return; } n.click(); if (end()) { clearInterval(window.__run15); window.__run15 = 0; lab15('Ещё раз'); } else lab15('Пауза'); }, MV.still() ? 60 : 520); });
+  window.__run15 = setInterval(() => { const n = document.querySelector('.s13lab [data-act="next"]'); if (!n) { clearInterval(window.__run15); window.__run15 = 0; return; } n.click(); if (end()) { clearInterval(window.__run15); window.__run15 = 0; lab15('Запустить'); } else lab15('Пауза'); }, MV.still() ? 60 : 520); });
 function lab15(x) { const b = document.querySelector('.s13lab [data-act="run"]'); if (b) b.textContent = x; }
 function initWidget(l) {
   const w = l.widget, fn = W[w.kind], s = state[l.id] || (state[l.id] = {});
@@ -3524,7 +3524,7 @@ const DP = (function () {
   /* движение: линии одного участка прослеживаются от настоящего к предкам; каждый запуск — следующий участок выборки */
   function ils(v, k, A) { const smp = GT.sample(A.t, A.Ne, A.g || 0, 1), of = { a: 'KL', b: 'LM', c: 'KM' }, n = Math.max(1, k), type = of[smp.seq[(n - 1) % 100]], C = TRF.C, end = v > 99, cnt = { KL: 0, LM: 0, KM: 0 }; for (let i = 0; i < n - (end ? 0 : 1); i++) cnt[of[smp.seq[i % 100]]]++;
     const nm = { KL: 'К и Л', LM: 'Л и М', KM: 'К и М' }, X = 172, rows = ['KL', 'LM', 'KM'];
-    const side = () => T(X, 70, 'Участок ' + n, { z: 15, w: 800 }) + ML(X, 90, ['Прослеживаем три копии', 'участка от настоящего', 'к общему предку'], { z: 12.5 }) + (end ? T(X, 156, 'Первыми слились копии ' + nm[type], { z: 12.5, w: 800, c: C[type] }) + ML(X, 173, [type === 'KL' ? 'дерево участка совпало' : 'дерево участка не совпало', 'с деревом видов'], { z: 12.5 }) : '') + T(X, 222, 'Просмотрено участков:', { z: 12.5, w: 700 }) + rows.map((q, i) => TRF.mark(q, X + 7, 240 + i * 21, 6) + T(X + 20, 244.5 + i * 21, 'первые ' + nm[q] + ' — ' + cnt[q], { z: 12.5, w: 600 })).join('') + ML(X, 312, ['«Ещё раз» — следующий', 'участок генома'], { z: 12, c: MUT });
+    const side = () => T(X, 70, 'Участок ' + n, { z: 15, w: 800 }) + ML(X, 90, ['Прослеживаем три копии', 'участка от настоящего', 'к общему предку'], { z: 12.5 }) + (end ? T(X, 156, 'Первыми слились копии ' + nm[type], { z: 12.5, w: 800, c: C[type] }) + ML(X, 173, [type === 'KL' ? 'дерево участка совпало' : 'дерево участка не совпало', 'с деревом видов'], { z: 12.5 }) : '') + T(X, 222, 'Просмотрено участков:', { z: 12.5, w: 700 }) + rows.map((q, i) => TRF.mark(q, X + 7, 240 + i * 21, 6) + T(X + 20, 244.5 + i * 21, 'первые ' + nm[q] + ' — ' + cnt[q], { z: 12.5, w: 600 })).join('') + ML(X, 312, ['«Запустить» —', 'следующий участок генома'], { z: 12, c: MUT });
     return t3({ t: A.t, Ne: A.Ne, g: A.g || 0, type, show: true, rev: v, stg: end ? null : 2, side }, st.fx, G0); }
   /* ---------- семинар 15, шаг 20: дерево видов и сеть */
   function net(on) { const t = tree('mid', 3, 265), s = body(t, { net: on }, G0) + (on ? bridge(t) : dots(t.K, (u, i, j) => j >= t.jR ? BLL : null) + dots(t.L, (u, i, j) => j >= t.jR ? BLL : null) + dots(t.M, (u, i, j) => j >= t.jR ? MT : null)), F = [[.06, null, 'Общая предковая', ['популяция трёх видов']], [t.uR + .02, t.RX + 3, 'Отделилась линия М', []], [t.uS + .02, null, 'Разделились К и Л', []]]; if (on) F.push([t.v, t.m0 + 1.5 * ST + 5, 'Интрогрессия из М в Л', ['γ = 0,1: от вида М', 'получены 10 из каждых', '100 участков'], GOLD]);
