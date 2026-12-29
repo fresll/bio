@@ -6008,7 +6008,7 @@ wrap('s4_t4a',PR4.t4a);wrap('s4_t4b',PR4.t4b);wrap('s4_t4c',PR4.t4c);wrap('s4_a1
   const CARGO = ['secreted', 'cytosolic', 'cytosolic_plus_signal'];
   const parts = { ribo: true, mrna: true, srp: true, srpr: true, sec61: true, spase: true, sig: true };
   let updRef = () => {};
-  const kit = kitMake(K, { parts, title: 't1_k_title', hint: 't1_k_hint', changed: () => updRef(),
+  const kit = kitMake(K, { parts, title: 't1_k_title', hint: 't1_k_hint', changed: () => { segSet('t1_spase', parts.spase === false ? 'no' : 'yes'); updRef(); },   /* пептидаза: переключатель и конструктор — одно состояние */
     slots: [{ id: 'ribo', k: 't1_k_ribo', lock: true }, { id: 'mrna', k: 't1_k_mrna', lock: true }, { id: 'srp', k: 't1_k_srp' }, { id: 'srpr', k: 't1_k_srpr' },
       { id: 'sec61', k: 't1_k_sec61' }, { id: 'spase', k: 't1_k_spase' }, { id: 'sig', k: 't1_k_sig' }] });
   /* показания (07, 3.1: подписи значений дословно); при spase = false — пометка «следствие модели» */
@@ -6032,7 +6032,7 @@ wrap('s4_t4a',PR4.t4a);wrap('s4_t4b',PR4.t4b);wrap('s4_t4c',PR4.t4c);wrap('s4_a1
       B: { ctrl: () => segHTML('t1_cargo', 't1_c_cargo', CARGO.map(v => [v, 't1_c_cargo_' + v]), 'secreted') +
           segHTML('t1_sec61', 't1_c_sec61', [['open', 't1_c_sec61_open'], ['blocked', 't1_c_sec61_blocked']], 'open') +
           segHTML('t1_spase', 't1_c_spase', [['yes', 's4_c_yes'], ['no', 's4_c_no']], 'yes') + `<div id="kit${K}"></div>`,
-        wire: (upd) => { updRef = upd; wire(['t1_cargo', 't1_sec61', 't1_spase'], upd); },
+        wire: (upd) => { updRef = upd; wire(['t1_cargo', 't1_sec61', 't1_spase'], () => { parts.spase = segVal('t1_spase') === 'yes'; upd(); }); },
         model: modelB,
         draw: o => GN.s4_t1b.view([o], t), mask: () => GN.s4_t1b.view([{ cargo: 'secreted', wait: true }], t),
         plan: o => { if (o.wait) return null; const out = GN.s4_t1b.outcome(o); return out.stop == null ? null : planOf(o, out.stop, out.stopKey); },
@@ -6054,7 +6054,7 @@ wrap('s4_t4a',PR4.t4a);wrap('s4_t4b',PR4.t4b);wrap('s4_t4c',PR4.t4c);wrap('s4_a1
       ocStep('t1_inv', { noInfo: ['spase'], pre(S){ setB(S, 'secreted', 'open', 'yes'); S.t1inv = true; }, apply(S){ setB(S, 'secreted', 'open', 'yes'); S.t1inv = true; } }),
     ] });
   function setA(S, mode){ S.pan = 'A'; S.t1inv = false; S.focus = null; segSet('t1_amode', mode); }
-  function setB(S, cargo, sec, sp){ S.pan = 'B'; S.t1inv = false; S.focus = null; kit.set([]); segSet('t1_cargo', cargo); segSet('t1_sec61', sec); segSet('t1_spase', sp); }
+  function setB(S, cargo, sec, sp){ S.pan = 'B'; S.t1inv = false; S.focus = null; kit.set(sp === 'no' ? ['spase'] : []); segSet('t1_cargo', cargo); segSet('t1_sec61', sec); segSet('t1_spase', sp); }
   /* паспорт вкладки над «Задачей» (02, вкладка 1: t1_idea, t1_why, t1_problem; условия t1_cond — блок «Задача» taskFrame) */
   baseIdea(K, 't1');   /* интеграция, С-12: единый вид паспорта вкладки (s5_b0.js) */
   routeLinks({ [K]: 'one-ribosome' });   /* 07, разд. 2: вкладка 1 → #one-ribosome */
