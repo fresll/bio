@@ -4762,10 +4762,10 @@ const nr='M30 338C38 350 44 352 54 352C64 350 70 344 76 334C78 346 78 354 86 360
 s+=`<path d="${nr}" fill="#EAF4FA" stroke="${HD}" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="58" cy="377" rx="15" ry="13" fill="#F3ECF8" stroke="#7D6BA8" stroke-width="2"/>`+net(['M84 370.500H372','M84 376H372','M84 381.500H372'],2.6)+T(226,411,'аксон: нейрофиламенты',{s:14,w:700,c:IE});
 return{h:456,s:hd('Разные клетки — разные белки')+fld(36,424,s)+T(183,445,'Кератиновые сети соединены с контактами клетки',{s:13.6})}};
 const ifm=()=>{const fr=(x,y,a,p)=>`<g transform="translate(${x} ${y}) rotate(${a})">${coil(-19,17,-3,1.7,19,IO,'#E3BC7C',2.2)+coil(-15,21,3,1.7,19,ID,'#B07C3D',2.2)}</g>`+Pd(x+(p||0),y-13,7.2);
-let s=dot(94,160,80,'#EAF4FA')+bil(ring(94,160,80),4.6,4.6,1.8)+`<g transform="translate(-6 0)">`+net(['M28 130C60 122 80 112 118 100C140 94 156 96 170 118','M24 180C54 184 74 206 104 214C132 220 156 206 172 188','M40 110C52 134 50 160 44 200','M150 100C158 130 160 160 158 212','M66 92C62 108 64 116 58 130','M74 230C70 214 72 206 66 194','M120 88C122 100 126 104 136 112','M132 232C130 218 134 210 140 200','M22 158C40 158 48 160 60 160','M140 158C156 160 168 156 178 156'],3.2)+'</g>'+`<ellipse cx="94" cy="160" rx="38" ry="31" fill="#F3ECF8" stroke="#7D6BA8" stroke-width="2.6"/>`+T(94,165,'ядро',{s:14,w:700,c:'#5B4590'});
+let s=dot(94,160,80,'#EAF4FA')+bil(ring(94,160,80),4.6,4.6,1.8)+`<clipPath id="s2ifk"><circle cx="94" cy="160" r="72.6"/></clipPath><g clip-path="url(#s2ifk)"><g transform="translate(-6 0)">`+net(['M28 130C60 122 80 112 118 100C140 94 156 96 170 118','M24 180C54 184 74 206 104 214C132 220 156 206 172 188','M40 110C52 134 50 160 44 200','M150 100C158 130 160 160 158 212','M66 92C62 108 64 116 58 130','M74 230C70 214 72 206 66 194','M120 88C122 100 126 104 136 112','M132 232C130 218 134 210 140 200','M22 158C40 158 48 160 60 160','M140 158C156 160 168 156 178 156'],3.2)+'</g></g>'+`<ellipse cx="94" cy="160" rx="39" ry="32" fill="#F3ECF8" stroke="#7D6BA8" stroke-width="1.8"/><ellipse cx="94" cy="160" rx="35.4" ry="28.4" fill="none" stroke="#7D6BA8" stroke-width="1.8"/>`+T(94,165,'ядро',{s:14,w:700,c:'#5B4590'});
 s+=dot(273,160,80,'#EAF4FA')+bil(ring(273,160,80),4.6,4.6,1.8);
 [[-10,-13],[-10,8],[0,-3],[2,16],[-2,-24],[8,-14],[9,8]].forEach(([dx,dy],i)=>{const x=273+dx*1.2,y=160+dy*1.15;s+=path(`M${f(x-6)} ${f(y-6)}Q${f(x)} ${f(y)} ${f(x-5)} ${f(y+7)}M${f(x+6)} ${f(y-6)}Q${f(x)} ${f(y)} ${f(x+5)} ${f(y+7)}`,'#5B4590',4)});
-s+=[[222,122,-30],[268,104,8],[316,122,36],[216,168,70,8],[324,168,-66,-8],[234,206,30],[304,208,-24],[269,222,4]].map(a=>fr(a[0]+5,...a.slice(1))).join('');
+s+=[[222,122,-30],[268,104,8],[316,122,36],[216,168,70,8],[324,168,-66,-8],[234,206,30],[304,208,-24],[269,222,4]].map(a=>fr(273+(a[0]+3-273)*.9,160+(a[1]-160)*.9,...a.slice(2))).join('');
 s+=T(94,270,'между делениями',{s:14,w:700})+T(273,270,'деление клетки',{s:14,w:700})+T(94,288,'сеть филаментов',{s:13.6,c:MUT})+T(273,288,'комплексы с фосфатом',{s:13.6,c:MUT});
 return{h:354,s:hd('Перестройка сети при делении')+fld(36,300,s)+ft(322,'Фосфорилирование белков филаментов','может способствовать разборке сети')}};
 return{actin,tube,cross,pfil,ifa,ifc,ifm,_:{bsm,T,rng,dot,path,box,ar,grad,B,C,INK,MUT,LN,GD,CY,f,cl,S,L,op,mix,sm,sh,hd,ft,fld,bil,ring,sg,bg,Pd,cut,ld,acts,actA,mono,paint,back,nT,coil,net,des,rope,tailq,headq,dimer,TL,IO,ID,IE,CR,cross,cut_:cut,PF,DTH,RT,ML,RS,TA,TB,TE,YL,KD,KL,KE,DY,DY2,DYE,AC,AC2,ACM,ACP,ACE,ARP,HD,PG}}})();
@@ -4791,7 +4791,7 @@ Q.P.forEach(p=>{const th=p.j*DTH;chain(m,t,p).forEach(([a,r,fi,q,i])=>{const c=m
 const tipOf=p=>{const c=chain(m,t,p);return c[c.length-1]};
 Q.fly.forEach(({e,i,u})=>{if(u<=0&&i>Q.fly[0].i+4)return;const p=Q.P[e.j+6],c=tipOf(p),th=e.j*DTH,o=OFF(e.j),s=S(u,0,1),r0=rng(i*7+3),a0=66+r0()*8,rr=c[1]+(e.j<0?1:1)*(8+r0()*10),aa=c[0]+ML*Math.cos(c[2]),ra=c[1]+ML*Math.sin(c[2]);[0,1].forEach(q=>{const a1=aa+q*ML*Math.cos(c[2]+.1),r1=ra+q*ML*Math.sin(c[2]+.1),g=mono(q?'be':'al',L(a0+q*ML,a1,s),L(rr,r1,s),L(.5,c[2]+.08,s),th,V,X0,Y0,k);g.c=mix(me(q,1),back(me(q,1),g.Z),s);if(q)g.e=GD;M.push(g)})});
 /* уходящие димеры ГДФ-тубулина */
-Q.off.forEach(({j,idx,u,e})=>{if(u>=1)return;const th=j*DTH,p={j,n:idx+1,len:idx+1},c=chain(m,Math.min(1,e.t),p).slice(-2);const g=u*u*.4+u*.6;c.forEach(([a,r,fi,q])=>{const w=mono(q?'be':'al',a+g*26,r+g*46,fi+g*1.6,th,V,X0,Y0,k);w.c=mix(back(me(q,0),w.Z),me(q,0),cl(u*4));if(w.y<290)M.push(w)})});
+Q.off.forEach(({j,idx,u,e})=>{if(u>=1)return;const th=j*DTH,p={j,n:idx+1,len:idx+1},c=chain(m,Math.min(1,e.t),p).slice(-2);const g=u*u*.4+u*.6;const W=c.map(([a,r,fi,q])=>{const w=mono(q?'be':'al',a+g*26,r+g*46,fi+g*1.6,th,V,X0,Y0,k);w.c=mix(back(me(q,0),w.Z),me(q,0),cl(u*4));return w});/* димер уходит целиком: обе субъединицы видны или обе скрыты */if(W.every(w=>w.y<294))M.push(...W)});
 const capn=Q.P.reduce((a,p)=>{let n=0;for(let i=p.n-1;i>=0&&gtp(m,t,p.j,i,p.n);i--)n++;return a+n},0)/13;const mean=Q.P.reduce((a,p)=>a+p.len,0)/13;return{s:paint(M),capn,mean,X0,k,V,Y0}};
 const GC={};const lenc=m=>GC[m]||(GC[m]=[...Array(61)].map((_,i)=>stt(m,i/60).P.reduce((a,p)=>a+p.len,0)/13));
 const plus=(m,t)=>{const v=plusv(m,t),x=v.X0+v.mean*D*v.k*Math.cos(v.V)+0,ph=m==='grow'?0:m==='nohydro'?3:t<.26?0:t<.42?4:t<.53?1:2;
@@ -4855,7 +4855,7 @@ const F=[[108,76,-1],[98,248,1],[36,250,1],[40,78,-1]],si=n0+c,sd=q=>GEO.act[(n0
 F.forEach(([fx,fy],i)=>{const q=ord.indexOf(i);if(q<c||(q===c&&u>=.74))return;const now=q===c,w1=now?S(u,.34,.56):0,w2=now?S(u,.56,.735):0,wx=fx+3*Math.sin(t*40+i*2),wy=fy+3*Math.cos(t*34+i),tx=x0+si*RS*k,wyy=y+(fy<y?-1:1)*75;const gg=GEO.act[(n0+q)%27];s+=sh(gg.p,L(L(wx,tx+2,w1),tx,w2),L(L(wy,wyy,w1),y,w2),k,AC,hl&&now?INK:ACE,hl&&now?2.6:1.1,{a:(1-w1)*(i%2?70:-60)})});
 s+=bil([[mx,30],[mx,322]],half-3.1,7.4,3.1);
 s+=T(6,306,'цитоплазма',{a:'start',s:13.6,w:700,c:CY})+T(359,58,'снаружи',{a:'end',s:13.6,w:700,c:'#2C6A93'});
-if(o>.9&&u<.5)s+=cut(tip(n0+c)+1,mx-half,y+52,INK)+T(mx-half-3,y+76,'зазор',{a:'end',s:14,w:700});
+if(o>.45&&u<.37)s+=cut(tip(n0+c)+1,mx-half,y+52,INK)+T(mx-half-3,y+76,'зазор',{a:'end',s:14,w:700});
 if(mx-m0>15)s+=T(m0-7,296,'исходное',{s:13.4,c:MUT,a:'end'})+T(m0-7,312,'положение',{s:13.4,c:MUT,a:'end'});s+=sg(16,y-58,'-',ACE);if(u<.36||u>.74||t>=1)s+=T(tip(n)-30,y-52,'плюс-конец',{s:13.6,w:700,c:ACE,a:'end'})+ld(`M${f(tip(n)-27)} ${y-55}L${f(tip(n)-10)} ${y-26}`,ACE);
 const h=t>=1?['Мембрана выдвинулась','Силу создаёт само присоединение','субъединиц АТФ-актина']:u<.14?['Плюс-конец у мембраны','Мембрана колеблется из-за теплового','движения молекул']:u<.36?['Открылся зазор','Тепловое колебание сместило мембрану','от конца филамента']:u<.74?['Субъединица входит в зазор','АТФ-актин присоединяется','к плюс-концу']:['Субъединица встроена','Встроенная субъединица препятствует','возвращению мембраны'];
 return{h:374,s:hd(h[0])+fld(36,320,s)+ft(343,h[1],h[2])}};
@@ -4901,7 +4901,7 @@ const Q=P.map(([x,y])=>{const a=Math.atan2(y-186,x-222),d=Math.hypot(y-186,x-222
 s+=net(['M90 118C120 124 140 140 154 164','M90 250C118 244 140 226 154 206','M154 164C140 176 140 194 154 206','M92 120C126 108 170 120 186 148','M92 248C126 262 168 252 186 222'],3.4)+net(['M80 118C50 112 24 122 2 110','M80 250C50 256 24 242 2 256'],3.4);
 s+=des(85,119,22,8)+des(85,249,22,8)+nuc(182,185,38,33,{l:'ядро'});
 [[262,86],[312,112],[312,160],[308,214],[300,266],[246,288],[168,286],[186,88]].forEach(([x,y])=>{const a=Math.atan2(y-168,x-240);s+=mt(240+9*Math.cos(a),168+9*Math.sin(a),x-9*Math.cos(a),y-9*Math.sin(a),{w:4})+pm(x,y,'+',TE,6)});
-s+=lam(343,[150,182,212],15,2.4)+cen(240,168,.95)+pm(222,150,'-',TE,6);
+s+=lam(337,[150,182,212],15,2.4)+cen(240,168,.95)+pm(222,150,'-',TE,6);
 s+=T(35,146,'соседняя',{s:13.4,c:MUT})+T(35,162,'клетка',{s:13.4,c:MUT});
 s+=lb(352,334,'ламеллиподия',338,232,{x:324,y:322,a:'end'})+lb(120,334,'центросома',236,182,{x:160,y:322})+lb(8,334,'десмосомы',86,264,{x:40,y:322})+lb(108,54,'кортекс',158,80,{x:136,y:58});
 return{h:408,s:hd('Эпителиальная клетка на краю слоя')+fld(36,350,s)+ft(374,'Актин — у мембраны, микротрубочки — от','центросомы, промежуточные — у ядра и контактов')}}
@@ -5001,7 +5001,7 @@ const axs=(x,y,w,h,xm,ym,xt,yt,xl,yl)=>{const x_=v=>x+v/xm*w,y_=v=>y+h-v/ym*h;le
 
 /* ---------- 2·8 ---------- */
 const kin8=v=>{if(v==='seed'){let s='';const r=rng(4);[[8,'без затравки'],[188,'с кольцом γ-TuRC']].forEach(([x,l],w)=>{s+=box(x,58,170,196,14,'#EAF4FA','#9DB0C0',1.6)+T(x+85,276,l,{s:14.2,w:700});for(let i=0;i<10;i++){const a=(w?[[28,28],[72,22],[140,30],[26,74],[146,78],[26,118],[146,124],[26,164],[146,168],[112,22]]:[[28,28],[76,40],[140,30],[36,84],[136,84],[86,92],[142,134],[30,140],[84,150],[126,172]])[i];s+=dim(x+a[0],58+a[1],3.1,r()*360,1)}
-if(w){s+=`<g transform="translate(${x+85} 210) rotate(-90)">${side(0,0,4,2.7,{cap:1})}</g>`+sh(GEO.turc.side,x+85,222,2.7,'#A9D3CA','#0E4F44',1.4)+GEO.turc.gs.slice().sort((a,b)=>a.z-b.z).map(g=>sh(g.p,x+85,222,2.7,g.z>0?ARP:'#5FAF9F','#0E4F44',.8)).join('')+pm(x+85,102,'+')}});
+if(w){s+=`<g transform="translate(${x+85} 196) rotate(-90)">${side(0,0,3,2.7,{cap:1})}</g>`+sh(GEO.turc.side,x+85,208,2.7,'#A9D3CA','#0E4F44',1.4)+GEO.turc.gs.slice().sort((a,b)=>a.z-b.z).map(g=>sh(g.p,x+85,208,2.7,g.z>0?ARP:'#5FAF9F','#0E4F44',.8)).join('')+pm(x+85,108,'+')}});
 return{h:352,s:hd('Концентрация тубулина одна и та же')+fld(36,296,s)+ft(320,'При одинаковой концентрации тубулина','γ-TuRC ускоряет нуклеацию микротрубочки')}}
 const hi=v>1,A=axs(52,64,296,170,2.4,2.4,[],[],'концентрация свободных субъединиц','скорость');let s=A.s+path(`M${A.x_(0)} ${A.y_(0)}L${A.x_(2.4)} ${A.y_(2.4)}`,B,3.4)+path(`M${A.x_(0)} ${A.y_(1)}H${A.x_(2.4)}`,CR,3.4)+T(A.x_(1.62),A.y_(2.02),'присоединение',{s:14,w:700,c:B,a:'end'})+T(A.x_(hi?.06:2.36),A.y_(1)-8,'отделение',{s:14,w:700,c:ACE,a:hi?'start':'end'});
 s+=path(`M${A.x_(1)} ${A.y_(1)}V${A.y_(0)}`,MUT,1.4,'stroke-dasharray="4 4"')+dot(A.x_(1),A.y_(1),5,INK)+T(A.x_(1)+8,A.y_(.42),'критическая',{a:'start',s:13.6})+T(A.x_(1)+8,A.y_(.42)+17,'концентрация',{a:'start',s:13.6});
@@ -5103,7 +5103,7 @@ return`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)}) scale(${o.fl?-1:
 const strip=(y,k,n,x0)=>{const i='st'+Math.random().toString(36).slice(2,8);return`<clipPath id="${i}"><rect x="2" y="${y-1}" width="362" height="25"/></clipPath><g clip-path="url(#${i})">${mtrow(k,x0,y,n)}</g>`};
 const two=(x,y,k,o={})=>{const h=(d,c)=>sh(HP,x+d*k,y+2.75*k+2,k,c,KE,1.4),cy=y-7.2*k,lean=o.lean||0;return path(`M${f(x-2)} ${f(cy)}L${f(x-2+lean)} ${f(cy-6*k)}M${f(x+2)} ${f(cy)}L${f(x+2+lean)} ${f(cy-6*k)}`,KE,2.6)+path(`M${x} ${f(cy)}L${f(x-3.4*k)} ${f(y-3*k)}M${x} ${f(cy)}L${f(x+4.4*k)} ${f(y-3*k)}`,KE,3)+h(-ML,KD)+h(ML,KL)};
 const fam=m=>{
-if(m==='actin'){const k=4.6;let s='';[[128,'m2','миозин II','к плюс-концу',1],[262,'m6','миозин VI','к минус-концу',-1]].forEach(([y,q,n,d,e])=>{const g=GEO[q],x=e>0?120:206;const bs=[g.p];s+=path(`M${f(x+(q==='m2'?9.5:5)*k)} ${f(y-(q==='m2'?14:9)*k)}l${q==='m2'?10:4} -14`,KE,4)+acts(30,y,k,0,25,i=>i%2?AC:AC2,{w:.8})+sh(g.p,x,y,k,q==='m2'?KD:KL,KE,1.6)+pm(16,y,'-',ACE)+pm(351,y,'+',ACE)+T(e>0?200:20,y-52,n,{a:'start',s:14.6,w:700,c:KE})+T(e>0?200:20,y-34,d,{a:'start',s:13.6,c:MUT})+(e>0?ar(300,y-40,346,y-40,INK,2.6):ar(172,y-40,126,y-40,INK,2.6))});
+if(m==='actin'){const k=4.6;let s='';[[128,'m2','миозин II','к плюс-концу',1],[262,'m6','миозин VI','к минус-концу',-1]].forEach(([y,q,n,d,e])=>{const g=GEO[q],x=e>0?120:206;const bs=[g.p];s+=path(`M${f(x+(q==='m2'?9.5:4.2)*k)} ${f(y-(q==='m2'?14:8.6)*k)}l${q==='m2'?'10 -14':'-20 -13'}`,KE,4.4)+acts(30,y,k,0,25,i=>i%2?AC:AC2,{w:.8})+sh(g.p,x,y,k,q==='m2'?KD:KL,KE,1.6)+pm(16,y,'-',ACE)+pm(351,y,'+',ACE)+T(e>0?200:20,y-52,n,{a:'start',s:14.6,w:700,c:KE})+T(e>0?200:20,y-34,d,{a:'start',s:13.6,c:MUT})+(e>0?ar(300,y-40,346,y-40,INK,2.6):ar(172,y-40,126,y-40,INK,2.6))});
 return{h:366,s:hd('Моторные белки актина')+fld(36,310,s)+ft(334,'Большинство миозинов — к плюс-концу,','миозин VI — к минус-концу')}}
 const F=m==='flip',k=3.7,n=13;const G=s=>F?`<g transform="translate(366 0) scale(-1 1)">${s}</g>`:s,fx=x=>F?366-x:x;let s='',t='';
 const R=[[104,'кинезин-1','к плюс-концу',1],[196,'кинезин-14','к минус-концу',-1],[288,'динеин','к минус-концу',-1],[380,'кинезин-13','разбирает конец',0]];
@@ -5129,14 +5129,14 @@ if(m==='axon'){const P=cr([[26,88],[54,122],[74,118],[80,92],[100,90],[104,126],
 s+=T(72,282-226,'тело нейрона',{s:13.6,w:600})+T(216,130,'аксон',{s:13.6,w:600})+T(356,122,'окончание',{a:'end',s:13.6,w:600});
 return{h:430,s:hd('Аксон: плюс-концы — к окончанию')+fld(36,374,s)+ft(398,'Кинезин-1 переносит груз к окончанию','аксона, динеин — к телу нейрона')}}
 if(m==='epi'){s+=cell([[108,66],[262,66],[262,316],[108,316],[108,66]])+nuc(186,266,34,26,{l:'ядро'});[136,238].forEach(x=>s+=mt(x,90,x,296,{w:7})+tr(x,86,6)+pm(x,304,'+',TE,6));[164,186,208].forEach(x=>s+=mt(x,90,x,138,{w:4.4})+tr(x,86,5)+pm(x,146,'+',TE,5.6));
-s+=pm(92,86,'-')+mot(132,182,90,'k',{k:2,r:9}).replace('scale(1 1)','scale(1 1)')+mot(242,203,90,'d',{k:2.5,r:9,up:-1});
+s+=pm(122,86,'-',TE,5)+mot(132,182,90,'k',{k:2,r:9}).replace('scale(1 1)','scale(1 1)')+mot(242,203,90,'d',{k:2.5,r:9,up:-1});
 s+=arr(74,150,90,40)+arr(318,212,-90,40)+T(58,212,'кинезин-1',{s:13.8,w:700,c:KE})+T(58,229,'к базальной',{s:13.4,c:MUT})+T(318,234,'динеин',{s:13.8,w:700,c:DYE})+T(318,251,'к апикальной',{s:13.4,c:MUT})+T(186,56,'апикальная сторона',{s:13.8,w:700})+T(186,342,'базальная сторона',{s:13.8,w:700});
 return{h:408,s:hd('Поляризованная эпителиальная клетка')+fld(36,354,s)+ft(378,'Кинезин-1 переносит груз к базальной','стороне, динеин — к апикальной')}}
 /* дендрит: 10 микротрубочек, половина в каждой ориентации */
-s+=cell([[-10,64],[40,66],[64,84],[90,92],[330,96],[352,110],[356,200],[352,296],[330,310],[90,314],[64,322],[40,336],[-10,338]].concat([[-10,64]]))+nuc(26,200,30,28);const YY=[106,121,161,176,191,206,221,261,276,291];
+s+=cell([[-10,64],[40,66],[64,84],[90,92],[330,96],[352,110],[356,200],[352,296],[330,310],[90,314],[64,322],[40,336],[-10,338]].concat([[-10,64]]))+nuc(26,200,30,28);const YY=[111,125,167,181,195,209,223,264,278,292];
 for(let i=0;i<10;i++){const y=YY[i],o=i%2===0;s+=mt(98,y,322,y,{w:4.6})+pm(332,y,o?'+':'-',TE,5.6)+pm(88,y,o?'-':'+',TE,5.6)}
 s=s+T(34,54,'тело нейрона',{a:'start',s:13.6,w:600}).replace('x="34"','x="10"')+T(210,82,'дендрит',{s:13.6,w:600});
-s+=`<g>${mot(150,YY[2]-2.5,0,'k',{k:1.7,r:7})}</g>`+arr(176,141,0,40)+mot(262,YY[7]-2.5,0,'k',{k:1.7,r:7,fl:1})+arr(236,241,180,40);
+s+=`<g>${mot(150,YY[2]-2.5,0,'k',{k:1.7,r:6})}</g>`+arr(176,146,0,40)+mot(262,YY[7]-2.5,0,'k',{k:1.7,r:6,fl:1})+arr(236,243,180,40);
 return{h:430,s:hd('Дендрит: смешанная ориентация')+fld(36,352,s)+T(183,376,'пять плюс-концов к концу дендрита, пять — к телу',{s:13.4,c:MUT})+ft(400,'Кинезин-1 движется к плюс-концу: в одну','сторону или в другую — по ориентации пути')}};
 
 /* ---------- 2·19 ---------- */
@@ -5194,7 +5194,7 @@ const cyc=(m,t)=>{const k=8,y=112,capd=m==='capped',noc=m==='nocofilin',N0=11;
 const add=capd?[]:noc?[.06,.3,.54]:[.04,.24,.44,.64,.84],rem=noc?[.62]:capd?[.05,.27,.49,.71]:[.12,.32,.52,.72,.92],dA=.12,dR=.14;
 const na=add.filter(e=>t>=e+dA-1e-9).length,nr=rem.filter(e=>t>=e-1e-9).length;
 const shf=add.reduce((a,e)=>a+S(t,e,e+dA),0),x0=62;/* индекс i: 0…N0-1 в начале; новые — N0, N0+1… */
-const x1=noc?30:x0,ix=i=>x1+(i-(noc?.12:1)*shf)*RS*k,top=N0+na;let s='';
+const x1=noc?41:x0,ix=i=>x1+(i-(noc?.12:1)*shf)*RS*k,top=N0+na;let s='';
 const old=capd?Math.floor(t*6+1e-9):0,col=i=>{const a=top-1-i+old;return a<3?AC:a<5?ACM:ACP};
 const Q=[];for(let i=nr;i<top;i++)Q.push([GEO.act[((i%27)+27)%27].z,i]);Q.sort((a,b)=>a[0]-b[0]);
 /* кофилин на старом участке */
@@ -5223,17 +5223,20 @@ const H=capd?['Плюс-конец закрыт','Рост плюс-конца �
 return{h:408,s:hd(H[0])+fld(36,314,s)+T(14,337,`в филаменте ${F}`,{a:'start',s:14,w:700})+T(352,337,`свободных ${P}`,{a:'end',s:14,w:700})+ft(367,H[1],H[2]),F,P}};
 
 /* ---------- 2·24: 100 точек — 100 единиц актина модели OC.s4 ---------- */
-let PT=null;const pts=()=>{if(PT)return PT;const q=[];/* узор ветвей, неподвижный относительно подложки */const A=35*Math.PI/180,c=Math.cos(A),n=Math.sin(A);for(let M=-6;M<9;M++){for(let i=0;i<60;i++){const d=i*8.2,x=-170+(M*37+400)%10*.67+d*c,y=330+M*44-d*n;q.push([x,y]);if(i%7===3)for(let j=1;j<4;j++)q.push([x+j*8.2*c,y+j*8.2*n])}}return PT=q};
+/* сеть края: узор неподвижен относительно подложки; на 1 у.е.д. хода края модель даёт 10 субъединиц, и столько же точек узора помещается на этом ходе (NPX), поэтому сеть прирастает только у мембраны и укорачивается только сзади. Ветвь стоит за своей точкой отхода: отдельно от филамента её точек нет. [x, y, ветвление, ключ] */
+const NPX=6.68,NE0=146;let PT=null;const pts=()=>{if(PT)return PT;const q=[],A=35*Math.PI/180,c=Math.cos(A),n=Math.sin(A);for(let M=-8;M<16;M++)for(let i=0;i<80;i++){const d=i*8.2,x=-170+((M*37+400)%10)*.67+d*c,y=330+M*34-d*n,b=(i+M*2+64)%5===3;q.push([x,y,b?1:0,x,y]);if(b)for(let j=1;j<3;j++)q.push([x+j*8.2*c,y+j*8.2*n,0,x-j*.01,y])}return PT=q};
+const netAt=(ex,nF,ya,yb,bk=0)=>pts().map(([x,y,a,k,yk])=>[x+150-bk,y,a,k+150-bk,yk]).filter(p=>p[0]<=ex-10&&p[1]>ya&&p[1]<yb&&p[4]>ya&&p[4]<yb).sort((p,q)=>q[3]-p[3]).slice(0,nF);
+/* нуклеотид в субъединице зависит от времени после её встраивания, а не от расстояния до края: S — сколько собрано к каждому шагу (asm), T — текущий шаг */const asm=R=>{let a=0;return R.map((r,i)=>i?(a+=R[i-1].Jpol*.1):0)};const aged=(S,T)=>d=>{const i0=Math.min(S.length-2,Math.floor(T)),s=S[i0]+(S[i0+1]-S[i0])*(T-i0)-Math.max(0,d-10)/NPX;let b;if(s<=0)b=s/.75;else{let i=0;while(i<S.length-2&&S[i+1]<s)i++;b=i+(s-S[i])/Math.max(1e-6,S[i+1]-S[i])}const a=T-b;return a<2.2?AC:a<5.4?ACM:ACP};
 const FREE=(()=>{const r=rng(77),o=[];let g=0;while(o.length<100&&g++<9000){const p=[14+r()*318,60+r()*196];if(o.every(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>11))o.push(p)}return o})();
 const CAND=(()=>{const r=rng(77),o=[];for(let i=0;i<2600;i++)o.push([10+r()*330,54+r()*210]);return o})();
 /* места свободных субъединиц: порядок постоянный, поле — от левого края до мембраны; недостающие добираются с меньшим шагом */
 const freeAt=(n,ex,net,y0=36,Z=1)=>{const o=[];for(const[d,e]of[[10.6,9.2],[9.4,8.8],[8.8,8.6],[8.6,7.6]]){for(const[x,y_]of CAND){if(o.length>=n)return o;const y=y0+(y_-36)*Z;if(x>ex-9||o.some(q=>Math.abs(q[0]-x)<d&&Math.hypot(q[0]-x,q[1]-y)<d)||net.some(q=>Math.abs(q[0]-x)<e&&Math.hypot(q[0]-x,q[1]-y)<e))continue;o.push([x,y])}}return o};
-const upd=(a,t)=>{const R=OC.s4o(Object.assign({},a,{T:20})),tt=t*20,i=Math.min(19,Math.floor(tt+1e-9)),u=t>=1?1:tt-i,v=q=>t>=1?R[20][q]:L(R[i][q],R[i+1][q],u),G=v('G'),F=v('F'),Xx=v('X'),J=v('Jpol'),nF=Math.round(F),nG=100-nF,E0=184,px=4.7,ex=E0+Xx*px;
+const upd=(a,t)=>{const R=OC.s4o(Object.assign({},a,{T:20})),tt=t*20,i=Math.min(19,Math.floor(tt+1e-9)),u=t>=1?1:tt-i,v=q=>t>=1?R[20][q]:L(R[i][q],R[i+1][q],u),G=v('G'),F=v('F'),Xx=v('X'),J=v('Jpol'),nF=Math.round(F),nG=100-nF,E0=NE0,px=NPX,ex=E0+Xx*px;
 let s=`<rect x="${f(ex+12)}" y="36" width="370" height="240" fill="#E4F1F9"/>`+path(`M${E0+12} 44V268`,MUT,1.5,'stroke-dasharray="5 5"');
-const fN=pts().filter(([x,y])=>x+150<=ex-7.5&&y>52&&y<262).map(([x,y])=>[x+150,y]).sort((p,q)=>q[0]-p[0]).slice(0,nF);
-const dmax=fN.length?ex-fN[fN.length-1][0]:0;
+const fN=netAt(ex,nF,34,278);
+const dmax=fN.length?ex-Math.min(...fN.map(p=>p[0])):0,ag=aged(asm(R),tt);
 const free=freeAt(nG,ex,fN);
-s+=fN.map(([x,y])=>{const d=ex-x;return dot(x,y,4.3,d<34?AC:d<70?ACM:ACP,`stroke="${ACE}" stroke-width=".8"`)}).join('');
+s+=fN.map(([x,y])=>{return dot(x,y,4.3,ag(ex-x),`stroke="${ACE}" stroke-width=".8"`)}).join('');
 let fr=free.slice(0,nG);s+=fr.map(([x,y])=>dot(x,y,4.3,AC,'stroke="#fff" stroke-width="1"')).join('');
 s+=bil([[ex+6,30],[ex+6,282]],9,6.4,2.6);
 const cofs=a.kd>0;if(cofs)for(let j=0;j<4;j++)s+=`<ellipse cx="${f(ex-dmax-12+(j%2)*10)}" cy="${84+j*48}" rx="8" ry="5.6" fill="${COF}" stroke="#4F5A1C" stroke-width="1.2" transform="rotate(${-30+j*20} ${f(ex-dmax-12+(j%2)*10)} ${84+j*48})"/>`;
@@ -5321,7 +5324,7 @@ let s=T(cX[0],52,'окраска',{s:13.4,w:700})+T(cX[0],68,'микротруб
 HY.forEach((h,i)=>{const nmz=h.map(c=>NMs[c]).join(' + '),W=nmz.length>44;s+=path(`M8 ${y}H358`,'#C9D6E0',1.2);const h2=h.slice(0,2).map(c=>NMs[c]).join(' + ');const A=!W?[nmz]:h.length<3?[NMs[h[0]]+' +',NMs[h[1]]]:h2.length<42?[h2+' +',NMs[h[2]]]:(h.slice(1).map(c=>NMs[c]).join(' + ').length<46?[NMs[h[0]]+' +',h.slice(1).map(c=>NMs[c]).join(' + ')]:h.map((c,q)=>NMs[c]+(q<2?' +':'')));A.forEach((t,j)=>s+=T(14,y+19+j*17,(j?'':(i+1)+'. ')+t,{a:'start',s:13.4,c:MUT}));const y2=y+19+A.length*17+3;let two=0;MS.forEach((q,j)=>{const v=OC.measure(q,h),ab=!/norm/.test(v);V[v].forEach((t,z)=>{s+=T(cX[j],y2+z*16,t,{s:13.8,w:700,c:ab?ACE:TE});two=Math.max(two,z)})});y=y2+two*16+12});
 s+=path(`M8 ${y}H358`,'#C9D6E0',1.2);
 return{h:y+58,s:hd('Три измерения различают все наборы')+s+ft(y+24,'Сочетания результатов не повторяются;','ПФ — промежуточные филаменты')}};
-return{freeAt,cyc,upd,bun,mig,reg,grf,fin}})();
+return{freeAt,netAt,aged,asm,NPX,NE0,cyc,upd,bun,mig,reg,grf,fin}})();
 
 /* ---------- практикум: те же детали, вызов GN.s2_*.view(args, t) ---------- */
 const S2P=(()=>{const X=S2N._,{T,rng,dot,path,box,ar,B,INK,MUT,LN,GD,CY,f,cl,S,L,op,mix,sm,sh,hd,ft,fld,bil,ring,sg,bg,cut,ld,acts,mono,paint,back,PF,DTH,RT,ML,RS,TA,TB,TE,KD,KL,KE,DY,DY2,DYE,AC,AC2,ACM,ACP,ACE,ARP,HD,CR,net,des,rope,dimer,IO,ID,IE,PG:G}=X,{NV,NVE,NF,cr,pl,cell,mt,pm,nuc,cen,tr,act,lam,lb,gol}=S2C._,{axs,nm,dim}=S2D._,{fil,ves,plusv,lenc}=S2M._,{mot,vs,vs0,arr}=S2K._;
@@ -5365,14 +5368,14 @@ const P=cr([[100,96],[150,74],[214,72],[268,88],[300+p*.7,132],[310+p,176],[310+
 const nb=(y0,y1)=>G('nbr',cell(cr([[-14,y0+8],[36+dx,y0],[73+dx,y0+4],[80+dx,(y0+y1)/2],[73+dx,y1-4],[36+dx,y1],[-14,y1-8]])));let s=nb(60,175)+nb(193,308)+cell(P);
 if(o.base)s+=`<path d="${pl(cr([[268,88],[300,132],[310,176],[310,206],[298,250],[264,290]],0))}" fill="none" stroke="${MUT}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
 if(nets){const cx=206,cy=186;const Q=P.map(([x,y])=>{const u=Math.atan2(y-cy,x-cx),d=Math.hypot(y-cy,x-cx)-11;return[cx+d*Math.cos(u),cy+d*Math.sin(u)]});
-let A='';if(few==='A'){[[4,13],[30,38],[55,62],[78,84]].forEach(([i,j])=>A+=act(Q.slice(i,j),2.6));A+=lam(301+p,[196],13,2.2)}else A=act(Q,3)+lam(302+p,[150,180,210],15,2.4);s+=opq(a.A,A);
+let A='';if(few==='A'){[[4,13],[30,38],[55,62],[78,84]].forEach(([i,j])=>A+=act(Q.slice(i,j),2.6));A+=lam(296+p,[196],13,2.2)}else A=act(Q,3)+lam(296+p,[150,180,210],15,2.4);s+=opq(a.A,A);
 const F=few==='I'?['M94 118C122 122 136 140 148 164','M94 250C122 244 134 226 148 208']:['M94 118C122 124 138 140 150 162','M94 250C122 244 138 226 150 208','M150 162C138 176 138 194 150 208','M96 120C128 108 166 120 180 148','M96 248C128 262 164 252 180 222'];
 s+=opq(a.I,net(F,3.2)+(few==='I'?'':net([`M${84+dx} 118C52 112 24 122 2 110`,`M${84+dx} 250C52 256 24 242 2 256`],3.2)))}
 s+=des(88,119,22,8)+des(88,249,22,8);
 if(o.tear){const z=[[118,58],[112,82],[122,104],[111,128],[121,152],[111,176],[121,200],[111,224],[121,248],[112,272],[118,296],[114,314]],R=z.map(([x,y],i)=>[x+13+(i%2?3:-1),y]);s+=G('tear',`<path d="M112 58C122 92 104 124 113 160S106 236 114 318H132C122 270 136 226 128 184S138 100 129 58Z" fill="#FBF5E6"/>`+T(140,54,'разрыв клетки',{a:'start',s:14,w:700,c:ACE})+path('M136 50Q121 52 120 78',ACE,1.4))}
 s+=nuc(178,186,37,32,{l:'ядро'});
 if(nets){const E=[[252,92],[290,122],[296,226],[262,276],[212,288],[154,286],[180,86],[222,84]],K=few==='M'?[0,3,5]:[0,1,2,3,4,5,6,7];let M='';K.forEach(i=>{const[x,y]=E[i],u=Math.atan2(y-168,x-232);M+=mt(232+9*Math.cos(u),168+9*Math.sin(u),x-8*Math.cos(u),y-8*Math.sin(u),{w:4})+pm(x,y,'+',TE,5.6)});s+=opq(a.M,M)}
-s+=cen(232,168,.95)+(nets?pm(214,146,'-',TE,5.6):'');
+s+=cen(232,168,.95)+(nets?pm(few==='M'?225:214,few==='M'?139:146,'-',TE,5.6):'');
 /* груз — лизосома на микротрубочке к правому краю */
 if(o.cargo!=null){const x0=246,y0=172,x1=292,y1=188,u=o.cargo;if(nets&&few!=='M')s+=opq(a.M,mt(241,171,x1,y1,{w:4})+pm(x1+4,y1+2,'+',TE,5.6));s+=G('lyso',vs0(L(x0+8,x1-12,u),L(y0+22,y1-17,u),11))+(o.go?ar(272,204,298,212,INK,2.4):'')}
 else s+=G('lyso',vs0(236,246,8.5));
@@ -5464,24 +5467,24 @@ const R=[['кинезин-1',KE,'к периферии',ang(g1)],['динеин'
 return out(390,hd(o.wait?'В. До истощения АТФ':low?'В. АТФ истощён':'В. АТФ в норме')+fld(36,316,s)+q)};
 
 /* ---------- вкладка 4 ---------- */
-let PT=null;const pts=()=>{if(PT)return PT;const q=[],A=35*Math.PI/180,c=Math.cos(A),n=Math.sin(A);for(let M=-6;M<9;M++)for(let i=0;i<60;i++){const d=i*8.2,x=-20+(M*37+400)%10*.67+d*c,y=330+M*44-d*n;q.push([x,y,0]);if(i%7===3){q[q.length-1][2]=1;for(let j=1;j<4;j++)q.push([x+j*8.2*c,y+j*8.2*n,0])}}return PT=q};
+const{netAt,aged,asm,NPX,NE0}=S2A;
 /* поле края: G и F — из модели; ex — край; bk — смещение сети назад */
 const edge=(o)=>{const{G:g,F:F_,ex,E0,y0=36,y1=276,bk=0,kd,stg}=o,nF=Math.round(F_),nG=100-nF,ya=y0+16,yb=y1-14,Z=(y1-y0)/240;
 let s=`<rect x="${f(ex+12)}" y="${y0}" width="370" height="${y1-y0}" fill="#E4F1F9"/>`+path(`M${E0+12} ${y0+8}V${y1-8}`,MUT,1.5,'stroke-dasharray="5 5"');
-const fN=pts().map(([x,y,a])=>[x-bk,y,a]).filter(([x,y])=>x<=ex-7.5&&y>ya&&y<yb).sort((p,q)=>q[0]-p[0]).slice(0,nF),dm=fN.length?ex-fN[fN.length-1][0]:0;
+const fN=netAt(ex,nF,y0-2,y1+2,bk),dm=fN.length?ex-Math.min(...fN.map(p=>p[0])):0,ag=aged(o.asm,o.T);
 const free=S2A.freeAt(nG,ex,fN,y0,Z);
-s+=G('actin',fN.map(([x,y,a])=>{const d=ex-x;return dot(x,y,4.3,d<34?AC:d<70?ACM:ACP,`stroke="${ACE}" stroke-width=".8"`)}).join(''))+G('arp',fN.filter(q=>q[2]&&q[0]>ex-dm+8).map(([x,y])=>dot(x+2,y+3.6,4.6,ARP,'stroke="#0E4F44" stroke-width="1"')).join(''));
+s+=G('actin',fN.map(([x,y,a])=>{const d=ex-x;return dot(x,y,4.3,ag(d),`stroke="${ACE}" stroke-width=".8"`)}).join(''))+G('arp',fN.filter(q=>q[2]&&q[0]>ex-dm+8).map(([x,y])=>dot(x+2,y+3.6,4.6,ARP,'stroke="#0E4F44" stroke-width="1"')).join(''));
 const od=kd>0?free.slice().sort((p,q)=>Math.hypot(p[0]-(ex-dm),(p[1]-(y0+y1)/2)*.4)-Math.hypot(q[0]-(ex-dm),(q[1]-(y0+y1)/2)*.4)).slice(0,Math.min(4,free.length)):[];
 s+=G('gatp',free.filter(p=>!od.includes(p)).map(([x,y])=>dot(x,y,4.3,AC,'stroke="#fff" stroke-width="1"')).join(''))+G('dadp',od.map(([x,y])=>dot(x,y,4.3,ACP,`stroke="${ACE}" stroke-width=".8"`)).join(''));
 if(kd>0&&nF>9)s+=G('cofilin',[0,1,2,3].map(j=>`<ellipse cx="${f(ex-dm-10+(j%2)*10)}" cy="${f(y0+48+j*(y1-y0-90)/3.2)}" rx="8" ry="5.6" fill="${COF}" stroke="#4F5A1C" stroke-width="1.2" transform="rotate(${-30+j*20} ${f(ex-dm-10+(j%2)*10)} ${f(y0+48+j*(y1-y0-90)/3.2)})"/>`).join(''));
 if(o.adh)s+=G('adh',[...Array(14)].map((_,i)=>[E0-52+i*13,[.2,.62,.38,.82,.5][i%5]]).filter(([x])=>x<ex-24&&x>Math.min(ex-dm-14,ex-62)).map(([x,q])=>box(x,y0+q*(y1-y0),15,9,3.4,DES,'#fff',1.2)).join(''));
 s+=G('lamel',bil([[ex+6,y0-6],[ex+6,y1+6]],9,6.4,2.6));[.2,.55,.9].forEach(q=>s+=pm(ex-13,y0+q*(y1-y0)-9,'+',ACE,5));
 if(o.bar)s+=G('obstacle',box(ex+17,y0+30,24,y1-y0-60,5,'#8D9AA6','#56636F',1.4));
-if(bk>4&&!o.still)s+=G('retro',ar(ex-24,y1-12,ex-24-Math.min(70,bk),y1-12,ACE,3));
+if(bk>4&&!o.still&&!o.bar)s+=G('retro',ar(ex-24,y1-12,ex-24-Math.min(70,bk),y1-12,ACE,3));
 return{s,nF:fN.length,nG:free.length,dm}};
-const shB=a=>{/* смещение сети назад: то, что собрано, но не сдвинуло край */return(rows,i,e)=>e<1?(rows[i].X?rows[i].X*(1/Math.max(e,.05)-1):0):0};
-const net4=(o,t)=>{const w=!!o.wait,stg=o.stg||0,T_=20,ti=w||o.t===0&&!stg?0:stg&&stg<5?stg*4:o.t==null?20:o.t,kd=o.kd==null?.1:o.kd,e=o.e==null?1:o.e,R=OC.s4o({kp:o.kp,kd,G0:o.G0,e:o.e,barrier:o.barrier,T:T_}),r=R[ti],E0=184,px=4.7,ex=E0+r.X*px,bk=e<1?(r.X?r.X*(1/Math.max(e,.05)-1)*px:0):0;
-const q=edge({G:r.G,F:r.F,ex,E0,bk,kd,adh:e>=1,bar:o.barrier,stg});let s=q.s+en(358,54,'снаружи',{s:13.6,w:700,c:OUT_});
+/* смещение сети назад: то, что собрано, но не сдвинуло край */const back4=(R,i)=>R.slice(0,i).reduce((a,q)=>a+q.Jpol*.1,0)-R[i].X;
+const net4=(o,t)=>{const w=!!o.wait,stg=o.stg||0,T_=20,ti=w||o.t===0&&!stg?0:stg&&stg<5?stg*4:o.t==null?20:o.t,kd=o.kd==null?.1:o.kd,e=o.e==null?1:o.e,R=OC.s4o({kp:o.kp,kd,G0:o.G0,e:o.e,barrier:o.barrier,T:T_}),r=R[ti],E0=NE0,px=NPX,ex=E0+r.X*px,bk=e<1||o.barrier?back4(R,ti)*px:0;
+const q=edge({G:r.G,F:r.F,asm:asm(R),T:ti,ex,E0,bk,kd,adh:e>=1,bar:o.barrier,stg});let s=q.s+en(358,54,'снаружи',{s:13.6,w:700,c:OUT_});
 if(o.barrier)s+=en(358,268,'препятствие',{s:13.6,w:700,c:'#56636F'});if(kd>0)s+='';
 let g='';if(w)g=W(286,36,'доли G и F откроются после ответа');else g=G('fbar',st_(14,296,'в сети F '+nm(r.F,2).replace(/0$/,''),{s:14,w:700,c:ACE}))+G('gbar',en(352,296,'свободный G '+nm(r.G,2).replace(/0$/,''),{s:14,w:700})+box(14,304,338,14,7,'#F3D9D1',ACE,1.2)+(r.F>99?box(14,304,338,14,7,AC,ACE,1.2):`<path d="M21 304H${f(14+Math.max(7,338*r.F/100))}V318H21A7 7 0 0 1 21 304Z" fill="${AC}"/>`));
 const A=axs(44,352,300,90,20,20,[0,5,10,15,20],[0,10,20],'время, шаги','положение края X');g+=A.s;if(w)g+=W(372,46,HID,60,270);else{g+=G('xplot',path('M'+R.slice(0,ti+1).map(p=>f(A.x_(p.t))+' '+f(A.y_(p.X))).join('L'),B,3.4)+dot(A.x_(ti),A.y_(r.X),5,B,'stroke="#fff" stroke-width="1.6"'))}
@@ -5489,8 +5492,8 @@ const A=axs(44,352,300,90,20,20,[0,5,10,15,20],[0,10,20],'время, шаги',
 const F=w?ft(526,'Исходное состояние сети;','пунктир — исходное положение края'):o.barrier?ft(526,`Край X ${nm(r.X,2).replace(/0$/,'')}: препятствие не сдвинуто,`,`присоединение J ${nm(r.Jpol,2).replace(/0$/,'')} — вдвое медленнее`):o.kp===0?ft(526,'Сборка остановлена: сеть разобрана,',`край не выдвигается, X ${nm(r.X,1)}`):e<1?ft(526,'Сеть смещается назад (ретроградный поток),',`выдвижение края ослаблено: X ${nm(r.X,2)}`):kd===0?(ti<20?ft(526,'Разборка остановлена: пул уменьшается,',`край X ${nm(r.X,2)}`):ft(526,'Разборка остановлена: пул истощён,',`край почти не выдвигается, X ${nm(r.X,2)}`)):ft(526,`Присоединение J ${nm(r.Jpol,2).replace(/0$/,'')}, край X ${nm(r.X,2).replace(/0$/,'')}`,'');
 return out(556,hd('А. Передний край клетки, вид сверху')+fld(36,276,s)+g+F)};
 const mini=(o,k,X_,Y_)=>{const i='mn'+Math.round(X_)+'_'+Math.round(Y_)+(o.still?1:0);return`<g transform="translate(${X_} ${Y_}) scale(${k})"><clipPath id="${i}"><rect x="2" y="36" width="362" height="240" rx="14"/></clipPath><g clip-path="url(#${i})"><rect x="2" y="36" width="362" height="240" fill="#FBF5E6"/>${edge(o).s}</g></g>`};
-const rev4=(o,t)=>{let s='';[[{kd:0},'Режим 1','разборки нет: пул почти исчез',62],[{e:.2},'Режим 2','сцепления нет: сеть смещается назад',252]].forEach(([p,l,q,y])=>{const r=OC.s4o(Object.assign({T:20},p))[20],e=p.e||1,ex=184+r.X*4.7,w=o.wait;
-s+=st_(14,y,l,{s:14.6,w:700})+(w?'':st_(14,y+18,q,{w:700,c:B}))+mini({G:r.G,F:r.F,ex,E0:184,bk:e<1?(r.X?r.X*(1/Math.max(e,.05)-1)*4.7:0):0,kd:w?0:p.kd==null?.1:0,adh:!w&&e>=1,still:w},.6,12,y+4)+T(150,y+42,'',{}).replace(/^.*$/,'');
+const rev4=(o,t)=>{let s='';[[{kd:0},'Режим 1','разборки нет: пул почти исчез',62],[{e:.2},'Режим 2','сцепления нет: сеть смещается назад',252]].forEach(([p,l,q,y])=>{const R_=OC.s4o(Object.assign({T:20},p)),r=R_[20],e=p.e||1,ex=NE0+r.X*NPX,w=o.wait;
+s+=st_(14,y,l,{s:14.6,w:700})+(w?'':st_(14,y+18,q,{w:700,c:B}))+mini({G:r.G,F:r.F,asm:asm(R_),T:20,ex,E0:NE0,bk:e<1?back4(R_,20)*NPX:0,kd:w?0:p.kd==null?.1:0,adh:!w&&e>=1,still:w},.6,12,y+4)+T(150,y+42,'',{}).replace(/^.*$/,'');
 [['F',r.F,AC,ACE],['G',r.G,'#F3D9D1',ACE]].forEach(([n,v,c,ec],i)=>{const bx=256+i*52;s+=G(i?'gbar':'fbar',box(bx,y+36,34,112,6,'#fff','#B9C6D2',1.3)+(v>.5?box(bx,f(y+148-112*v/100),34,f(112*v/100),6,c,ec,1.3):'')+T(bx+17,y+164,n,{s:14,w:700}))})});
 return out(470,hd('Край выдвигается слабо')+s+ft(440,'F — актин в сети, G — свободный актин;','пунктир — исходное положение края'))};
 const zoom=st=>{const r=S2M.ratch({closed:0,open:.084,inserted:.2,held:.2499}[st]);return out(r.h,G('ratchet',r.s))};
@@ -5498,7 +5501,7 @@ const bun=(m,o,t)=>{const w=!!o.wait,ser=OC.actomyosin(m!=='nomyosin',m!=='noatp
 /* передний край той же клетки */const R=OC.s4o({kp:.3,kd:.1,T:20}),rk=R[w?0:20];
 if(m==='noatp')return out(354,hd('Б. АТФ нет')+fld(36,300,r.b)+ft(324,'Головки остаются связанными с актином,','силовых ходов нет: длина 10'));
 let s=r.b.replace(/длина [\d,]+/,m_=>w?'длина — после ответа':m_);s=s.replace(/text-anchor="start"([^>]*)>длина — после/,'text-anchor="middle"$1>длина — после');
-return out(486,hd(m==='nomyosin'?'Б. Миозин II подавлен':m==='noatp'?'Б. АТФ нет':w?'Б. Пучок: исходное состояние':'Б. Актомиозиновый пучок')+fld(36,300,s)+st_(14,328,'передний край (панель А)',{w:700,c:MUT})+mini({G:rk.G,F:rk.F,ex:184+rk.X*4.7,E0:184,kd:.1,adh:true,still:w},.55,12,316)+(w?pa(224,376,'пунктир — исходное положение края',16,{a:'start',s:13.6,c:MUT}):pa(224,362,'панель А: полимеризация и выдвижение края сохранены',16,{a:'start',s:13.8,w:700,c:B})))};
+return out(486,hd(m==='nomyosin'?'Б. Миозин II подавлен':m==='noatp'?'Б. АТФ нет':w?'Б. Пучок: исходное состояние':'Б. Актомиозиновый пучок')+fld(36,300,s)+st_(14,328,'передний край (панель А)',{w:700,c:MUT})+mini({G:rk.G,F:rk.F,asm:asm(R),T:w?0:20,ex:NE0+rk.X*NPX,E0:NE0,kd:.1,adh:true,still:w},.55,12,316)+(w?pa(224,376,'пунктир — исходное положение края',16,{a:'start',s:13.6,c:MUT}):pa(224,362,'панель А: полимеризация и выдвижение края сохранены',16,{a:'start',s:13.8,w:700,c:B})))};
 
 /* ---------- продвинутый уровень ---------- */
 const OPA=v=>v>=1?1:v>=.5?.55:.24,SA={A:['актиновые филаменты',AC,ACE],M:['микротрубочки',TA,TE],I:['промежуточные филаменты',IO,IE]},n01=v=>nm(v,1);
@@ -5569,7 +5572,7 @@ const m3=v=>{const on=v!=='noatp',y=126;let s=S2M._.mtrow(3.4,60,y-26,9);s=G('mt
 const HP=GEO['3J8Y'].p;[100,160,220,280].forEach(x=>s+=G('kinesin',path(`M${x} 178V${y+30}M${x} ${y+30}L${x-9} ${y+16}M${x} ${y+30}L${x+9} ${y+16}`,KE,2.6)+`<g transform="translate(${x} ${y+2}) scale(1 -1)">`+sh(HP,-8,-9,2.3,KD,KE,1)+sh(HP,8,-9,2.3,KL,KE,1)+'</g>'));s+=GLS(178)+st_(14,208,'моторные белки прикреплены к стеклу',{s:13.4,c:MUT})+pm(46,y-14,'-')+pm(332,y-14,'+')+T(78,y-40,'метка',{s:13.4,w:700,c:ACE});
 if(on)s+=ar(230,66,140,66,INK,3);else s+=[[190,64],[252,70]].map(([a,b])=>bg(a,b,'АДФ',{rx:19,fl:'#ECEFF2'})).join('');
 return out(272,hd(on?'Движение кинезина в пробирке':'АТФ нет: движения нет')+fld(36,218,s)+ft(241,...(on?['Кинезин идёт к плюс-концу, поэтому микротрубочка','скользит минус-концом вперёд']:['Кинезин остаётся связанным,','микротрубочка не скользит'])))};
-const m4=v=>{const late=v==='t30',ex=286;let s=`<rect x="${ex+6}" y="36" width="80" height="180" fill="#E4F1F9"/>`;const P=pts().map(([x,y])=>[x+0,y-30]).filter(([x,y])=>x<ex-18&&x>26&&y>66&&y<206);s+=P.map(([x,y])=>dot(x,y,3.8,'#F0C9BE')).join('');const sp_=(x,y)=>{const q=P.reduce((a,b)=>Math.hypot(a[0]-x,a[1]-y)<Math.hypot(b[0]-x,b[1]-y)?a:b);return q};const D=late?[[178,92],[184,164]]:[[262,92],[262,164]],Q=D.map(([x,y])=>sp_(x,y));if(late)[[262,124],[262,186]].forEach(p=>{const q=sp_(...p);s+=dot(q[0],q[1],7.6,'#7CF0A8',`stroke="${GRN}" stroke-width="2.4"`)});s+=Q.map(([x,y])=>dot(x,y,7.6,CR,`stroke="${ACE}" stroke-width="2"`)).join('');
+const m4=v=>{const late=v==='t30',ex=286;let s=`<rect x="${ex+6}" y="36" width="80" height="180" fill="#E4F1F9"/>`;const P=netAt(ex-10.5,9999,66,206).filter(p=>p[3]>26);s+=P.map(([x,y])=>dot(x,y,3.8,'#F0C9BE')).join('');const sp_=(x,y)=>{const q=P.reduce((a,b)=>Math.hypot(a[0]-x,a[1]-y)<Math.hypot(b[0]-x,b[1]-y)?a:b);return q};const D=late?[[178,92],[184,164]]:[[262,92],[262,164]],Q=D.map(([x,y])=>sp_(x,y));if(late)[[262,124],[262,186]].forEach(p=>{const q=sp_(...p);s+=dot(q[0],q[1],7.6,'#7CF0A8',`stroke="${GRN}" stroke-width="2.4"`)});s+=Q.map(([x,y])=>dot(x,y,7.6,CR,`stroke="${ACE}" stroke-width="2"`)).join('');
 s+=bil([[ex,30],[ex,222]],9,6.4,2.6)+en(358,58,'снаружи',{s:13.4,w:700,c:OUT_}).replace('x="358"','x="360"')+st_(12,58,'цитоплазма',{s:13.4,w:700,c:CY});if(late)s+=ar(256,92,200,92,INK,2.8);
 return out(270,hd(late?'Через 30 с':'Начало наблюдения, 0 с')+fld(36,216,s)+ft(239,...(late?['Прежняя метка (коралловая) сместилась вглубь,','у края появилась новая (зелёная)']:['Меченые субъединицы актина','встраиваются у самого края'])))};
 return{tri,bund,cb,cs,t2a,t2b,t2c,t3a,t3b,t3c,net4,rev4,zoom,bun,a1,a2,a3,a4,int_,m1,m2,m3,m4,GN_fG}})();
