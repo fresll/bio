@@ -1111,10 +1111,10 @@ function renderLesson(l) {
   /* БИО-14 RC2 (RC1-05, В33): симметричный возврат по базовому маршруту — если перед базовым шагом стоят шаги «сверх программы» */
   let pb = -1; if (U.prev_base && l.level !== 'adv') for (let k = i - 1; k >= 0; k--) if (CONTENT.lessons[k].level !== 'adv') { pb = k; break; }
   const pbBtn = pb >= 0 && pb < i - 1 ? `<button id="prevbase">${esc(U.prev_base)}</button>` : '';   /* семинар 11: в теме 4 вместо перехода вперёд — «Вернуться к базовому шагу» (04) */
-  $('main').innerHTML = `<article class="card" id="step"><div class="eyebrow">${ncap(CONTENT.sections[l.section].title)} · ${esc(fmt(U.step_of, {i: i + 1, n: N}))}${l.level === 'adv' && (l.badge || U.adv_badge) ? ` · <span class="lvl">${esc(l.badge || U.adv_badge)}</span>${l.adv_kind ? ' · ' + esc(l.adv_kind) : ''}` : ''}</div><h1>${esc(l.title)}</h1>` +
+  $('main').innerHTML = `<article class="card" id="step"><div class="eyebrow">${ncap(CONTENT.sections[l.section].title)} · ${esc(fmt(U.step_of, {i: i + 1, n: N}))}${l.level === 'adv' && (l.badge || U.adv_badge) ? ` · <span class="lvl">${esc(l.badge || U.adv_badge)}</span>${l.adv_kind ? ' · ' + esc(l.adv_kind) : ''}` : ''}</div><h1 id="step-h">${esc(l.title)}</h1>` +
     (l.lead.length ? `<p class="lead">${l.lead.map(x => rt(x)).join(' ')}</p>` : '') +
     `<nav class="jump" aria-label="${esc(U.jump_label)}">${l.widget ? `<a href="#" data-jump="widget">${esc(U.jump_scheme)}</a>` : ''}<a href="#" data-jump="reading">${esc(U.jump_text)}</a>${l.quiz ? `<a href="#" data-jump="quiz-${l.id}">${esc(U.jump_quiz)}</a>` : ''}<a href="#" data-jump="src-${l.id}">${esc(U.jump_src)}</a></nav>` +
-    (l.widget ? `<section class="widget" id="widget" aria-labelledby="widget-title"><div class="status" id="widget-status"></div><h2 id="widget-title"></h2><div id="widget-controls"></div>${U.zoom_in ? `<button type="button" class="zoom-btn" id="widget-zoom" aria-pressed="false" aria-controls="widget-drawing">${esc(U.zoom_in)}</button>` : ''}<div id="widget-drawing"></div><div id="widget-result" aria-live="polite"></div></section>` : '') +
+    (l.widget ? `<section class="widget" id="widget" aria-labelledby="step-h"><div class="status" id="widget-status"></div><h2 id="widget-title" hidden></h2><div id="widget-controls"></div>${U.zoom_in ? `<button type="button" class="zoom-btn" id="widget-zoom" aria-pressed="false" aria-controls="widget-drawing">${esc(U.zoom_in)}</button>` : ''}<div id="widget-drawing"></div><div id="widget-result" aria-live="polite"></div></section>` : '') +
     (l.mechanism.length ? (l.what_h ? `<h2>${esc(l.what_h)}</h2>` : '') + mechHtml(l) : '') +   /* RC5 (G03): необязательная рубрика шага what_h; общий заголовок «Объяснение» снят 20.12.2026 */
     `<div class="reading" id="reading">${paragraphsHtml(l)}</div>` +
     (l.quiz ? quizHtml(l) + `<div class="print-only">${staticQuiz(l)}</div>` : '') + practiceRow(l) + sourcesHtml(l) + `</article>` +
@@ -4299,6 +4299,8 @@ const S14LAB = (function () {
     }).join('')}</div>`;
   }
   let seq = 0;
+  /* одно название на шаг (30.12.2026): заголовка над рисунком нет; у этих рисунков название начинает пояснение */
+  const S14LEAD = ["mul", "onesub", "jc", "mix", "clock", "calib", "uneven", "a3", "mtseg", "osmo"];
   function mount(box, spec) {
     /* RC2 (CLK-20A): spec.lockOpt = {k, v: [...]} — варианты, скрытые до первой попытки ответа на вопрос шага */
     const lab0 = LABS[spec.kind], lab = spec.lockOpt ? Object.assign({}, lab0, { params: lab0.params.map(p => p.k === spec.lockOpt.k ? Object.assign({}, p, { opts: p.opts.filter(v => !spec.lockOpt.v.includes(v)) }) : p) }) : lab0;
@@ -4306,7 +4308,7 @@ const S14LAB = (function () {
     lab.params.forEach(p => { st[p.k] = p.v; });
     if (spec.lockOpt) { st._lock = spec.lockOpt.v; st._pre = spec.lockOpt.pre || null; }   /* RC4 (RC2-01): _pre — кодоны, числа которых видны до попытки */   /* RC3 (RC2-01): скрытые до попытки варианты известны и виду лаборатории */
     if (lab.init) lab.init(st, L);
-    box.innerHTML = `<div class="status">${E(L.status)}</div><h2>${E(L.h)}</h2>${L.intro ? `<p>${RT(L.intro)}</p>` : ''}<div class="s14lab-ctl"></div>${spec.lockOpt && L.locked ? `<p class="s14lab-f">${E(L.locked)}</p>` : ''}<div class="s14lab-view" aria-live="polite"></div>`;
+    box.setAttribute('aria-label', L.h); box.innerHTML = `<div class="status">${E(L.status)}</div>${S14LEAD.includes(spec.kind) ? `<p><b>${E(L.h)}.</b>${L.intro ? ' ' + RT(L.intro) : ''}</p>` : L.intro ? `<p>${RT(L.intro)}</p>` : ''}<div class="s14lab-ctl"></div>${spec.lockOpt && L.locked ? `<p class="s14lab-f">${E(L.locked)}</p>` : ''}<div class="s14lab-view" aria-live="polite"></div>`;
     const ctl = box.querySelector('.s14lab-ctl'), view = box.querySelector('.s14lab-view');
     const draw = () => { const fa = document.activeElement, sv = fa && view.contains(fa) && fa.getAttribute('data-sv');
       view.innerHTML = lab.view(L, st);
@@ -4524,7 +4526,7 @@ if (typeof document !== 'undefined' && typeof renderLesson === 'function') {
   window.S14GATE = answered;   /* для схем шагов (s6g_14route.js, режим «12 кодонов» шага 10) */
   /* RC2 (SCI-14, CLK-20A): spec.gateOpt = {k, v} — до первой попытки скрыты только эти варианты; печатный снимок (pr) — в том же состоянии */
   const place = (sec, spec, id, pr) => { const ok = answered(id);
-    if (spec.gate && !ok) { sec.innerHTML = `<div class="status">${S14LAB.H.E(spec.L.status)}</div><h2>${S14LAB.H.E(spec.L.h)}</h2><p class="s14lab-f">${S14LAB.H.E(spec.L.locked)}</p>`; sec.dataset.locked = '1'; }
+    if (spec.gate && !ok) { sec.innerHTML = `<div class="status">${S14LAB.H.E(spec.L.status)}</div><p><b>${S14LAB.H.E(spec.L.h)}.</b></p><p class="s14lab-f">${S14LAB.H.E(spec.L.locked)}</p>`; sec.dataset.locked = '1'; }
     else if (spec.gateOpt && !ok) { S14LAB.mount(sec, Object.assign({}, spec, { lockOpt: spec.gateOpt })); sec.dataset.locked = '1'; }
     else { S14LAB.mount(sec, spec); delete sec.dataset.locked; }
     if (pr) pr.innerHTML = S14LAB.staticHtml(spec, ok); };
