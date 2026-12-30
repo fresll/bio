@@ -3483,6 +3483,10 @@ const stalk=(X,Y,k,m=1,E='#4F6B86',F='#8FA8C0')=>{const p=(a,b)=>`${f(X+m*a*k)} 
 const synth=(X,Y,turn,o={})=>{const k=o.k||.82,off=o.off,act=o.act==null?-1:o.act;return G('synthase',stalk(X,Y,k,1,off?'#7A8894':'#4F6B86',off?'#D3DAE0':'#8FA8C0')+`<path d="M${f(X+46*k)} ${f(Y-26*k)}h${f(26*k)}v${f(52*k)}h${f(-26*k)}Z" fill="${off?'#D3DAE0':'#8FA8C0'}" stroke="${off?'#7A8894':'#4F6B86'}" stroke-width="1.400"/>`+rotor(X,Y,turn,o.c||8,off?'#B9C3CB':'#4C9A84',off?'#97A4AF':'#2F7A66',k)+head(X,Y,k,act,'#F0B9AA',off?'#E6EAEE':'#DDE5EC','#6E7F90'))};
 /* насос V-типа: каталитическая часть в цитозоле, два видимых периферических стебля из трёх */
 const vpump=(X,Y,turn,o={})=>{const k=o.k||.82,off=o.off,act=o.act==null?-1:o.act,E=off?'#7A8894':'#4C3B78',F=off?'#D3DAE0':'#A993CF';return G('vatpase',stalk(X,Y,k,-1,E,F)+stalk(X,Y,k,1,E,F)+`<path d="M${f(X+46*k)} ${f(Y-26*k)}h${f(28*k)}v${f(56*k)}h${f(-28*k)}Z" fill="${F}" stroke="${E}" stroke-width="1.400"/>`+rotor(X,Y,turn,o.c||10,off?'#B9C3CB':'#7D68B0',off?'#97A4AF':'#5B4590',k)+head(X,Y,k,act,'#F6D9A0',off?'#E6EAEE':'#E3DAF1',off?'#7A8894':'#6A5794'))};
+/* протоны на кольце c: k0 — номер субъединицы, стоящей у субъединицы a; она свободна между выходом одного протона и приходом другого */
+const cring=(X,Y,turn,c,k,Q,dir=1)=>{let s='';const k0=Math.floor(Q+1e-6),w0=Q-k0;for(let i=0;i<c;i++){const a=(i/c+turn)*2*PI,z=Math.sin(a);if(z<-.15)continue;if((((i+dir*k0)%c)+c)%c===0&&w0>.08&&w0<.5)continue;s+=Hp(X+40*k*Math.cos(a),Y+2,4.9)}return s};
+/* путь протона: к кольцу по одному полуканалу субъединицы a, с кольца — по другому; d — направление (1 — вниз, -1 — вверх), v — ход события */
+const hway=(X,Y,k,p0,p1,v,d,H,way,via)=>{const R=X+40*k,A=X+57*k,B=X+47*k,o=[];if(v<=0)return Hp(p0[0],p0[1],H);if(v<.66)o.push(v<.5?way([p0,...(via?via[0]:[]),[A,Y-d*32*k],[A,Y-d*6*k]],v/.5):way([[A,Y-d*6*k],[R,Y+2]],(v-.5)/.16));if(v>.39)o.push(v>=1?p1:v<.62?way([[R,Y+2],[B,Y+d*14*k]],(v-.39)/.23):way([[B,Y+d*14*k],[B,Y+d*36*k],...(via?via[1]:[]),p1],(v-.62)/.38));return o.map(p=>Hp(p[0],p[1],H)).join('')};
 /* переносчик продуктов в мембране */
 const trans=(x,y,o={})=>G(o.g||'transporter',gt(x,y,blob('M-15 -20Q-15 -23 -12 -23H-7Q-3 -12 -4 0Q-3 12 -7 23H-12Q-15 23 -15 20Z',o.off?'#D3DAE0':o.c||COL.tr,o.off?'#7A8894':o.e||COL.trE,1.6)+blob('M15 -20Q15 -23 12 -23H7Q3 -12 4 0Q3 12 7 23H12Q15 23 15 20Z',o.off?'#D3DAE0':o.c||COL.tr,o.off?'#7A8894':o.e||COL.trE,1.6)+(o.shut?blob('M-8 -4Q0 -9 8 -4V4Q0 9 -8 4Z','#D3DAE0','#7A8894',1.4):''),0,o.k||1));
 /* лизосома целиком: круг, цвет по pH, гидролазы */
@@ -3490,7 +3494,7 @@ const lyso=(x,y,r,o={})=>{const m=memb(o.F||circ(x,y,r),Object.assign({x0:x-r-34
 /* шкала pH: ползунок с двумя отметками */
 const phbar=(x,y,w,pH,o={})=>{const i='s5p'+(++U),X=v=>x+w*(7.4-v)/3.2;return`<defs>${grad(i,[[0,'#DCE7EE'],[1,'#EC9C86']],'x1="0" y1="0" x2="1" y2="0"')}</defs>`+box(x,y,w,11,5.5,`url(#${i})`,'#8FA0AE',1.1)+(o.marks||[[7.2,'7,2'],[6,'6'],[4.75,'4,5–5']]).map(([v,t])=>path(`M${n1(X(v))} ${y+11}v5`,MUT,1.3)+T(X(v),y+29,t,{s:13,c:MUT})).join('')+`<path d="M${n1(X(pH))} ${y+1}l-7 -11h14z" fill="${INK}"/>`};
 const hdr=(t,o={})=>T(4,18,t,Object.assign({a:'start',s:15.4,w:700},o));
-return{T,TT,rng,dot,path,box,ar,num,bolt,flame,grad,B,C,INK,MUT,LN,GO,GD,TE,CD,VI,f,cut,circ,plane,cap,rbox,uni,sub,line,ell,arc,ring,S,L,cl,PI,COL,op,dim,n1,G5,G,mix,acid,blob,el,gt,sm,tf,lab,lab2,ld,fld,band,memb,flat,way,mp,ubq,chain,prot,hyd,Hp,atp,adp,cross,aa,agg,bact,mito,recep,wave,capP,core,p26,rotor,synth,vpump,trans,lyso,phbar,hdr}})();
+return{T,TT,rng,dot,path,box,ar,num,bolt,flame,grad,B,C,INK,MUT,LN,GO,GD,TE,CD,VI,f,cut,circ,plane,cap,rbox,uni,sub,line,ell,arc,ring,S,L,cl,PI,COL,op,dim,n1,G5,G,mix,acid,blob,el,gt,sm,tf,lab,lab2,ld,fld,band,memb,flat,way,mp,ubq,chain,prot,hyd,Hp,atp,adp,cross,aa,agg,bact,mito,recep,wave,capP,core,p26,rotor,synth,vpump,cring,hway,trans,lyso,phbar,hdr}})();
 
 /* ---------- первая серия: 5·3, 5·4, 5·5, 5·11, 5·14, 5·23. Рисунок: (аргументы режима, ход 0…1) → {h, s, lg, mv, sync} ---------- */
 const FIG={};
@@ -3502,26 +3506,26 @@ const T1={x:152,y:250,k:.68};
 /* путь цепи: от свёрнутой части через кольцо АТФаз к активным центрам */
 const PA=[[124,92],[136,122],[151,141],[157,147],[155,166],[152,194],[152,214],[152,250]],PB=[[152,250],[152,284],[152,308],[149,336],[147,350],[158,366],[186,392]];
 const plen=P=>{let a=0;for(let i=1;i<P.length;i++)a+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);return a},LA=plen(PA),LB=plen(PB);
-function t1b(a={},u=1){const{x,y,k}=T1,N=8,sg=22,Lt=N*sg,sync=[0,.22,.45,.68],t=u;let s='';
-const bind=S(t,.02,.18),off=S(t,.24,.42),m=cl((t-.45)/.55)*(Lt+LA+60);
+function t1b(a={},u=1){const{x,y,k}=T1,N=8,sg=27,Lt=N*sg,M0=104,sync=[0,.22,.45,.68],t=u;let s='';
+const bind=S(t,.02,.17),eng=S(t,.19,.28),off=S(t,.28,.43),m=eng<1?0:M0+cl((t-.45)/.55)*(Lt+LA+60-M0);
 s+=p26(x,y,k,{cut:1,rec:0,dub:1});
 /* подписи частей */
 s+=lab2(6,140,['рецептор','цепи'],{c:COL.ubE})+ld(42,161,101,172,COL.ubE)+lab2(6,197,['кольцо из','шести АТФаз'],{c:COL.c19})+ld(78,192,126,186,COL.c19)+lab(252,128,'19S-частица',{c:COL.c19})+lab(212,254,'20S-частица',{c:COL.c20E})+lab(214,372-4,'19S-частица',{c:COL.c19});
 /* мишень: свёрнутая часть уменьшается, цепь уходит в канал */
-const used=cl(m/Lt),P0=[lerp(78,124,bind),lerp(42,78,bind)];function lerp(p,q,w){return p+(q-p)*w}
-const tail=t<.45?[[P0[0]+8,P0[1]+12],[P0[0]+4,P0[1]+24],[P0[0]+lerp(2,12,bind),P0[1]+lerp(36,46,bind)]]:null;
-if(tail)s+=wave(tail,{a:2.4,wl:11});
+const used=cl((m-M0)/(Lt-M0)),P0=[lerp(78,124,bind),lerp(42,78,bind)];function lerp(p,q,w){return p+(q-p)*w}
+/* неупорядоченный участок: сначала свободен, затем входит в кольцо АТФаз и удерживает белок */
+if(m<=0){const FT=[[0,0],[9,13],[13,26],[5,37],[-4,46],[4,56],[17,54],[27,46],[35,34]],PF=FT.map((q,i)=>{const z=way(PA,M0/LA*i/8);return[L(P0[0]+q[0],z[0],eng),L(P0[1]+q[1],z[1],eng)]});s+=wave(PF,{a:L(2.2,1.600,eng),wl:11})}
 if(m>0)s+=wave(PA,{a:1.6,wl:11,from:Math.max(0,m-Lt)/LA,to:Math.min(1,m/LA),ph:-m});
 if(used<1)s+=prot(P0[0],P0[1],17*Math.sqrt(1-used*.86),{g:'cargo1'});
 /* цепь убиквитинов: на рецепторе, затем снимается и распадается на отдельные молекулы */
 const at0=[[P0[0]-17,P0[1]+6],[P0[0]-33,P0[1]+14],[P0[0]-44,P0[1]+28],[P0[0]-50,P0[1]+45]],at1=[[P0[0]-12,P0[1]+16],[P0[0]-24,P0[1]+29],[P0[0]-35,P0[1]+44],[P0[0]-25,P0[1]+62]],on=at0.map((p,i)=>mp(p,at1[i],bind));
 if(off<=0)s+=G('ub_chain',path(`M${n1(P0[0]-6)} ${n1(P0[1]+4)}L${n1(on[0][0])} ${n1(on[0][1])}`,COL.ubE,2.8))+chain(on);
-else{const fr=[[256,30],[286,50],[312,26],[342,48]],Q=on.map((p,i)=>way([p,[P0[0]-60+i*13,34],[P0[0]-10+i*13,24],[190+i*17,26],fr[i]],off));s+=off<.8?chain(Q):Q.map(([a1,b1],i)=>ubq(a1,b1,i*70)).join('')}
+else{const fr=[[342,48],[312,26],[286,50],[256,30]],c0=[0,1].map(d=>on.reduce((a1,p)=>a1+p[d],0)/4),cc=way([c0,[c0[0]-6,40],[P0[0]-18,27],[250,29]],off/.8),st0=S(off,0,.3),sc=S(off,.76,1),Q=on.map((p,i)=>[L(cc[0]+L(p[0]-c0[0],(1.5-i)*16,st0),fr[i][0],sc),L(cc[1]+L(p[1]-c0[1],i%2?1.5:-1.5,st0),fr[i][1],sc)]);s+=off<.8?chain(Q):Q.map(([a1,b1],i)=>ubq(a1,b1,i*70)).join('')}
 /* 5·4, связывание: увеличенный участок цепи — место связи двух молекул убиквитина */
-const zo=S(t,.155,.19)*(1-S(t,.235,.265));if(zo>.01){const jx=(on[1][0]+on[2][0])/2,jy=(on[1][1]+on[2][1])/2;s+=op(zo,G('ub_chain',path(`M24 56L${n1(jx-17)} ${n1(jy-7)}M82 56L${n1(jx+3)} ${n1(jy-18)}`,COL.ubE,1.2)+el(jx,jy,18.4,18.4,'none',COL.ubE,1.4)+box(8,8,244,48,12,'#fff',COL.ubE,1.4)+bigUb([[34,32],[90,32]],'48')+lab(120,37,'связь через Lys48',{c:COL.ubE,s:13.4})))}
+const zo=S(t,.155,.185)*(1-S(t,.265,.285));if(zo>.01){const jx=(on[1][0]+on[2][0])/2,jy=(on[1][1]+on[2][1])/2;s+=op(zo,G('ub_chain',path(`M24 56L${n1(jx-17)} ${n1(jy-7)}M82 56L${n1(jx+3)} ${n1(jy-18)}`,COL.ubE,1.2)+el(jx,jy,18.4,18.4,'none',COL.ubE,1.4)+box(8,8,244,48,12,'#fff',COL.ubE,1.4)+bigUb([[34,32],[90,32]],'48')+lab(120,37,'связь через Lys48',{c:COL.ubE,s:13.4})))}
 if(off>=.8)s+=op((off-.8)/.2,lab2(356,82,['используется снова'],{a:'end',c:COL.ubE}));
 /* АТФ → АДФ у кольца */
-if(t>.45&&m<Lt+LA*.6){const c=(t-.45)/.075,w=c%1;s+=w<.55?((q)=>atp(q[0],q[1]))(mp([34,290],[92,236],S(w,0,.5))):op(1-S(w,.85,1),((q)=>adp(q[0],q[1]))(mp([92,236],[34,262],S(w,.55,.95))))}else if(t<=.45&&t>.4||t<.4)s+=atp(34,290);else s+=adp(34,262);
+if(t>.45&&m<Lt+LA*.6){const c=(t-.45)/.075,w=c%1;s+=w<.55?((q)=>atp(q[0],q[1]))(mp([34,290],[92,236],S(w,0,.5))):op(1-S(w,.85,1),((q)=>adp(q[0],q[1]))(mp([92,236],[34,262],S(w,.55,.95))))}else if(t<=.45)s+=atp(34,290);else s+=adp(34,262);
 /* пептиды */
 /* место выхода пептидов не указано: они появляются в камере у активных центров и затем в цитозоле по обе стороны */
 const slot=[[258,292],[30,326],[296,304],[52,350],[334,290],[28,378]],ins=[[145,241],[160,259]];
@@ -3611,7 +3615,7 @@ const p=way([[70,262],[118,262],[X,Y+72]],mv),h0=[128,216],hq=t<.78?mp(h0,[p[0]+
 const P=[[X,Y+58],[X,Y+20],[X,Y-30],[X-16,Y-62],[X-54,Y-74],[X-94,Y-66],[X-128,Y-84]];
 const Lp=240,on=th*Lp*1.02,from=Math.max(0,th-.72)/.28*(nh?.42:.18);
 if(th>0&&dg<.98)s+=op(1-dg,wave(P,{a:2.6,wl:13,from:from,to:Math.min(1,.06+th)}));
-if(left>.06)s+=prot(p[0],p[1]+ (th>0?0:0),17*Math.sqrt(Math.max(.05,left)),{c:COL.tg})+ (left>.5?`<rect x="${n1(p[0]+10)}" y="${n1(p[1]+7)}" width="12" height="8" rx="3" fill="#96402D" stroke="#fff" stroke-width="1" transform="rotate(30 ${n1(p[0]+16)} ${n1(p[1]+11)})"/>`:'');
+if(left>.06){const r1=17*Math.sqrt(Math.max(.05,left));s+=prot(p[0],th>0?Math.min(p[1],way(P,from)[1]-3+r1):p[1],r1,{c:COL.tg})}{const q0=[p[0]+16,p[1]+11],q1=way(P,Math.max(0,th-.46)),z=S(th,.3,.5),q=[L(q0[0],q1[0],z)-16,L(q0[1],q1[1],z)-11];s+=op(1-dg,`<rect x="${n1(q[0]+10)}" y="${n1(q[1]+7)}" width="12" height="8" rx="3" fill="#96402D" stroke="#fff" stroke-width="1" transform="rotate(${n1(L(30,90,z))} ${n1(q[0]+16)} ${n1(q[1]+11)})"/>`)}
 s+=G('hsc70',gt(hq[0],hq[1],blob('M-12 -4Q-14 -16 0 -16Q15 -17 14 -2Q15 12 2 14Q-6 15 -5 7Q-3 2 -9 2Q-13 1 -12 -4Z',COL.hsc,COL.hscE,1.7)));
 if(dg>0)s+=op(dg,aas(16,120,80,86,30,9).map(q=>aa(q[0],q[1])).join(''));
 s+=(nh?[]:[[300,60,200],[262,104,160],[46,116,30],[322,116,220]]).map(([x,y,r])=>hyd(x,y,r)).join('');
@@ -3623,12 +3627,12 @@ FIG.s5_r_autotypes=autotypes;FIG.cma=(a,u)=>cma(u??.62,a);
 /* ===== 5·11. Насос V-типа ===== */
 const SL=[[24,58],[62,46],[100,60],[40,92],[78,88],[118,96],[146,62],[156,100],[190,92],[222,104],[254,88]],SC=[[226,232],[258,216],[284,250],[332,226],[340,262],[234,274],[270,288],[314,284],[348,312],[238,318],[290,326]];
 function vatp(a={},u=1){const on=a.pump!==false&&a.atp!==false,noatp=a.atp===false,Y=170,X=128,TX=312,LX=234,H=404,k=.82;let s='',H_='';
-const tn=on?u:0,pH=on?L(7.2,4.75,S(u,0,1)):L(4.75,6.3,u*(2-u)),nIn=on?1:11;
+const Rv=u*11.6,Qv=on?cl(Rv-.56,0,10):0,Av=Qv*.3,tn=Qv/10,pH=on?L(7.2,4.75,S(u,0,1)):L(4.75,6.3,u*(2-u)),nIn=on?1:11;
 s+=band(0,Y,[[0,acid(pH)],[1,mix(acid(pH),'#ffffff',.25)]])+flat(Y,[[X-37,X+62],[TX-17,TX+17]]);
-s+=vpump(X,Y,on?-tn:.03,{off:!on,act:on&&u<1?[0,2,1][Math.floor(u*3)]:-1})+trans(TX,Y,{c:COL.tr});
+s+=vpump(X,Y,on?-tn:.03,{off:!on,act:on&&u<1&&Av<3?Math.floor(Av+1e-6):-1})+trans(TX,Y,{c:COL.tr});
 /* протоны: насос переносит их по одному */
-if(on){for(let i=0;i<10;i++){const w=cl((u*10.6-i)/1.0),p0=SC[i],p1=SL[i+1],E=[X+36,Y+30],O=[X+36,Y-26],p=w<=0?p0:w>=1?p1:w<.4?way([p0,[E[0]+34,Y+62],E],w/.4):w<.62?way([E,O],(w-.4)/.22):way([O,p1],(w-.62)/.38);H_+=Hp(p[0],p[1])}H_+=Hp(SL[0][0],SL[0][1]);
-[0,1,2].forEach(i=>{const w=cl((u*3.2-i)/1),p0=[34+i*58,H-46],hd=[X+(i-1)*28,Y+92];if(w<=0)s+=atp(p0[0],p0[1]);else if(w<.35){const q=mp(p0,hd,S(w,0,.35));s+=atp(q[0],q[1])}else if(w<.6)s+=atp(hd[0],hd[1]);else{const q=mp(hd,p0,S(w,.6,1));s+=adp(q[0],q[1])}})}
+if(on){H_+=K5.cring(X,Y,-tn,10,k,Qv,-1);for(let i=0;i<10;i++)H_+=K5.hway(X,Y,k,SC[i],SL[i+1],(Rv-i)/1.6,-1,6.4,way);H_+=Hp(SL[0][0],SL[0][1]);
+[0,1,2].forEach(i=>{const w=cl(Av-i),p0=[34+i*58,H-46],hd=[X+(i-1)*28,Y+92];if(w<=0)s+=atp(p0[0],p0[1]);else if(w<.35){const q=mp(p0,hd,S(w,0,.35));s+=atp(q[0],q[1])}else if(w<.6)s+=atp(hd[0],hd[1]);else{const q=mp(hd,p0,S(w,.6,1));s+=adp(q[0],q[1])}})}
 else{/* приток прекращён; часть протонов уходит по обобщённому пути утечки (пунктир): конкретный переносчик не указан */
 for(let i=0;i<11;i++){const j=[8,9,10,7,6,5,3,4,0,1,2][i],p0=SL[j];if(i>=6){H_+=Hp(p0[0],p0[1]);continue}const w=cl((u*7.4-i)/1.4),p1=SC[[1,2,3,5,6,4][i]];if(w<.5)H_+=op(1-S(w,.36,.5),Hp(...mp(p0,[LX,Y-46],S(w,0,.42))));else H_+=op(S(w,.5,.64),Hp(...mp([LX,Y+54],p1,S(w,.58,1))))}
 s+=lab(LX+13,Y-29,'утечка H⁺',{c:CD})+path(`M${LX} ${Y-38}V${Y+34}`,CD,2.8,'stroke-dasharray="6 5"')+`<path d="M${LX} ${Y+45}l-6.500 -12h13z" fill="${CD}"/>`;
@@ -3647,7 +3651,8 @@ const fill=(n,x,y,R,d,seed,no=()=>0)=>{const r=rng(seed),o=[];for(let i=0;i<4000
 const badMito=(x,y,k,a)=>mito(x,y,k,a,{f:'#E8E2C9'})+gt(x,y,path('M-24 -6l6 5l-5 6M20 -8l-4 7l6 6',CD,1.8),a,k);
 function cell14(){return G('plasma_mem',line((()=>{const P=[];for(let i=0;i<=120;i++){const a=i/120*2*PI,c=Math.cos(a),n=Math.sin(a),e=.62;P.push([183+171*Math.sign(c)*Math.abs(c)**e,172+158*Math.sign(n)*Math.abs(n)**e])}P[120]=P[0].slice();return P})(),{h:7,r:2.1,sp:5.3,tw:1.4}))}
 const BGC=`<path d="M-1 0H367V346H-1Z" fill="#E6F2F9"/>`,CY=(()=>{const P=[];for(let i=0;i<120;i++){const a=i/120*2*PI,c=Math.cos(a),n=Math.sin(a),e=.62;P.push(n1(183+171*Math.sign(c)*Math.abs(c)**e)+' '+n1(172+158*Math.sign(n)*Math.abs(n)**e))}return`<path d="M${P.join('L')}Z" fill="#FBF3E2"/>`})();
-function fate(a={}){const k=a.panel||'A';let s=BGC+CY+cell14()+G('nucleus',el(70,272,38,32,'#E6DEF2','#7D6BA8',2.4)+T(70,277,'ядро',{s:13.2,w:700,c:'#5B4590'}));const X=246;
+const nuc14=(x,y,a,b)=>`<ellipse cx="${x}" cy="${y}" rx="${a+3.500}" ry="${b+3.500}" fill="#CDBFE6"/><ellipse cx="${x}" cy="${y}" rx="${a-1}" ry="${b-1}" fill="#EEE8F7"/>`+[a+4.500,a-1.500].map((r,i)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r-a+b}" fill="none" stroke="#7D6BA8" stroke-width="2"/>`).join('')+[25,72,118,160,205,250,296,340].map(g=>{const t=g*PI/180,X=x+(a+1.500)*Math.cos(t),Y=y+(b+1.500)*Math.sin(t),n=Math.atan2(Math.sin(t)/(b+1.500),Math.cos(t)/(a+1.500))*180/PI;return gt(X,Y,'<rect x="-4.500" y="-3.500" width="9" height="7" rx="1.500" fill="#EEE8F7" stroke="#5B4590" stroke-width="1.200"/>',n)}).join('');
+function fate(a={}){const k=a.panel||'A';let s=BGC+CY+cell14()+G('nucleus',nuc14(86,250,37,29)+T(86,254.600,'ядро',{s:13.2,w:700,c:'#5B4590'}));const X=246;
 if(k==='A'){s+=lyso(X+14,214,42,{h:7,r:2.1,sp:5.3,pH:4.8,in:hyd(248,202,20)+hyd(274,206,160)+hyd(250,230,250)+hyd(274,228,60)});
 s+=agg(66,96,.95)+agg(134,150,1.05,{a:40})+agg(168,84,.9,{a:120})+agg(74,170,.8,{a:200})+badMito(252,92,1,-20)+badMito(166,222,.95,24)+badMito(312,142,.9,60);
 s+=lab(70,48,'груз остался в цитозоле',{c:CD})+lab2(252,282,['лизосома','груза в ней нет'],{a:'middle',c:COL.acidT})}
@@ -3820,7 +3825,7 @@ function endol(a={}){const k=(a.stage||1)-1,H=474,Y=52;let s=band(0,Y,'out')+fla
 const lig=(x,y)=>dot(x,y,3.2,'#C0392B'),rc=(x,y,r,z=.62,u=0)=>gt(x,y,recep(8)+(u?ubq(4,26,30,.9):''),r,z);
 /* 1 ранняя эндосома: пузырь с трубочкой возврата */
 {const X=96,y=168,F=uni(12,circ(X,y,42),cap(X+30,y-26,X+64,y-52,11)),m=memb(F,Object.assign({},SM,{x0:20,x1:220,y0:80,y1:250,g:'early_endosome'}));
-s+=K5.dim(o(0),m.fill(acid(6))+m.s+[[82,160],[104,176],[86,186],[112,158],[98,148]].map(p=>lig(p[0],p[1])).join('')+hyd(74,176,30,.85)+hyd(116,186,170,.85)+rc(X+57,y-55,-30)+rc(X+66,y-41,150)+car([170,104,178,92,180,74],CD)+rc(196,Y,0,.8)+rc(222,Y,0,.8)+rc(X-42,y+4,-90,.62,1));
+s+=K5.dim(o(0),m.fill(acid(6))+m.s+[[84,158],[104,174],[101,191],[112,158],[98,146]].map(p=>lig(p[0],p[1])).join('')+hyd(83,189,30,.85)+hyd(116,186,170,.85)+rc(X+72.5,y-58.5,232,.5)+rc(X+44,y-49.500,143,.5)+car([170,104,178,92,180,74],CD)+rc(196,Y,0,.8)+rc(222,Y,0,.8)+rc(X-42,y+4,90,.62,1));
 s+=K5.dim(o(0),car([18,248,34,238,52,214],COL.hydE)+hyd(20,262,-40,.85));
 s+=K5.dim(k===0?1:.5,lab2(8,102,['ранняя','эндосома'],{c:COL.acidT})+lab(122,232-6,'pH ≈ 6',{c:INK})+lab(196,98,'возврат рецепторов',{c:CD,s:13.2})+lab2(34,262,['гидролазы','из транс-сети'],{c:COL.hydE,s:13.2,h:16}))}
 /* 2 поздняя: внутрипросветные пузырьки */
@@ -3934,12 +3939,12 @@ function imp(a={},u=1){const ns=a.nosig,np=a.nopex5,st5=ns||np;if(st5)u=0;const 
 s+=flat(Y,[[X-g-15,X+g+15]],{g:'perox_mem'});
 const wall=d=>G('translocator',blob(`M${n1(X+d*(g+1))} ${Y-22}Q${n1(X+d*(g+1))} ${Y-27} ${n1(X+d*(g+6))} ${Y-27}H${n1(X+d*(g+12))}Q${n1(X+d*(g+16))} ${Y-27} ${n1(X+d*(g+16))} ${Y-22}V${Y+22}Q${n1(X+d*(g+16))} ${Y+27} ${n1(X+d*(g+12))} ${Y+27}H${n1(X+d*(g+6))}Q${n1(X+d*(g+1))} ${Y+27} ${n1(X+d*(g+1))} ${Y+22}Z`,'#8FC7DF','#1F5F8A',1.7));
 /* рецептор и груз */
-const c0=[L(66,X,b),L(262,300,b)],pc=t<.42?mp([X,258],[X,Y-2],up):mp([X,Y-2],[X-66,58],rel),q0=t<.18?mp([X+70,300],[X,286],b):t<.76?mp([X,286],[X,Y+26],up):mp([X,Y+26],[X+96,306],out);
+const c0=[L(66,X,b),L(262,300,b)],pc=t<.42?mp([X,258],[X,Y-2],up):way([[X,Y-2],[X,Y-62],[X-14,Y-78],[X-66,58]],rel),yp=L(354,Y+66,ap),q0=t<.18?mp([X+70,300],[X,286],b):t<.76?mp([X,286],[X,Y+26],up):mp([X,Y+26],[X+96,306],out);
 const car0=t<.18?mp([62,250],[X,258],b):pc;
-s+=p16(X+0,L(372,Y+66,ap)-0+out*0,out*5,0).replace(/^/,'');if(t>.62&&t<.95){const w=S(t,.76,.92);s+=w<.5?atp(X-52,Y+72):adp(X-52,Y+72)}else if(t<=.62)s+=atp(X-52,372);else s+=adp(X-52,Y+72);
+s+=p16(X,yp,out*5,0)+(S(t,.76,.92)<.5?atp:adp)(X-52,yp+4);
 s+=wall(-1);s+=gt(car0[0],car0[1],G('skl_protein',blob('M-22 -3Q-24 -22 -3 -21Q20 -27 23 -5Q27 16 8 19Q-19 24 -22 -3Z',COL.tg,COL.tgE,1.9)+path('M-12 -6q6 -7 12 0t12 -1M-10 7q7 6 19 -1',COL.tgE,1.3,'opacity=".55"')))+(ns?'':SKL(car0[0],car0[1]+26));if(st5&&a.end)s+=[[126,300],[232,240],[56,330],[300,340]].slice(0,ns?3:4).map(([x,y])=>gt(x,y,G('skl_protein',blob('M-22 -3Q-24 -22 -3 -21Q20 -27 23 -5Q27 16 8 19Q-19 24 -22 -3Z',COL.tg,COL.tgE,1.9)+path('M-12 -6q6 -7 12 0t12 -1M-10 7q7 6 19 -1',COL.tgE,1.3,'opacity=".55"')))+(ns?'':SKL(x,y+26))).join('');
 s+=(np?'':pex5(q0[0],q0[1],0,1))+(ub>0?op(ub,ubq(q0[0]+26,q0[1]+18,200,1)):'')+wall(1);
-s+=lab(12,24,'просвет пероксисомы',{c:COL.perT})+lab(X+50,Y-22,'транслокатор',{c:COL.pexE})+(np?'':lab(n1(q0[0]+40+8*up*(1-out)),n1(q0[1]+8+6*up*(1-out)),'Pex5',{c:COL.pexE}))+lab(n1(L(X+34,X-42,ap)),n1(L(377,Y+102,ap)),'Pex1–Pex6',{c:COL.oxE})+lab(12,H-10,'цитозоль',{c:COL.cyt});
+s+=lab(12,24,'просвет пероксисомы',{c:COL.perT})+lab(X+50,Y-22,'транслокатор',{c:COL.pexE})+(np?'':lab(n1(q0[0]+40+8*up*(1-out)),n1(q0[1]+8+6*up*(1-out)),'Pex5',{c:COL.pexE}))+lab(X-42,n1(yp+36),'Pex1–Pex6',{c:COL.oxE})+lab(12,H-10,'цитозоль',{c:COL.cyt});
 if(rel>.9)s+=lab(X-30,56,'груз свёрнут',{c:CD});if(st5&&a.end)s+=lab(12,208,ns?'белок не связан с Pex5':'белок остаётся в цитозоле',{c:CD});
 return{h:H+1,s:fld(1,H,s),lg:[[COL.tg,ns?'белок без сигнала':'белок просвета']].concat(ns?[]:[['#96402D','сигнал Ser-Lys-Leu']],st5?[]:[[COL.ub,'убиквитин']]),mv:{dur:13000,lab:'Ход импорта',val:1},sync,at:[.16,.40,.58,.95]}}
 FIG.imp5=imp;Object.assign(K5,{pex5,SKL,p16});
@@ -4051,16 +4056,17 @@ z+=lab(12,y0+20,off?'каталаза подавлена':'каталаза ра
 return{h:384,s:P(1,1)+P(197,0).replace(/^/,''),lg:[[COL.ox,'фермент, образующий H₂O₂'],[COL.cat,'каталаза'],['#C0392B','окисленный цистеин белка']]}}
 FIG.s5_r_h2o2reach=reach;
 /* ===== 5·25. АТФ-синтаза и обмен АТФ на АДФ ===== */
-function syn(a={},u=1){const st=a.stage||1,rev=st===4,H=404,Y=126,X=104,CX=292,k=.86,n=2,c=8,tn=(rev?-1:1)*u*n;let s=band(0,Y,'ims')+band(Y,H,'mat')+flat(Y,[[X-40,X+64],[CX-19,CX+19]],{g:'inner_mem'}),Hh='';
-const V0=u*n*3,act=Math.floor(V0+1e-6)%3;s+=synth(X,Y,tn,{k,c,act:u>0&&u<1?act:-1})+gt(CX,Y,trans(0,0,{g:'aac',c:'#E3B65C',e:'#8A5A24',k:1.15}));
+function syn(a={},u=1){const st=a.stage||1,rev=st===4,H=404,Y=126,X=104,CX=292,k=.86,n=2,c=8,TT0=u*(n*3+(st===3?1.62:.64))-.11,Rs=(TT0-.1)*8/3+.56,Qs=cl(Rs-.56,0,n*c),As=Qs*3/8,tn=(rev?-1:1)*Qs/c;let s=band(0,Y,'ims')+band(Y,H,'mat')+flat(Y,[[X-40,X+64],[CX-19,CX+19]],{g:'inner_mem'}),Hh='';
+/* при синтезе ротор вращается справа налево по передней стороне, при гидролизе — слева направо: в том же порядке работают центры F1 */
+const CF=rev?[0,1,2]:[2,1,0],act=CF[Math.floor(As+1e-6)%3];s+=synth(X,Y,tn,{k,c,act:u>0&&As<n*3?act:-1})+gt(CX,Y,trans(0,0,{g:'aac',c:'#E3B65C',e:'#8A5A24',k:1.15}));
 /* протоны: 8 на оборот */
 const N=n*c,up=[],dn=[];for(let i=0;i<N;i++){up.push([18+(i%8)*21.5+(i>7?10:0),i>7?92:69]);dn.push(st===3?(i%4<3?[200+(i%4)*19.5,Y+44+Math.floor(i/4)*21]:[338,Y+44+Math.floor(i/4)*21]):[212+(i%8)*19.5,Y+62+Math.floor(i/8)*22])}
-for(let i=0;i<8;i++)Hh+=Hp(28+i*21.5,46,6);let np=0;for(let i=0;i<N;i++){const w=cl(u*(N+1.6)-i,0,1.6)/1.6,p0=rev?dn[i]:up[(i*5)%N],p1=rev?up[(i*5)%N]:dn[i],E=[X+37,Y+(rev?28:-28)],O=[X+37,Y+(rev?-28:28)],p=w<=0?p0:w>=1?p1:w<.42?way([p0,E],w/.42):w<.6?way([E,O],(w-.42)/.18):way(rev?[O,p1]:[O,[X+92,Y+44],p1],(w-.6)/.4);if(w>=1)np++;Hh+=Hp(p[0],p[1],6)}
+for(let i=0;i<8;i++)Hh+=Hp(28+i*21.5,46,6);Hh+=K5.cring(X,Y,tn,c,k,Qs,rev?-1:1);let np=0;for(let i=0;i<N;i++){const w=cl((Rs-i)/1.6),p0=rev?dn[i]:up[(i*5)%N],p1=rev?up[(i*5)%N]:dn[i],ot=[X+92,Y+44];if(w>=.8)np++;Hh+=K5.hway(X,Y,k,p0,p1,w,rev?-1:1,6,way,rev?[[ot],[]]:[[],[ot]])}
 /* АДФ + фосфат → АТФ; при обратной работе — наоборот. Фосфат приходит к F1 вместе с АДФ; переносчик АДФ/АТФ его не переносит */
-const M=n*3,pS=i=>[22+i*23,H-104],Pi=(q,o=1)=>op(o,G('pi',S4D.phos(q[0],q[1],7.8,1)));let na=0,pz='';const iS=i=>[216+(i%3)*51,i<3?44:70],mS=i=>[32+(i%3)*50,H-(i<3?72:46)];if(st>1){const TT0=u*(M+(st===3?1.5:.9));let late='';for(let i=0;i<M;i++){const w=cl(TT0-i-.1,0,1.2)/1.2,h0=[X+[-28,0,28][i%3],Y+96],p0=mS(i),lbl=(q,done)=>(rev?!done:done)?atp(q[0],q[1]):adp(q[0],q[1]);let z='';
+const M=n*3,pS=i=>[22+i*23,H-117],Pi=(q,o=1)=>op(o,G('pi',S4D.phos(q[0],q[1],7.8,1)));let na=0,pz='';const iS=i=>[216+(i%3)*51,i<3?44:70],mS=i=>[32+(i%3)*50,H-(i<3?68:41)];if(st>1){let late='';for(let i=0;i<M;i++){const w=cl(TT0-i-.1,0,1.2)/1.2,h0=[X+[-28,0,28][CF[i%3]],Y+96],p0=mS(i),lbl=(q,done)=>(rev?!done:done)?atp(q[0],q[1]):adp(q[0],q[1]);let z='';
 const hp0=[h0[0]+14,h0[1]-15];if(!rev){if(w<=0)pz+=Pi(pS(i));else if(w<.5)pz+=Pi(mp(pS(i),hp0,S(w,0,.35)))}else if(w>.5)pz+=Pi(mp(hp0,pS(i),S(w,.65,1)));
 if(w<=0)z=lbl(p0,0);else if(w<.35)z=lbl(mp(p0,h0,S(w,0,.35)),0);else if(w<.65)z=lbl(h0,w>.5);else{na++;if(st!==3)z=lbl(mp(h0,p0,S(w,.65,1)),1);else{const v=cl(TT0-i-.95,0,1.5)/1.5;z=v<.55?lbl(way([h0,[X+92,Y+130],[CX-20,Y+118],[CX,Y+42],[CX,Y-36],iS(i)],v/.55),1):lbl(iS(i),1)}}
-if(st===3){const v=cl(TT0-i-.95,0,1.5)/1.5;if(v<.5)late+=adp(iS(i)[0]+0,iS(i)[1]).replace(/^/,v>.3?'<g opacity=".0">':'<g>')+'</g>';if(v>=.3&&v<.5)late+=adp(...way([iS(i),[348,86],[340,Y-34]],(v-.3)/.2));if(v>=.5)late+=adp(...(v<1?way([[340,Y-34],[CX,Y-30],[CX,Y+42],[CX-14,Y+136],[166,H-112],[146,H-86],mS(i)],(v-.5)/.5):mS(i)))}s+=z}s+=late+pz}
+if(st===3){const v=cl(TT0-i-.95,0,1.5)/1.5;if(v<.5)late+=adp(iS(i)[0]+0,iS(i)[1]).replace(/^/,v>.3?'<g opacity=".0">':'<g>')+'</g>';if(v>=.3&&v<.5)late+=adp(...way([iS(i),[348,86],[340,Y-34]],(v-.3)/.2));if(v>=.5)late+=adp(...(v<1?way([[340,Y-34],[CX,Y-30],[CX,Y+42],[CX-14,Y+136],[190,H-104],[150,H-94],[mS(i)[0]+8,H-93],mS(i)],(v-.5)/.5):mS(i)))}s+=z}s+=late+pz}
 s+=Hh;const cn=(x,w,t,v,c1,c2)=>box(x,H-86,w,44,10,'#fff',c1,1.6)+T(x+w/2,H-70,t,{s:13,c:MUT})+T(x+w/2,H-50,v,{s:17,w:700,c:c2});
 s+=cn(168,76,'H⁺ прошло',np,CD,CD)+(st>1?cn(248,112,rev?'АТФ истрачено':'АТФ образовано',na,GO,'#7A5410'):'');
 s+=lab(12,20,'межмембранное пространство',{c:COL.imsT})+lab(12,H-10,'матрикс',{c:COL.matT})+T(354,H-10,'за оборот кольца c₈: 8 H⁺'+(st>1?' и 3 АТФ':''),{a:'end',s:13.4,w:700,c:'#1F5B4B'});
@@ -4069,11 +4075,11 @@ FIG.s5_r_synthase=syn;
 /* ===== 5·26 и 5·28. Потоки протонов ===== */
 /* столбец: мембрана, цепь, синтаза, утечка; толщина стрелок — по модели; уровень над мембраной — градиент */
 const thick=(x,y0,y1,v,c)=>{if(v<.05)return'';const w=Math.max(1.6,v*.24),d=y1>y0?1:-1,h=Math.min(15,w*.7+6);return path(`M${x} ${y0}V${n1(y1-d*h)}`,c,n1(w),'stroke-linecap="butt"')+`<path d="M${x} ${y1}l${n1(-w/2-4.5)} ${n1(-d*h)}h${n1(w+9)}Z" fill="${c}"/>`};
-function flows(x,w,r,o={}){const Y=o.y||150,q=(p)=>x+w*p,G1=r.gradient,hg=92*G1/100;let s='';
+function flows(x,w,r,o={}){const Y=o.y||150,q=(p)=>x+w*p+(p===.53&&w>300?12:0),G1=r.gradient,hg=92*G1/100;let s='';
 if(!o.bare)s+=`<rect x="${x+1}" y="${n1(Y-14-hg)}" width="${w-2}" height="${n1(hg)}" fill="#E3A79A" opacity=".75"/>`+path(`M${x+1} ${n1(Y-14-hg)}H${x+w-1}`,CD,2.4);
-const g=[[q(.18)-13,q(.18)+13],[q(.53)-14,q(.53)+14],[q(.86)-8,q(.86)+8]];s+=flat(Y,g.map(z=>z),{a:x,b:x+w,h:8,r:2.2,sp:5.6,tw:1.5,g:'inner_mem'});
-s+=G('etc',box(q(.18)-12,Y-15,24,32,8,'#B9A5DA','#5B4590',1.8))+G('synthase',box(q(.53)-13,Y-14,26,26,7,r.off?'#D3DAE0':'#4C9A84',r.off?'#7A8894':'#1F5B4B',1.6)+path(`M${q(.53)} ${Y+12}V${Y+30}`,r.off?'#97A4AF':'#2F7A66',6)+el(q(.53),Y+42,21,16,r.off?'#E6EAEE':'#F0B9AA','#6E7F90',1.6))+G('leak',box(q(.86)-7,Y-14,14,28,6,'#fff','#8A5A24',1.6));
-s+=thick(q(.18),Y+64,Y-60>Y-14-hg?Y-52:Y-52,r.respiration,'#5B4590')+thick(q(.53),Y-44,Y+18,r.atp,CD).replace(/^/,'')+thick(q(.86),Y-44,Y+58,r.leak,CD);return s}
+const g=[[q(.18)-13,q(.18)+13],[q(.53)-25,q(.53)+20],[q(.86)-8,q(.86)+8]];s+=flat(Y,g.map(z=>z),{a:x,b:x+w,h:8,r:2.2,sp:5.6,tw:1.5,g:'inner_mem'});
+s+=G('etc',box(q(.18)-12,Y-15,24,32,8,'#B9A5DA','#5B4590',1.8))+G('synthase',box(q(.53)-24,Y-14,26,28,7,r.off?'#D3DAE0':'#4C9A84',r.off?'#7A8894':'#1F5B4B',1.6)+box(q(.53)+3,Y-15,16,30,5,r.off?'#D3DAE0':'#8FA8C0',r.off?'#7A8894':'#4F6B86',1.6)+path(`M${q(.53)-11} ${Y+14}V${Y+26}`,r.off?'#97A4AF':'#2F7A66',6)+el(q(.53)-11,Y+38,15,14,r.off?'#E6EAEE':'#F0B9AA','#6E7F90',1.6))+G('leak',box(q(.86)-7,Y-14,14,28,6,'#fff','#8A5A24',1.6));
+s+=thick(q(.18),Y+64,Y-60>Y-14-hg?Y-52:Y-52,r.respiration,'#5B4590')+thick(q(.53)+10,Y-44,Y+64,r.atp,CD).replace(/^/,'')+thick(q(.86),Y-44,Y+58,r.leak,CD);return s}
 const CN={normal:[100,.1,true],leak:[100,3,true],synthase_off:[100,.1,false]};
 const R4=(S0,L0,sy)=>Object.assign({},OC.a4(S0,L0,sy),{off:!sy});
 function trio(a={}){const cs=['normal','leak','synthase_off'],sel=cs.indexOf(a.cond||'normal'),W=119,H=438;let s='';
@@ -4089,7 +4095,7 @@ const C4=[[100,.1,true,'норма'],[100,3,true,'утечка усилена'],
 const Q4=[['respiration','#5B4590','#CDBFE4',['Потребление','O₂'],14],['gradient',CD,'#E9C1B8',['Электрохимический','градиент H⁺'],118],['atp','#2F7A66','#B5D8CD',['Синтез','АТФ'],272]];
 function a4(a={}){const q=Object.assign({S:100,L:.1,syn:true},a),r=R4(q.S,q.L,q.syn),w=q.wait,i0=a.single?-1:C4.findIndex(c=>c[0]===q.S&&c[1]===q.L&&c[2]===q.syn);let s='';
 let z=band(0,150,'ims')+band(150,262,'mat');if(!w)z+=flows(1,364,Object.assign({},r),{});else z+=flows(1,364,{gradient:0,respiration:0,atp:0,leak:0,off:!q.syn},{bare:1});
-z+=lab(12,20,'межмембранное пространство',{c:COL.imsT})+lab(12,252,'матрикс',{c:COL.matT})+lab(83,178,'дыхательная',{c:'#5B4590',s:13.2})+lab(83,194,'цепь',{c:'#5B4590',s:13.2})+lab(222,222,'АТФ-синтаза',{c:q.syn?'#2F7A66':'#56636F',s:13.2})+(q.syn?'':lab(222,238,'заблокирована',{c:'#56636F',s:13.2}));
+z+=lab(12,20,'межмембранное пространство',{c:COL.imsT})+lab(12,252,'матрикс',{c:COL.matT})+lab(83,178,'дыхательная',{c:'#5B4590',s:13.2})+lab(83,194,'цепь',{c:'#5B4590',s:13.2})+lab(231,224,'АТФ-синтаза',{c:q.syn?'#2F7A66':'#56636F',s:13.2})+(q.syn?'':lab(231,240,'заблокирована',{c:'#56636F',s:13.2}));
 if(!w)z+=T(356,254,'утечка '+ru(r.leak),{a:'end',s:13.4,w:700,c:'#8A5A24'});
 if(!w&&r.leak>30)z+=flame(343,232,.95);s+=fld(1,262,z);if(w)return{h:263,s,lg:[['#8A5A24','путь утечки']]};
 const y=272;
@@ -4129,9 +4135,9 @@ s+=wave(P,{a:1.8,wl:12,from:L(from,to,done),to:Math.max(from,to-(ct>0?0:20)/LP),
 const rest=cl(1-(head-.18*LP)/(LP*.62));if(rest>.05){const z=way(P,from);s+=prot(z[0],z[1]-(from>0?2:4),18*Math.sqrt(rest),{g:'precursor'})}}
 if(ct>0){const h0=.18*LP+S(.70,.24,.82)*LP*.82,q=mp(way(P,h0/LP),[44,Y2+56],ct);s+=sgn(q[0],q[1],-60*(1-ct));if(t>.92)s+=op(S(t,.92,.98),lab(62,Y2+61,'сигнал отщеплён',{c:CD,s:13.2}))}
 if(on){/* шаперон матрикса удерживает и втягивает цепь; каждый цикл — АТФ */
-if(t>.46&&t<.86)s+=[[X+22,Y2+58],[X+8,Y2+92]].map((p,i)=>op(S(t,.5+i*.1,.56+i*.1),hsp(p[0],p[1],i*50))).join('');else s+=hsp(250,Y2+80,0)+hsp(276,Y2+104,40);
+s+=[[X+22,Y2+58,250,Y2+80,0,0],[X+8,Y2+92,276,Y2+104,40,50]].map(([x1,y1,x0,y0,r0,r1],i)=>{const w=S(t,.48+i*.07,.60+i*.07)*(1-S(t,.84,.94));return hsp(L(x0,x1,w),L(y0,y1,w),L(r0,r1,w))}).join('');
 s+=t<.62?atp(244,Y2+136)+atp(290,Y2+136):t<.76?adp(244,Y2+136)+atp(290,Y2+136):adp(244,Y2+136)+adp(290,Y2+136);
-if(done>.02)s+=prot(L(X-44,90,done),Y2+110,20*Math.sqrt(done),{g:'precursor'})+op(S(t,.95,1),T(90,Y2+149,'зрелый белок',{s:13.2,w:700,c:COL.tgE}))}
+if(done>.02)s+=prot(L(X-44,90,S(t,.955,1)),Y2+110,20*Math.sqrt(done),{g:'precursor'})+op(S(t,.95,1),T(90,Y2+149,'зрелый белок',{s:13.2,w:700,c:COL.tgE}))}
 else{s+=hsp(250,Y2+80,0)+hsp(276,Y2+104,40)+atp(244,Y2+136)+atp(290,Y2+136);
 /* без потенциала белок не проходит внутренний комплекс: предшественники остаются в цитозоле, часть — у наружного комплекса */
 [[220,36,.35],[302,52,.55]].forEach(([x,y,t0])=>{const w=S(t,t0,t0+.3);if(w>0)s+=op(cl(w*2),pre([x+90*(1-w),y],[x+44+90*(1-w),y+16],8))});if(t>.8)s+=op(S(t,.8,.95),lab2(12,Y2+62,['белок в матрикс','не прошёл'],{c:CD,s:13.2}))}
