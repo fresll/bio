@@ -2213,7 +2213,7 @@ const MV = (function () {
       const v0 = v, t0 = performance.now(), T = o.dur * (o.to - v0) / (o.to - o.from);
       run = { b, raf: 0, done: fin => { name(); if (fin && o.end) o.end(k); } }; name();
       const step = now => { if (!run || run.b !== b) return; if (!b.isConnected) { run = null; return; }
-        const u = Math.min(1, (now - t0) / T), x = v0 + (o.to - v0) * u; v = o.snap ? Math.min(o.to, Math.floor(x / o.snap + 1e-9) * o.snap) : x; o.draw(v, k); show(v);
+        const u = Math.max(0, Math.min(1, (now - t0) / T)), x = v0 + (o.to - v0) * u; v = o.snap ? Math.min(o.to, Math.floor(x / o.snap + 1e-9) * o.snap) : x; o.draw(v, k); show(v);
         if (u < 1) run.raf = requestAnimationFrame(step); else { v = o.to; const r = run; run = null; r.done(true); } };
       run.raf = requestAnimationFrame(step);
     };
@@ -2312,11 +2312,15 @@ const prim=(x,y,k=1,d=1)=>G('primase',tr(x,y,[k*d,k],blob('M-13 -5L4 -12L16 -1L9
 const nuc=(x,y,k=1)=>G('fen1',tr(x,y,k,blob('M-12 4Q0 -9 12 4L10 19L1 12L-9 19Z','#A9BBD6','#4C6A94',1.8)));
 const lig=(x,y,k=1)=>G('ligase',tr(x,y,k,blob('M-14 2Q-13 -10 0 -10Q14 -10 14 2Q12 10 5 7Q0 4 -5 7Q-13 10 -14 2Z','#F0A9C4','#A83E6C',1.8)));
 const ssb=(X,y)=>G('ssb',X.map(x=>el(x,y,6.6,8,'#F3D27A',GD,1.4)).join(''));
-const bub=(a,b,y,o={})=>{const h=o.h||5.5,w=o.w||4.4,d=b-a;if(d<2)return'';const E=o.e||17,e=Math.min(E,d/((o.oa?0:1)+(o.ob?0:1)||1)),k=cl(e/E),H=L(h,o.H||21,k),n=o.n||8.5,xa=o.oa?a:a+e,xb=o.ob?b:b-e;let s='';
+const bub=(a,b,y,o={})=>{const h=o.h||5.5,w=o.w||4.4,d=b-a;if(d<2)return o.rf&&o.lf&&!o.oa&&!o.ob?mcm((a+b)/2+7,y-h,{on:1,k:.8})+mcm((a+b)/2-7,y+h,{on:1,k:.8}):'';const E=o.e||17,e=Math.min(E,d/((o.oa?0:1)+(o.ob?0:1)||1)),k=cl(e/E),H=L(h,o.H||21,k),n=o.n||8.5,xa=o.oa?a:a+e,xb=o.ob?b:b-e;let s='';
 const arm=(u)=>{const y0=y+u*h,y1=y+u*H;return path((o.oa?`M${f(a)} ${f(y1)}`:`M${f(a)} ${f(y0)}C${f(a+e*.55)} ${f(y0)} ${f(a+e*.4)} ${f(y1)} ${f(a+e)} ${f(y1)}`)+`H${f(xb)}`+(o.ob?'':`C${f(b-e*.4)} ${f(y1)} ${f(b-e*.55)} ${f(y0)} ${f(b)} ${f(y0)}`),DK,w)};
-if(xb-xa>4&&k>.9){const i=o.oa?0:3,j=o.ob?0:3;s+=rungs(xa+i,xb-j,y-H,n)+rungs(xa+i,xb-j,y+H-n,n)+G('newstrand',line(xa+i,xb-j,y-H+n,NW,w)+line(xa+i,xb-j,y+H-n,NW,w))}
+if(xb-xa>4&&k>.9){const i=o.oa?0:3,j=o.ob?0:3,A=xa+i,B=xb-j,os=(o.os||[]).filter(v=>v>=a-1&&v<=b+1),fl=o.lf&&!o.oa,fr=o.rf&&!o.ob,md=fl&&fr?(A+B)/2:fl?B:A,o1=cl(os.length?Math.min(...os):md,A,B),o2=cl(os.length?Math.max(...os):md,A,B),P=o.P||13,g=o.g||3,g0=o.g0||2,hd=o.hd||w*1.25;
+/* новая цепь у вилки: ведущая непрерывна до вилки, отстающая — фрагментами; фрагменты стоят на месте, новый растёт от вилки к предыдущему, давние уже сшиты */
+const seg=(p,q,u,h)=>{if(q-p<(h?hd+.5:3))return'';const yn=y+u*(H-n),r=h?hd:0,p1=h<0?p+r:p,q1=h>0?q-r:q;return(u<0?rungs(p,q,y-H,n):rungs(p,q,y+H-n,n))+G('newstrand',path(`M${f(p1)} ${f(yn)}H${f(q1)}`,NW,w,'stroke-linecap="butt"')+(r?`<path d="M${f(h>0?q:p)} ${f(yn)}l${f(-h*(r+.6))} ${f(-w*.92)}v${f(w*1.84)}z" fill="${NW}"/>`:''))};
+const lag=(D,put,st)=>{const m=Math.floor((D-g0)/P),J=Math.max(0,m-(o.F||3));for(let q=J+1;q<=m;q++){const z=q===m&&!o.st&&!st?Math.min(1,((D-g0)/P-m)/.75):1,p=q*P-g/2,e=Math.max(q*P-z*P+(z>=1?g/2:0),(q-1)*P+g/2);put(e,p)}return J*P-(J?g/2:0)};
+[-1,1].forEach(u=>{let c0=A,c1=B,h0=0,h1=0;if(fr){if(u<0)h1=1;else{const x=lag(B-o2,(e,p)=>s+=seg(o2+e,o2+p,u,-1),o.sr);c1=o2+x}}if(fl){if(u>0)h0=-1;else{const x=lag(o1-A,(e,p)=>s+=seg(o1-p,o1-e,u,1),o.sl);c0=o1-x}}s+=seg(c0,c1,u,h0||h1)})}
 s+=G('template',arm(-1)+arm(1));
-if(o.rf&&!o.ob)s+=mcm(b-e*.42,y-L(h,H,.45),{on:1,k:.8});if(o.lf&&!o.oa)s+=mcm(a+e*.42,y+L(h,H,.45),{on:1,k:.8});return s};
+const mm=(a+b)/2,two=o.rf&&!o.ob&&o.lf&&!o.oa;if(o.rf&&!o.ob)s+=mcm(two?Math.max(b-e*.42,mm+7):b-e*.42,y-L(h,H,.45),{on:1,k:.8});if(o.lf&&!o.oa)s+=mcm(two?Math.min(a+e*.42,mm-7):a+e*.42,y+L(h,H,.45),{on:1,k:.8});return s};
 const pur=l=>l==='A'||l==='G',HP=30,HY=20,GAP=13;
 const tile=(x,y0,d,l,o={})=>{const w=o.w||22,h=(pur(l)?HP:HY)*(o.k||1),y=d>0?y0:y0-h;return op(o.o==null?1:o.o,box(x-w/2,y,w,h,4.5,o.fill||BC[l],o.st||null,o.sw||2,o.d?`stroke-dasharray="${o.d}"`:'')+SY(T(x,y+h/2+5,l,{s:o.s||14.5,w:700,c:o.tc||(l==='T'?'#3A2A05':'#fff')})))};
 const hb=(x,y,l,g=GAP)=>{const n=l==='A'||l==='T'?2:3;let d='';for(let u=0;u<n;u++)d+=`M${f(x+(u-(n-1)/2)*6)} ${f(y+2)}v${g-4}`;return path(d,INK,1.7,'stroke-dasharray="2.4 2.6" stroke-linecap="butt"')};
@@ -2391,7 +2395,7 @@ const F7={};
 {const{box,dot,f}=P12,{el,mcm,pol,prim,nuc,lig,loader,ssb,ring,NC}=K7,z=(k,s,y=0)=>`<g transform="translate(0 ${y}) scale(${k})">${s}</g>`,ln=(c,w)=>`<path d="M-11.5 0H11.5" stroke="${c}" stroke-width="${w}" stroke-linecap="butt" fill="none"/>`;
 K7.ic=(c,t,k)=>{const nc=NC.find(a=>a[0]===c),s=k==='o'?dot(0,0,6.2,c,`stroke="${nc?nc[1]:'#6F8BA3'}" stroke-width="1.6"`):
 /неактивн/.test(t)?z(.62,mcm(-6,0)+mcm(6,0)):/хеликаз/.test(t)?z(.68,mcm(0,0,{on:1})):/полимераза ε/.test(t)?z(.44,pol(0,0,'eps')):/полимераза δ/.test(t)?z(.44,pol(0,0,'del')):/праймаза/.test(t)?z(.72,prim(0,0)):/нуклеаз/.test(t)?z(.66,nuc(0,0),-3):/лигаза/.test(t)?z(.76,lig(0,0)):/загрузчик/.test(t)?z(.52,loader(0,0),1):/зажим PCNA/.test(t)?z(.4,ring(0,0,17,{w:9})):/зажим/.test(t)?z(.5,K7.clamp(0,0)):/SSB/.test(t)?z(.86,ssb([-7,7],0)):
-/точка начала/.test(t)?`<path d="M0 -6.5l-7.4 12.5h14.8z" fill="${c}"/>`:/хромосома/.test(t)?box(-12,-4.6,24,9.2,4.6,c,'#14212E',.5):/соединение/.test(t)?el(0,0,11,4.4,c,'#8A6A12',1.5):ln(c,/РНК|затравк/.test(t)?7:5.4);
+/фрагменты новой/.test(t)?`<path d="M-13 0H-3.4M1.6 0H11.2" stroke="${c}" stroke-width="5" fill="none"/>`:/точка начала/.test(t)?`<path d="M0 -6.5l-7.4 12.5h14.8z" fill="${c}"/>`:/хромосома/.test(t)?box(-12,-4.6,24,9.2,4.6,c,'#14212E',.5):/соединение/.test(t)?el(0,0,11,4.4,c,'#8A6A12',1.5):ln(c,/РНК|затравк/.test(t)?7:5.4);
 return s.replace(/ class="clickable" data-g="[^"]*"/g,'')};}
 
 
@@ -2519,38 +2523,38 @@ let s=card(1,320)+TT(12,262,['родительская','молекула'],{a:'
 s+=path('M92 170C118 170 116 96 142 96',DK,6.8)+path('M92 197C118 199 116 252 142 252',DK,6.8);
 s+=helix(142,350,72,{R:24,p:104,w:8,st:10,c1:DK,c2:NW,a0:Math.PI})+helix(142,350,276,{R:24,p:104,w:8,st:10,c1:NW,c2:DK,a0:1.2*Math.PI});
 s+=T(248,26,'дочерняя молекула 1',{s:14.5,w:700})+T(248,230,'дочерняя молекула 2',{s:14.5,w:700});return{s,h:322,lg:[[DK,'старая цепь'],[NW,'новая цепь']]}};
-const X0=14,LN=338,U1=LN/540,x=v=>X0+v*U1,row=(y,o,d,nf,q={})=>{const g=o.map(p=>[nf===2?p-d:p,p+d]).sort((a,b)=>a[0]-b[0]),M=[];g.forEach(a=>{if(M.length&&a[0]<=M[M.length-1][1]+.5)M[M.length-1][1]=Math.max(M[M.length-1][1],a[1]);else M.push(a.slice())});let s='',p=0;M.forEach(([a,b])=>{a=Math.max(0,a);b=Math.min(540,b);if(b-a<3)return;const oa=a<=0,ob=b>=540;if(!oa)s+=dup(x(p),x(a),y,{h:6,w:5});s+=bub(x(a),x(b),y,{oa,ob,h:6,w:5,H:24,n:10,E:20,rf:nf>1||1,lf:nf===2});p=b});if(p<540)s+=dup(x(p),x(540),y,{h:6,w:5});
+const X0=14,LN=338,U1=LN/540,x=v=>X0+v*U1,row=(y,o,d,nf,q={})=>{const g=o.map(p=>[nf===2?p-d:p,p+d]).sort((a,b)=>a[0]-b[0]),M=[];g.forEach(a=>{if(M.length&&a[0]<=M[M.length-1][1]+.5)M[M.length-1][1]=Math.max(M[M.length-1][1],a[1]);else M.push(a.slice())});let s='',p=0;M.forEach(([a,b])=>{a=Math.max(0,a);b=Math.min(540,b);if(b-a<.5)return;const oa=a<=0,ob=b>=540;if(!oa)s+=dup(x(p),x(a),y,{h:6,w:5});s+=bub(x(a),x(b),y,{oa,ob,h:6,w:5,H:24,n:10,E:15,rf:nf>1||1,lf:nf===2,os:o.map(x)});p=b});if(p<540)s+=dup(x(p),x(540),y,{h:6,w:5});
 if(d<1.5)o.forEach(v=>s+=K7.mcm(x(v)-6,y)+K7.mcm(x(v)+6,y));o.forEach(v=>s+=`<path d="M${f(x(v))} ${y+29}l-7 12h14z" fill="#2E7D5B"/>`);return s};
 const mv10={sync:null,at:[.34,1],val:.34,dur:9000,lab:'Ход репликации'};
-F7['7.10']=(m,u)=>{if(u===undefined)u=1;const d=270*u;let s='';[['Две вилки от точки начала',2],['Одна вилка: мысленный эксперимент',1]].forEach(([t,n],i)=>{const y=2+i*146,on=i===m;s+=box(2,y,362,138,14,'#F7FAFD',on?'#006CA3':null,2.4)+T(14,y+26,t,{a:'start',s:14.5,w:700,c:on?INK:MUT});const D=row(y+72,[270],d,n)+(n===2?(u>.04&&u<.97?ar(x(270-d)+16,y+112,x(270-d)-6<6?6:x(270-d)-6,y+112,GR,2.8)+ar(x(270+d)-16,y+112,Math.min(360,x(270+d)+6),y+112,GR,2.8):''):(u>.04&&u<.97?ar(x(270+d)-16,y+112,Math.min(360,x(270+d)+6),y+112,GR,2.8):''));s+=op(on?1:.5,D);
-if(u>=.97)s+=n===2?T(183,y+130,'весь участок скопирован',{s:14,w:700,c:on?'#1F6A93':MUT}):T(x(135),y+122,'не скопировано',{s:14,w:700,c:on?RED:MUT})+T(x(405),y+122,'скопировано',{s:14,w:700,c:on?'#1F6A93':MUT})});
-return{s,h:288,mv:Object.assign({},mv10,{val:1}),lg:[[DK,'исходная ДНК'],[NW,'новая ДНК'],['#8CC7A9','хеликаза'],['#2E7D5B','точка начала']]}};
+F7['7.10']=(m,u)=>{if(u===undefined)u=1;const d=270*u;let s='';[['Две вилки от точки начала',2],['Одна вилка: мысленный эксперимент',1]].forEach(([t,n],i)=>{const y=2+i*146,on=i===m;s+=box(2,y,362,138,14,'#F7FAFD',on?'#006CA3':null,2.4)+T(14,y+26,t,{a:'start',s:14.5,w:700,c:on?INK:MUT});const D=row(y+72,[270],d,n)+(n===2?(u>.14&&u<.97?ar(x(270-d)+16,y+112,x(270-d)-6<6?6:x(270-d)-6,y+112,GR,2.8)+ar(x(270+d)-16,y+112,Math.min(360,x(270+d)+6),y+112,GR,2.8):''):(u>.14&&u<.97?ar(x(270+d)-16,y+112,Math.min(360,x(270+d)+6),y+112,GR,2.8):''));s+=op(on?1:.5,D);
+if(u>=.995)s+=n===2?T(183,y+130,'весь участок скопирован',{s:14,w:700,c:on?'#1F6A93':MUT}):T(x(135),y+122,'не скопировано',{s:14,w:700,c:on?RED:MUT})+T(x(405),y+122,'скопировано',{s:14,w:700,c:on?'#1F6A93':MUT})});
+return{s,h:288,mv:Object.assign({},mv10,{val:1}),lg:[[DK,'исходная ДНК'],[NW,'новая ДНК'],[NW,'фрагменты новой цепи'],['#8CC7A9','хеликаза'],['#2E7D5B','точка начала']]}};
 F7['7.11']=(m,u)=>{if(u===undefined)u=m?1:1;const d=90*u;let s='';[['Одна точка начала',[270]],['Три точки начала',[90,270,450]]].forEach(([t,o],i)=>{const y=2+i*150,on=i===m;s+=box(2,y,362,142,14,'#F7FAFD',on?'#006CA3':null,2.4)+T(14,y+26,i&&u>.985?t+': вилки встретились':t,{a:'start',s:14.5,w:700,c:on?INK:MUT});let D=row(y+66,o,d,2);
 if(i&&u>.985)D+=[180,360].map(v=>path(`M${f(x(v))} ${y+36}V${y+96}`,RED,1.8,'stroke-dasharray="4 4"')).join('');if(i)D+=[0,1,2].map(k=>path(`M${f(x(k*180)+3)} ${y+112}v6H${f(x(k*180+180)-3)}v-7`,MUT,1.7)).join('');s+=op(on?1:.5,D);
 s+=i?[90,270,450].map(v=>T(x(v),y+134,'репликон',{s:13.6,w:700,c:on?INK:MUT})).join(''):T(183,y+126,u>.985?'скопирована треть участка':'',{s:13.8,w:700,c:on?INK:MUT})});
 s+=T(14,316,'время',{a:'start',s:14,w:700,c:MUT})+box(66,308,284,8,4,'#DDE6EE',null)+box(66,308,Math.max(8,284*u),8,4,GR,null);
-return{s,h:326,mv:{val:1,dur:7000,lab:'Время'},lg:[[DK,'исходная ДНК'],[NW,'новая ДНК'],['#8CC7A9','хеликаза'],['#2E7D5B','точка начала']]}}}
+return{s,h:326,mv:{val:1,dur:7000,lab:'Время'},lg:[[DK,'исходная ДНК'],[NW,'новая ДНК'],[NW,'фрагменты новой цепи'],['#8CC7A9','хеликаза'],['#2E7D5B','точка начала']]}}}
 
 
 {const{T,TT,path,box,ar,dot,f,INK,MUT}=P12,{DK,NW,RED,GR,card,end,dup,bub,mcm,op,L,cl,rungs}=K7;
 const X0=52,UX=16.4,X=x=>X0+x*UX,NM={0:'А',4:'В',12:'Г'};
 const row=(y,Lx,m,o={})=>{const pts=Lx===16?[0,4,12,16]:[0,4,8],fired=[0,Lx];let seg=[];if(m>0)fired.forEach(p=>seg.push([p-m,p+m]));if(seg.length===2&&seg[0][1]>=seg[1][0]-1e-6)seg=[[seg[0][0],seg[1][1]]];
-let s='',p=0;const E=[];seg.forEach(([a,b])=>{const xa=Math.max(-20,X(a)),xb=Math.min(386,X(b)),oa=X(a)<4,ob=X(b)>362;E.push([xa,xb,oa,ob])});E.forEach(([a,b,oa,ob])=>{if(!oa)s+=dup(p-6,a,y);s+=bub(a,b,y,{oa,ob,rf:1,lf:1,H:19});p=b});if(p<366)s+=dup(p?p:-6,372,y);
+let s='',p=0;const E=[];seg.forEach(([a,b])=>{const xa=Math.max(-20,X(a)),xb=Math.min(386,X(b)),oa=X(a)<4,ob=X(b)>362;E.push([xa,xb,oa,ob])});E.forEach(([a,b,oa,ob])=>{if(!oa)s+=dup(p-6,a,y);s+=bub(a,b,y,{oa,ob,rf:1,lf:1,H:19,os:fired.map(X),P:12,g0:.5,st:1});p=b});if(p<366)s+=dup(p?p:-6,372,y);
 pts.forEach(q=>{const cov=E.some(([a,b])=>X(q)>a+1&&X(q)<b-1);if(!cov&&!(m>0&&fired.includes(q)))s+=mcm(X(q)-6,y,{k:.82})+mcm(X(q)+6,y,{k:.82})});return s};
 const names=(y,Lx,o)=>(Lx===16?[0,4,12,16]:[0,4,8]).map(q=>T(X(q),y,q===Lx?'Б':NM[q],{s:14.5,w:700})).join('');
-const LG=[['#D3DAE0','неактивная хеликаза'],['#8CC7A9','работающая хеликаза'],[DK,'исходная ДНК'],[NW,'новая ДНК']];
+const LG=[['#D3DAE0','неактивная хеликаза'],['#8CC7A9','работающая хеликаза'],[DK,'исходная ДНК'],[NW,'новая ДНК'],[NW,'фрагменты новой цепи']];
 F7['7.12']=(m,g1)=>{let s='';if(m<2){const Lx=m?16:8,R=m?[0,2,5,8]:[0,2,4.6],H=97,cap=m?['До S-фазы: все четыре точки подготовлены','S-фаза: запустились точки А и Б','Вилки прошли через точки В и Г','Вилки встретились: участок скопирован']:['До S-фазы: все три точки подготовлены','S-фаза: запустились точки А и Б','Вилки встретились в точке В'];
 R.forEach((t,i)=>{const y=1+i*(H+8);s+=card(y,H)+T(12,y+21,cap[i],{a:'start',s:14,w:700})+`<g>${row(y+50,Lx,t)}</g>`+(i===0?names(y+82,Lx):'')});
 const lab=(i,q,t,c)=>T(X(q),1+i*(H+8)+87,t,{s:13.2,w:700,c});
 if(m)s+=lab(1,4,'не запущена',MUT)+lab(1,12,'не запущена',MUT)+lab(2,4,'скопирована','#1F6A93')+lab(2,12,'скопирована','#1F6A93');else s+=lab(1,4,'не запущена',MUT)+lab(2,4,'скопирована','#1F6A93');
 return{s:`<defs><clipPath id="s12${m}"><rect x="1" width="364" height="${R.length*(H+8)}" rx="0"/></clipPath></defs><g clip-path="url(#s12${m})">${s}</g>`,h:R.length*(H+8)-6,lg:LG}}
-const W=[74,134,232,292],on=[[0,3],[1,2],[0,2],[1,3]],N='АВГБ',NX=[14,352],NH=86,PO=[.3,.7];
+const W=[73,135,231,293],on=[[0,3],[1,2],[0,2],[1,3]],N='АВГБ',NX=[14,352],NH=86,PO=[.3,.7];
 const env=(()=>{let m=null;return()=>{if(m)return m;const h=2.6,r=1.1,w=5.3,R=(NH-2*9)/2,x0=NX[0]+9+R,x1=NX[1]-9-R,yc=0,arcs=(c,a0,a1)=>Array.from({length:19},(_,i)=>{const a=a0+(a1-a0)*i/18;return[c+R*Math.cos(a),R*Math.sin(a)]}),PI=Math.PI,gp=6/2+w+h+r;
 const X=PO.map(u=>L(x0,x1,u)),seg=[[[X[1]+gp,-R],[x1,-R],...arcs(x1,-PI/2,PI/2),[X[1]+gp,R]],[[X[0]+gp,-R],[X[1]-gp,-R]],[[X[0]+gp,R],[X[1]-gp,R]],[[X[0]-gp,R],[x0,R],...arcs(x0,PI/2,1.5*PI),[X[0]-gp,-R]]];
 const F=(p,q)=>{let d=1e9;seg.forEach(P=>{for(let i=1;i<P.length;i++){const[a,b]=P[i-1],ux=P[i][0]-a,uy=P[i][1]-b,k=cl(((p-a)*ux+(q-b)*uy)/(ux*ux+uy*uy||1));d=Math.min(d,Math.hypot(p-a-ux*k,q-b-uy*k))}});return d-w};
 const M=BISL.memb(F,{h,r,sp:3,tw:.8,st:2,x0:-12,x1:378,y0:-NH/2-14,y1:NH/2+14,pad:2});
 m={in:box(NX[0]+9,-R,NX[1]-NX[0]-18,2*R,R,'#F1ECF8',null),s:`<path d="${M.lum}" fill="${D6.CC.env}" fill-rule="evenodd"/>`+M.s+X.flatMap(x=>[-R,R].flatMap(y=>[-1,1].map(d=>`<rect x="${f(x+d*2.6-1.5)}" y="${f(y-w-h*.7)}" width="3" height="${f(2*(w+h*.7))}" rx="1.4" fill="#93A5B8" stroke="#4F6379" stroke-width=".9"/>`))).join('')};return m}})();let UE=0;
-const cell=(id,first,y,fi,t)=>{const p=W,e=24,yy=y+12+NH/2;let q=T(183,y,t,{s:14,w:700}),x=36;q+=K7.G('nucleus',`<g transform="translate(0 ${f(yy)})">${env().in}</g>`);if(fi)fi.slice().sort((a,b)=>a-b).forEach(j=>{q+=dup(x,p[j]-e,yy);q+=bub(p[j]-e,p[j]+e,yy,{rf:1,lf:1,H:16,e:13,n:7.5});x=p[j]+e});q+=dup(x,330,yy);p.forEach((v,j)=>{if(!fi||!fi.includes(j))q+=mcm(v-6,yy,{k:.8})+mcm(v+6,yy,{k:.8})});
+const cell=(id,first,y,fi,t)=>{const p=W,e=28,yy=y+12+NH/2;let q=T(183,y,t,{s:14,w:700}),x=36;q+=K7.G('nucleus',`<g transform="translate(0 ${f(yy)})">${env().in}</g>`);if(fi)fi.slice().sort((a,b)=>a-b).forEach(j=>{q+=dup(x,p[j]-e,yy);q+=bub(p[j]-e,p[j]+e,yy,{rf:1,lf:1,H:16,e:11.5,n:7.5,P:12,g0:.5,st:1});x=p[j]+e});q+=dup(x,330,yy);p.forEach((v,j)=>{if(!fi||!fi.includes(j))q+=mcm(v-6,yy,{k:.8})+mcm(v+6,yy,{k:.8})});
 return q+K7.G('envelope',`<g transform="translate(0 ${f(yy)})">${first?`<g id="${id}">${env().s}</g>`:`<use href="#${id}"/>`}</g>`)};
 const id='n12'+(++UE);s=card(1,140)+cell(id,1,20,null,'До S-фазы: подготовлены все точки')+W.map((x,j)=>T(x,134,N[j],{s:14.5,w:700})).join('');
 on.forEach((fi,i)=>{const y=148+i*126;const q=g1===true||(g1==='q'&&i>0);s+=card(y,120)+cell(id,0,y+19,q?null:fi,g1===true?`до S-фазы, ядро клетки ${i+1}`:q?`ядро клетки ${i+1}: какие точки запустятся?`:`S-фаза, ядро клетки ${i+1}`)});return{s,h:648,lg:LG}}}
@@ -2563,7 +2567,7 @@ const a2=(o,m,mask,cmp)=>{const DT=.5,fin=m==null||m>=o.T_END-1e-9,t=fin?o.T_END
 let seg=[],run=null;const N=o.cov.length,cv=o.cov.map(c=>c>=0&&(fin||c<=t+1e-9));for(let i=0;i<=N;i++){const c=i<N&&cv[i];if(c&&run==null)run=i;if(!c&&run!=null){seg.push([run*DT,i*DT]);run=null}}
 const F=[],i0=Math.min(o.hist.length-1,Math.floor(t/DT+1e-9)),h0=o.hist[i0],h1=o.hist[Math.min(o.hist.length-1,i0+1)];if(!g1)h0.f.forEach((q,j)=>{if(q.born!=null&&q.born>t+1e-9)return;const nx=h1.f[j],mvg=!fin&&q.alive&&nx&&nx.x!==q.x,x=mvg?q.x+q.dir*Math.min(DT,t-h0.tm):q.x;if(mvg&&Math.abs(x-q.x)>1e-6)seg.push([Math.min(q.x,x),Math.max(q.x,x)]);F.push([x,q.dir,q])});
 if(!g1){seg.push([-t,0]);seg.push([o.L,o.L+t])}seg.sort((a,b)=>a[0]-b[0]);const M=[];seg.forEach(a=>{if(M.length&&a[0]<=M[M.length-1][1]+.02)M[M.length-1][1]=Math.max(M[M.length-1][1],a[1]);else M.push(a.slice())});
-let s='',p=-4;const E=M.map(([a,b])=>[X(a),X(b)]);E.forEach(([a,b])=>{if(b-a<2)return;const oa=a<4,ob=b>362;if(!oa)s+=K7.G('template',dup(p,a,Y));s+=K7.G('fork',bub(Math.max(-8,a),Math.min(374,b),Y,{oa,ob,rf:1,lf:1,H:22}));p=b});if(p<366)s+=K7.G('template',dup(p,372,Y));
+const OS=[0,o.L].concat(o.dorm.filter(d=>d.st==='fired'&&(fin||d.t!=null&&d.t<=t+1e-9)).map(d=>d.x)).map(X);let s='',p=-4;const E=M.map(([a,b])=>[X(a),X(b)]);E.forEach(([a,b])=>{if(b-a<2)return;const oa=a<4,ob=b>362;if(!oa)s+=K7.G('template',dup(p,a,Y));s+=K7.G('fork',bub(Math.max(-8,a),Math.min(374,b),Y,{oa,ob,rf:1,lf:1,H:22,e:12,os:OS,st:fin,sr:t>=2&&o.stops.A!=null&&Math.abs(b-X(o.stops.A))<1.5,sl:t>=2&&o.stops.B!=null&&Math.abs(a-X(o.stops.B))<1.5}));p=b});if(p<366)s+=K7.G('template',dup(p,372,Y));
 const pt=x=>K7.G('origin',mcm(x-6,Y,{k:.86})+mcm(x+6,Y,{k:.86}));if(g1)s+=pt(X(0))+pt(X(o.L));const nm=['В','Г'];let lab='';
 lab+=T(X(0),Y+52,'А',{s:15,w:700})+T(X(o.L),Y+52,'Б',{s:15,w:700});
 o.dorm.forEach((d,i)=>{const st=fin?d.st:d.t!=null&&d.t<=t+1e-9?d.st:o.prep==='yes'?'wait':'none',x=X(d.x);if(!mask&&st==='wait')s+=pt(x);if(mask)s+='<g class="sy">'+dot(x,Y,10,'#fff',`stroke="${MUT}" stroke-width="2" stroke-dasharray="3 3"`)+T(x,Y+5.4,'?',{s:15,w:700,c:MUT})+'</g>';lab+=T(x,Y+52,nm[i],{s:15,w:700});if(!mask){const q={wait:['подготовлена'],none:['не подготовлена'],fired:['запустилась'],passive:['скопирована']}[st];lab+=TT(x,Y+70,q,{s:13,w:600,h:15,c:st==='fired'?GR:st==='none'?RED:MUT})}});
@@ -2575,7 +2579,7 @@ const nt=fin?(mask?'':o.gaps.length?`участок ${o.gaps.map(([a,b])=>nf(a)+
 const hd=fin?`конец S-фазы, шаг ${o.T_END}`:g1?'до S-фазы':`S-фаза, шаг ${Math.max(1,Math.ceil(t-1e-9))} из ${o.T_END}`;
 return{s:`<defs><clipPath id="${id}"><rect x="1" y="1" width="364" height="256" rx="14"/></clipPath></defs>`+card(1,256)+`<g clip-path="url(#${id})">${s}</g>`+(cmp?T(12,24,cmp,{a:'start',s:14.5,w:700})+T(12,42,hd,{a:'start',s:13.8,w:600,c:MUT}):T(12,26,hd,{a:'start',s:14.5,w:700}))+lab+r+(nt?T(12,246,nt,{a:'start',s:14.2,w:700,c:o.gaps.length?RED:GR}):mask&&fin&&o.gaps.length?T(12,246,'к концу S-фазы участок не скопирован',{a:'start',s:14,w:700,c:RED}):''),h:258}};
 K7.a2=a2;
-const LG=[['#D3DAE0','неактивная хеликаза'],['#8CC7A9','работающая хеликаза'],[NW,'новая ДНК']],go=A=>(m,u)=>{const o=DN.a2.model(...A[m]);const r=a2(o,u==null?null:u*o.T_END);return{s:r.s,h:r.h,lg:LG,mv:{val:1,dur:11000,lab:'Ход S-фазы'}}};
+const LG=[['#D3DAE0','неактивная хеликаза'],['#8CC7A9','работающая хеликаза'],[NW,'новая ДНК'],[NW,'фрагменты новой цепи']],go=A=>(m,u)=>{const o=DN.a2.model(...A[m]);const r=a2(o,u==null?null:u*o.T_END);return{s:r.s,h:r.h,lg:LG,mv:{val:1,dur:11000,lab:'Ход S-фазы'}}};
 F7['7.13']=go([['near','one','yes','no'],['near','one','yes','yes'],['far','one','no','no']]);F7['7.14']=go([['near','two','no','no'],['near','two','yes','yes']])}
 
 
@@ -2724,8 +2728,8 @@ let s=card(1,70)+D6.strip(12,10,g0?254:342,{sel:g0?'—':ph==='D'?'M':ph})+(g0?K
 if(!g0){const W=342,x0=12,q={G1:[0,.4],S:[.4,.71],G2:[.71,.88],M:[.88,1]}[ph==='D'?'M':ph],b={G1:[0,.2],S:[.2,.62],G2:[.62,.75],M:[.75,1]}[ph==='D'?'M':ph],x=x0+W*L(q[0],q[1],cl((u-b[0])/(b[1]-b[0])));s+=`<path d="M${f(x)} 36l-6 10h12z" fill="${INK}"/>`}
 s+=T(12,62,{G1:'до S-фазы ДНК не удвоена',S:'S-фаза: ДНК копируется',G2:'вся ядерная ДНК скопирована',M:u<.85?'митоз, до расхождения хроматид':'митоз: хроматиды расходятся',D:'две дочерние клетки',G0:'клетка вне цикла: ДНК не копируется'}[ph],{a:'start',s:14.2,w:700});
 s+=box(1,78,364,232,14,'#EAF3F9',null);const N=[['m',-26,60],['p',26,46]],Y=194,CB={h:4.6,r:1.6,sp:4};
-if(ds<=0){s+=D6.cell(183,Y,174,107,CB)+K7.G('nucleus',D6.nucleus(183,Y,82,{op:dis,n:6}));N.forEach(([c,d,l])=>s+=chr(183+d,Y-4,l,c,g0?0:r,ph==='M'?3*kc:0,kc))}
-else{const th=L(34,45.35,ds)*PI/180,A=174;s+=D6.cass(183,Y,A*Math.sin(th),A*Math.cos(th),{sy:L(1.07,1.32,ds)}).map(P=>D6.cellP(P,CB)).join('');const dx=99*ds,q=S(u,.93,.955),e=1-S(u,.94,.99);if(u<.9)s+=op(1-S(u,.84,.9),K7.G('nucleus',D6.nucleus(183,Y,82,{op:1,n:6})));[-1,1].forEach(k=>{if(q>0)s+=op(q,K7.G('nucleus',D6.nucleus(183+k*dx,Y,50,{op:e,n:4})));N.forEach(([c,d,l])=>s+=one(183+k*dx+d*L(1,.66,ds)+k*5*(1-ds),Y-3,l*L(1,.82,ds),c,kc))})}
+if(ds<=0){s+=D6.cell(183,Y,174,107,CB)+K7.G('nucleus',D6.nucleus(183,Y,82-14*dis,{op:dis,n:6}));N.forEach(([c,d,l])=>s+=chr(183+d,Y-4,l,c,g0?0:r,ph==='M'?3*kc:0,kc))}
+else{const th=L(34,45.35,ds)*PI/180,A=174;s+=D6.cass(183,Y,A*Math.sin(th),A*Math.cos(th),{sy:L(1.07,1.32,ds)}).map(P=>D6.cellP(P,CB)).join('');const dx=99*ds,q=S(u,.93,.955),e=1-S(u,.94,.99);if(u<.9)s+=op(1-S(u,.84,.9),K7.G('nucleus',D6.nucleus(183,Y,68,{op:1,n:6})));[-1,1].forEach(k=>{if(q>0)s+=op(q,K7.G('nucleus',D6.nucleus(183+k*dx,Y,50,{op:e,n:4})));N.forEach(([c,d,l])=>s+=one(183+k*dx+d*L(1,.66,ds)+k*5*(1-ds),Y-3,l*L(1,.82,ds),c,kc))})}
 const v=ph==='S'?2+2*r:ph==='G1'||g0||ph==='D'?2:4;s+=card(318,70)+scale(340,2,v,ph==='D'?'количество ДНК: по 2c в каждой клетке':ph==='S'?'количество ДНК: между 2c и 4c':ph==='M'?'количество ДНК в клетке: 4c':`количество ДНК в ядре: ${v}c`);
 return{s,h:390}};
 const LG=[['#006CA3','хромосома от матери'],['#D9705A','хромосома от отца'],['#D9A441','соединение сестринских хроматид']];
@@ -2770,7 +2774,7 @@ K7.spread=spread;K7.tissue=(c)=>c==='blood'?marrow():c==='neuron'?neurons():gut(
 {const{T,TT,path,box,ar,dot,f,INK,MUT,GD}=P12,{DK,NW,OR,RED,GR,BC,CM,PC,card,op,L,S,cl,el,dup,bub,mcm,mini,rungs,flat,tile,hb,DB,cross,pol,NC,okm}=K7;let U=0;
 const nd={res:(x,y,w,bad)=>['A','T','G','C'].map((l,i)=>{const a=x+w*(i+.5)/4+12,b=y+26;return bad?box(a-26,b-24,30,28,6,'#fff',RED,1.8,'stroke-dasharray="4 3"'):`<g transform="translate(${f(a)} ${f(b)}) scale(.9)">${mini(0,0,l).replace('font-size="13"','font-size="14.6"')}</g>`}).join(''),
 ori:(x,y,w,bad)=>dup(x+4,x+w-4,y+16,{h:5.5,w:4.2})+[.22,.5,.78].map((v,i)=>bad&&i===1?path(`M${f(x+w*v-13)} ${y+30}v4h26v-4`,RED,2):mcm(x+w*v-5.4,y+16,{k:.78})+mcm(x+w*v+5.4,y+16,{k:.78})).join(''),
-fork:(x,y,w,bad)=>{const c=x+w/2,q=y+22;if(bad)return bub(x+4,c-26,q,{oa:1,rf:1,H:17,e:14,n:7.5})+dup(c-26,c+26,q)+bub(c+26,x+w-4,q,{ob:1,lf:1,H:17,e:14,n:7.5})+K7.stopMark(c-14,q-20)+K7.stopMark(c+14,q-20);return dup(x+4,c-62,q)+bub(c-62,c+62,q,{rf:1,lf:1,H:17,e:14,n:7.5})+dup(c+62,x+w-4,q)},
+fork:(x,y,w,bad)=>{const c=x+w/2,q=y+22;if(bad)return bub(x+4,c-26,q,{oa:1,rf:1,H:17,e:14,n:7.5,st:1})+dup(c-26,c+26,q)+bub(c+26,x+w-4,q,{ob:1,lf:1,H:17,e:14,n:7.5,st:1})+K7.stopMark(c-14,q-20)+K7.stopMark(c+14,q-20);return dup(x+4,c-62,q)+bub(c-62,c+62,q,{rf:1,lf:1,H:17,e:14,n:7.5,st:1})+dup(c+62,x+w-4,q)},
 mat:(x,y,w,bad)=>{const n=3,W=(w-12)/n;let s=rungs(x+6,x+w-6,y+12,14,8)+path(`M${x+4} ${y+12}H${x+w-4}`,DK,5);if(!bad)s+=flat(x+6,x+w-6,y+26,NW,5.5)+K7.lig(x+6+W*2,y+38,.8);else for(let i=0;i<n;i++){const a=x+6+i*W;s+=flat(a+(i===1?0:14),a+W-1.5,y+26,NW,5.5)+(i===1?path(`M${a} ${y+32}v7`,RED,2.2):i===0?flat(a,a+14,y+26,OR,7):box(a+1,y+20,12,12,3,'#fff',RED,1.6,'stroke-dasharray="3 2"'))}return s},
 done:(x,y,w)=>dup(x+8,x+w-8,y+10,{h:5,w:4.2,c1:DK,c2:NW})+dup(x+8,x+w-8,y+32,{h:5,w:4.2,c1:NW,c2:DK}),
 cyc:(x,y,w,bad)=>bad?D6.strip(x+4,y+8,w-90,{sel:'—'})+box(x+w-74,y+8,70,24,6,'#8796A5',null)+T(x+w-39,y+25,'G0',{s:13.6,w:700,c:'#fff'}):D6.strip(x+4,y+8,w-8,{sel:'M'})};
@@ -2798,15 +2802,15 @@ const pr=x=>mcm(x-6,Y,{k:.9})+mcm(x+6,Y,{k:.9});if(R<4)q+=pr(A);if(b<B-8)q+=pr(B
 s+=`<defs><clipPath id="${id}"><rect x="2" y="151" width="362" height="164" rx="13"/></clipPath></defs><g clip-path="url(#${id})">${q}</g>`+T(A,176,'точка А',{s:14.2,w:700})+T(B,176,'точка Б',{s:14.2,w:700});
 const pas=ph!=='G2'&&b>=B-8,la=ph==='G2'?'':R<4?['подготовлена',MUT]:['запущена',GR],lb=ph==='G2'?'':pas?['скопирована','#1F6A93']:['подготовлена',MUT];if(la)s+=T(A,264,la[0],{s:14,w:700,c:la[1]})+T(B,264,lb[0],{s:14,w:700,c:lb[1]});
 s+=T(12,302,ph==='G1'?'Неактивные хеликазы загружаются на ДНК':ph==='G2'?'Две молекулы, подготовленных точек нет':pas?'Новые хеликазы не загружаются':'CDK включили хеликазы точки А',{a:'start',s:14.5,w:700});return{s,h:318}};K7.lic=lic;
-F7['7.32']=(m,u)=>{if(u===undefined)u=mv32.at[m];return Object.assign(lic(u),{mv:mv32,lg:[['#D3DAE0','неактивная хеликаза'],['#8CC7A9','работающая хеликаза'],[DK,'исходная ДНК'],[NW,'новая ДНК']]})};
+F7['7.32']=(m,u)=>{if(u===undefined)u=mv32.at[m];return Object.assign(lic(u),{mv:mv32,lg:[['#D3DAE0','неактивная хеликаза'],['#8CC7A9','работающая хеликаза'],[DK,'исходная ДНК'],[NW,'новая ДНК'],[NW,'фрагменты новой цепи']]})};
 F7['7.31']=m=>{let s='';const TT4=['матрица','точки начала','белки вилки','один раз за цикл'],id='s31'+(++U);
 const th=[(x,y)=>[...'TACG'].map((l,i)=>tile(x+26+i*24,y+27,1,l,{w:19,s:13,k:.62})+tile(x+26+i*24,y+72,-1,CM[l],{w:19,s:13,k:.62})).join('')+path(`M${x+12} ${y+25}h102`,DK,4.6)+path(`M${x+12} ${y+74}h102`,NW,4.6),
-(x,y)=>dup(x+4,x+16,y+50)+bub(x+16,x+66,y+50,{H:15,e:12,n:7,rf:1,lf:1})+dup(x+66,x+76,y+50)+bub(x+76,x+126,y+50,{H:15,e:12,n:7,rf:1,lf:1})+dup(x+126,x+168,y+50),
+(x,y)=>dup(x+4,x+16,y+50)+bub(x+16,x+66,y+50,{H:15,e:10,n:7,rf:1,lf:1,P:11,g0:.5,st:1})+dup(x+66,x+76,y+50)+bub(x+76,x+126,y+50,{H:15,e:10,n:7,rf:1,lf:1,P:11,g0:.5,st:1})+dup(x+126,x+168,y+50),
 (x,y)=>`<g transform="translate(${x-2} ${y+18}) scale(.46 .3)">${K7.fork({X:270,lead:{e:214},fr:[{a:-10,b:90},{a:130,b:214,r:20}],topo:false,hel:false})}</g>`+K7.hel(x+118,y+48,{k:.62})+pol(x+94,y+48,'eps',1,.6)+pol(x+62,y+78,'del',-1,.6),
 (x,y)=>dup(x+12,x+164,y+36,{c1:DK,c2:NW})+dup(x+12,x+164,y+64,{c1:NW,c2:DK})];
 TT4.forEach((t,i)=>{const x=2+(i%2)*184,y=2+Math.floor(i/2)*114,on=i===m;s+=box(x,y,178,106,14,'#F7FAFD',on?'#006CA3':'#D5E1EB',on?2.6:1.2)+T(x+12,y+20,`${i+1}. ${t}`,{a:'start',s:14,w:700,c:on?INK:MUT})+op(on?1:.75,th[i](x+(i===0?24:4),y+8))});
 const Y=236,big=[()=>K7.duo(Y+42,DK,NW,{a2:1})+T(12,Y+22,'матрица задаёт последовательность',{a:'start',s:14.4,w:700}),
-()=>{const o=[40,140,240,330];let q='',p=-6;o.slice(0,4).forEach((x,i)=>{const w=[26,34,28,22][i];q+=dup(p,x-w,Y+74)+bub(x-w,x+w,Y+74,{rf:1,lf:1,H:21});p=x+w});return q+dup(p,374,Y+74)+T(12,Y+22,'от каждой точки расходятся две вилки',{a:'start',s:14.4,w:700})},
+()=>{const o=[40,140,240,330];let q='',p=-6;o.slice(0,4).forEach((x,i)=>{const w=[30,36,32,30][i];q+=dup(p,x-w,Y+74)+bub(x-w,x+w,Y+74,{rf:1,lf:1,H:21,e:13,P:11,g0:.5,st:1});p=x+w});return q+dup(p,374,Y+74)+T(12,Y+22,'от каждой точки расходятся две вилки',{a:'start',s:14.4,w:700})},
 ()=>`<g transform="translate(12 ${Y+18}) scale(.94 .62)">${K7.fork({X:290,lead:{e:236,pol:false},fr:[{a:-20,b:100},{a:150,b:226,r:18,tip:1}],topo:false,hel:false})}</g>`+K7.hel(276,Y+86,{k:.9})+pol(232,Y+80,'eps',1,.85)+pol(160,Y+148,'del',-1,.85)+K7.prim(252,Y+140,.85)+T(12,Y+22,'ведущая непрерывно, отстающая фрагментами',{a:'start',s:14.2,w:700}),
 ()=>D6.strip(12,Y+36,342,{sel:'G2'})+dup(14,352,Y+88,{c1:DK,c2:NW})+dup(14,352,Y+118,{c1:NW,c2:DK})+T(12,Y+22,'в G2 участок скопирован один раз',{a:'start',s:14.4,w:700})];
 s+=card(Y,m===2?178:142)+`<defs><clipPath id="${id}"><rect x="1" y="${Y}" width="364" height="178" rx="14"/></clipPath></defs><g clip-path="url(#${id})">${big[m]()}</g>`;return{s,h:Y+(m===2?180:144),lg:[[DK,'матрица, старая цепь'],[NW,'новая ДНК'],[OR,'РНК-затравка']]}}}

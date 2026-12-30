@@ -1254,7 +1254,7 @@ const MV = (function () {
       const v0 = v, t0 = performance.now(), T = o.dur * (o.to - v0) / (o.to - o.from);
       run = { b, raf: 0, done: fin => { name(); if (fin && o.end) o.end(k); } }; name();
       const step = now => { if (!run || run.b !== b) return; if (!b.isConnected) { run = null; return; }
-        const u = Math.min(1, (now - t0) / T), x = v0 + (o.to - v0) * u; v = o.snap ? Math.min(o.to, Math.floor(x / o.snap + 1e-9) * o.snap) : x; o.draw(v, k); show(v);
+        const u = Math.max(0, Math.min(1, (now - t0) / T)), x = v0 + (o.to - v0) * u; v = o.snap ? Math.min(o.to, Math.floor(x / o.snap + 1e-9) * o.snap) : x; o.draw(v, k); show(v);
         if (u < 1) run.raf = requestAnimationFrame(step); else { v = o.to; const r = run; run = null; r.done(true); } };
       run.raf = requestAnimationFrame(step);
     };

@@ -4145,7 +4145,7 @@ const baseReads = (K, html) => { $('reads' + K).innerHTML = html; };
   let inv = false;
   const kit = kitMake(K, { parts, title: 'k_title', hint: 'k_hint', changed: () => { A.hold(); SCENES[K].update(); },
     slots: [{ id: 'lacI', k: 's11_k1_lacI' }, { id: 'cap', k: 's11_k1_cap' }] });
-  $('ctrl' + K).innerHTML = segHTML('s1b_lac', 's11_c1_lac', [['0', 's11_c_no'], ['1', 's11_c_yes']], '0') +
+  $('ctrl' + K).innerHTML = segHTML('s1b_lac', 's11_c1_lac', [['0', 's11_c_no'], ['1', 's11_c_yes']], '1') +
     segHTML('s1b_glc', 's11_c1_glc', [['0', 's11_c_no'], ['1', 's11_c_yes']], '0') + `<div id="kit${K}"></div>`;
   taskFrame(K, 's11_t1');
   moreFrame(K, 's11_t1', [['b_rules_t', 's11_t1_rules'], ['b_lim_t', 's11_t1_limits'], ['b_how_t', 's11_t1_how']]);
@@ -4409,10 +4409,10 @@ function advFrameS11(K, P, blocks){ taskFrame(K, P); moreFrame(K, P, blocks); }
 (function(){
   const K = '2a', M = GN.a2;
   layout(K); window.MODEL2A = M;
-  /* исходные состояния (03): клетка 1 — участок закрыт, пионерного фактора нет, T активен; клетка 2 — доступен, нет, T неактивен */
+  /* при открытии вкладки в клетке 1 пионерный фактор есть — этапы показывают процесс; шаги сценария задают свои исходные состояния (set) */
   const D0 = { 1: ['0', 'active'], 2: ['1', 'inactive'] };
   const segs = c => segHTML(`a2_${c}_o`, 's11_ca2_o', [['0', 's11_v2_closed_n'], ['1', 's11_v2_open']], D0[c][0]) +
-    segHTML(`a2_${c}_p`, 's11_ca2_p', [['0', 's11_c_no'], ['1', 's11_c_yes']], '0') +
+    segHTML(`a2_${c}_p`, 's11_ca2_p', [['0', 's11_c_no'], ['1', 's11_c_yes']], c === 1 ? '1' : '0') +
     segHTML(`a2_${c}_T`, 's11_ca2_T', [['none', 's11_T_none'], ['inactive', 's11_T_inactive'], ['active', 's11_T_active']], D0[c][1]);
   $('ctrl' + K).innerHTML = `<p class="k">${t('s11_d2a_c1')}</p>` + segs(1) + `<p class="k">${t('s11_d2a_c2')}</p>` + segs(2);
   advFrameS11(K, 's11_a2', [['b_rules_t', 's11_a2_rules'], ['a_lim_t', 's11_a2_limits'], ['b_newhow_t', 's11_a2_new', 'opt']]);
