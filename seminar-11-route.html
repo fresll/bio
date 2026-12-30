@@ -2447,9 +2447,9 @@ return{h:H,s,lg:[[C.actL,'участок CAP'],[C.polL,'промотор'],[C.re
 /* ===== 11·5. CAP–цАМФ и РНК-полимераза крупно ===== */
 FIG.cap5=(o={})=>{const{T,dot,path,INK,MUT,lab,lab2,fld,cut,gt,n1}=K5,K=K11,C=K.C,g=o.glc?1:0,H=352,Y=268;let s=LC.walls({});
 if(g)[[96,16],[128,29],[160,14],[196,30],[222,14]].forEach(([x,y])=>s+=K.glc(x,y,5.6));[[300,16],[334,28],[272,30]].forEach(([x,y])=>s+=K.lac(x,y));
-s+=K.dna(`M-6 ${Y}H372`,{w:15})+K.site(16,92,Y,C.actL,C.actE,'',{h:30})+K.site(98,212,Y,C.polL,C.polE,'',{h:30})+K.site(218,262,Y,C.repL,C.repE,'',{h:30})+K.gene(268,376,Y,'',{h:30})+`<g font-style="italic">${lab(322,Y+36,'lacZ',{c:C.geneE,a:'middle'})}</g>`;
+s+=K.dna(`M-6 ${Y}H372`,{w:15})+K.site(16,92,Y,C.actL,C.actE,'',{h:30})+K.site(98,212,Y,C.polL,C.polE,'',{h:30})+K.site(218,262,Y,C.repL,C.repE,'',{h:30})+K.gene(268,376,Y,'',{h:30})+`<g font-style="italic">${lab(g?322:338,Y+(g?36:50),'lacZ',{c:C.geneE,a:'middle'})}</g>`;
 if(g)s+=K.capd(60,196,1.5)+lab(100,180,'CAP',{c:C.actE})+K.camp(26,122,1.2)+lab(42,127,'цАМФ мало',{c:C.campE})+K.rnap(170,Y-52,1.55)+K.arc(142,Y-28,140,Y-20,142,Y-15,'#5B4590',2)+K.arc(200,Y-16,202,Y-24,200,Y-29,'#5B4590',2)+lab(222,Y-50,'РНК-полимераза',{c:C.polE})+lab(222,Y-33,'связана непрочно',{c:C.polE});
-else s+=[[20,122],[42,134],[64,120],[86,134]].map(([x,y])=>K.camp(x,y,1.2)).join('')+lab(104,130,'цАМФ много',{c:C.campE})+K.rnap(152,Y,1.75)+K.capd(56,Y-6,1.66,{camp:1})+lab(16,Y-66,'CAP–цАМФ',{c:C.actE})+lab(120,Y-54,'РНК-полимераза удерживается',{c:C.polE})+K.strand(`M178 ${Y+34}q8 16 30 18t40 14`,{w:5});
+else s+=[[20,122],[42,134],[64,120],[86,134]].map(([x,y])=>K.camp(x,y,1.2)).join('')+lab(104,130,'цАМФ много',{c:C.campE})+K.strand(`M306 ${Y+20}C300 ${Y+40} 262 ${Y+50} 206 ${Y+60}`,{w:5})+K.rnap(318,Y,1.55)+K.rnap(136,Y,1.55)+K.capd(56,Y-6,1.66,{camp:1})+lab(16,Y-66,'CAP–цАМФ',{c:C.actE})+lab(120,Y-54,'РНК-полимераза удерживается',{c:C.polE});
 s+=K.laci(270,166,.7,{sp:1,ind:[1,1,1,1]})+lab(350,196,'',{});s+=lab(9,20,'среда',{c:C.out})+lab(9,72,'периплазма',{c:'#66731F'})+lab(308,72,'LacY',{c:C.lacyE})+lab(240,Y+36,'',{})+lab(9,H-11,'цитоплазма бактерии',{c:C.bactT});
 const n=g?10:100;return{h:H+94,s:fld(1,H-1,s,{g:[[0,'#F1F7EE'],[1,'#E3EFDD']]})+cut(H+4)+RNAS(H+5,n,'мРНК оперона'),lg:[[C.actL,'участок CAP'],[C.polL,'промотор'],[C.repL,'оператор'],[K.ic(K.lac(0,0)),'лактоза'],...(g?[[C.glc,'глюкоза',1]]:[])]}};
 
@@ -2457,7 +2457,7 @@ const n=g?10:100;return{h:H+94,s:fld(1,H-1,s,{g:[[0,'#F1F7EE'],[1,'#E3EFDD']]})+
 FIG.remod=(o={},u=1)=>{const{T,TT,dot,path,INK,MUT,CD,S,L,cl,lab,lab2,fld,op,gt,mp,atp,adp,n1}=K5,K=K11,C=K.C,H=392,Y=236,k=.86,q=(a,b)=>S(u,a,b);const full=o.full;let s='';
 const e=full?.5:.72,t=(a,b)=>q(a*e/.72,b*e/.72);
 /* контур ДНК: активатор — слева, промотор вначале намотан на вторую нуклеосому */
-const mvn=t(.34,.62),x2=L(192,256,mvn),W=K.WL*k,acU=full?[0,1,2,3,4].map(i=>i===3?0:q(.6+i*.02,.65+i*.02)):[];
+const mvn=t(.34,.62),x2=L(192,256,mvn),W=K.WL*k,acU=full?[0,1,2,3,4].map(i=>i>2?0:q(.6+i*.02,.65+i*.02)):[];
 const n0=38+31+0,EX=W-2*K.NH*k;/* лишняя длина на первой нуклеосоме */
 const cA=[92+EX,124+EX],cP=[166+EX,218+EX];
 const N=[{x:38},{x:x2,ac:acU},{x:341,ac:full?[0,0,0].map((_,i)=>q(.7+i*.02,.75+i*.02)):[]}];
@@ -2467,18 +2467,18 @@ const a1=t(.02,.12),a2=t(.16,.3),lv=t(.68,.78);const rp=lv>0?mp([x2,Y],[104,92],
 const rm=K.remod(rp[0],rp[1],k,{a:0});
 s+=rm+D.s;
 /* АТФ → АДФ и фосфат: три цикла */
-if(lv<=0&&a2>=1){const w=cl((mvn)*3),c=Math.min(2,Math.floor(mvn*3)),z=mvn*3-c;const X=x2+4,YY=Y-58;if(mvn<1){s+=z<.5?atp(L(X+92,X+44,S(z,0,.4)),L(YY-34,YY+4,S(z,0,.4))):op(1-S(z,.86,1),adp(L(X+44,X+92,S(z,.55,.9)),L(YY+4,YY-14,S(z,.55,.9)))+K.pho(L(X+44,X+66,S(z,.55,.9)),L(YY+4,YY-36,S(z,.55,.9))))}}
+if(lv<=0&&a2>=1){const w=cl((mvn)*3),c=Math.min(2,Math.floor(mvn*3)),z=mvn*3-c;const X=x2+4,YY=Y-58;if(mvn<1){s+=z<.5?atp(L(X+92,X+44,S(z,0,.4)),L(YY-34,YY+4,S(z,0,.4))):op(1-S(z,.86,1),adp(L(X+44,X+72,S(z,.55,.9)),L(YY+4,YY-14,S(z,.55,.9)))+K.pho(L(X+44,X+66,S(z,.55,.9)),L(YY+4,YY-36,S(z,.55,.9))))}}
 /* активатор на своём участке */
-const ap=mp([70,96],[108,Y-1],a1);
+let Lr='';const ap=mp([70,96],[108,Y-1],a1);
 if(full){const h=q(.52,.6),b=q(.8,.88);s+=op(1,K.hatp(L(326,x2,h),L(62,Y-56,h),.95))}
 s+=K.act(ap[0],ap[1],1.06);
-if(full){/* аппарат транскрипции: общие факторы и РНК-полимераза II на открытом промоторе */const g=q(.72,.82),p=q(.78,.88),r=q(.9,1),PX=208,k0=.21;
-const gp=mp([60,288],[PX,Y],g),pp=mp([196,336],[PX,Y],p);if(r>0)s+=K.strand(`M${PX+2} ${Y+6}q-2 ${n1(20*r)} ${n1(-22*r)} ${n1(34*r)}t${n1(-48*r)} ${n1(18*r)}`,{w:4.4});s+=p>=1?K.pic(PX,Y,k0):K.gtfs(gp[0],gp[1],k0)+K9.sil('pol',pp[0],pp[1],k0,{w:1.6})}
+if(full){/* аппарат транскрипции: общие факторы и РНК-полимераза II на открытом промоторе */const g=q(.7,.79),p=q(.75,.83),r=q(.85,.97),PX=208,k0=.21,xp=L(PX+4,299,r),l=cl((xp-PX-8)/83);
+const gp=mp([60,288],[PX,Y],g),pp=mp([196,336],[PX,Y],p);/* полимераза, ушедшая в ген, покидает аппарат; на её место приходит следующая */const pa=r>0?1-S(r,0,.06)+S(r,.6,.85):1;s+=p>=1?(pa<1?K.pic(PX,Y,k0,{no:['pol']}):'')+(pa>.02?op(pa,K.pic(PX,Y,k0)):''):K.gtfs(gp[0],gp[1],k0)+K9.sil('pol',pp[0],pp[1],k0,{w:1.6});if(r>0){const q_=`M${n1(xp-3)} ${Y+9}C${n1(xp-5)} ${n1(Y+9+26*l)} ${n1(xp-12-28*l)} ${n1(Y+9+48*l)} ${n1(xp-12-92*l)} ${n1(Y+9+56*l)}`;Lr=path(q_,'#ECE6F6',9)+K.strand(q_,{w:4.4})+K.pol2(xp,Y,.56,{ctd:0,t:0})}}
 const Ls=[lab(12,24,'ядро',{c:C.nuc}),op(1-S(a1,0,.4),lab(92,84,'активатор',{c:C.actE}).replace('x="92"','x="34"').replace('y="84"','y="60"')),op(S(a1,.6,1),lab(74,Y-44,'активатор',{c:C.actE}))];
 const free=Math.max(1-S(a2,0,.3),S(lv,.7,1));Ls.push(op(free,lab2(lv>0?112:180,118,['комплекс','ремоделирования'],{c:C.remE,a:'middle'})),op(S(a2,.7,1)*(1-S(lv,0,.3)),lab2(200,Y-110,['комплекс','ремоделирования'],{c:C.remE,a:'middle'})));
-if(full){const h=q(.52,.6);Ls.push(op(1-S(h,0,.3),lab(360,32,'ацетилтрансфераза',{c:C.hatE,a:'end'})),op(S(h,.7,1),lab(360,Y-88,'ацетилтрансфераза',{c:C.hatE,a:'end'})),op(1-q(.72,.75),lab(12,H-20,'общие факторы',{c:C.gtfE})+lab(138,H-20,'РНК-полимераза II',{c:C.polE})))}
-Ls.push(path(`M226 ${Y+38}V${Y+44}H372`,C.geneE,1.8)+lab(232,Y+60,'ген X',{c:C.geneE}));
-if(full){const z=q(.94,1);[[24,316],[40,334],[20,352]].forEach(([x,y],i)=>Ls.push(op(z,K.strand(`M${x} ${y}q18 -8 36 0t36 0t36 0`,{w:4.4}))));Ls.push(op(z,lab(168,338,'РНК гена X',{c:C.rnaE})))}
+if(full){const h=q(.52,.6);Ls.push(op(1-S(h,0,.3),lab(360,32,'ацетилтрансфераза',{c:C.hatE,a:'end'})),op(S(h,.94,1),lab(360,Y-88,'ацетилтрансфераза',{c:C.hatE,a:'end'})),op(1-q(.72,.75),lab(12,H-20,'общие факторы',{c:C.gtfE})+lab(138,H-20,'РНК-полимераза II',{c:C.polE})))}
+Ls.push(path(`M226 ${Y+38}V${Y+44}H372`,C.geneE,1.8)+(full?lab(354,Y+60,'ген X',{c:C.geneE,a:'end'}):lab(232,Y+60,'ген X',{c:C.geneE}))+Lr);
+if(full){const z=q(.95,1);[[24,316],[40,334],[20,352]].forEach(([x,y],i)=>Ls.push(op(z,K.strand(`M${x} ${y}q18 -8 36 0t36 0t36 0`,{w:4.4}))));Ls.push(op(z,lab(168,338,'РНК гена X',{c:C.rnaE})))}
 s=fld(1,H-1,s+Ls.join(''),{g:'nuc'});
 return{h:H,s,lg:[[C.his,'гистоны'],[C.dna,'ДНК'],[C.polL,'промотор'],[C.actL,'участок активатора'],...(full?[[C.ac,'ацетильные группы',1]]:[])],mv:{dur:full?17000:12000,lab:'Ремоделирование хроматина',val:1}}};
 
@@ -2508,11 +2508,11 @@ s+=K.dna(P.concat([[372,Y]]),{w:9});
 if(cl_)s+=LP.nu(P,e0+1,.74,{dc:C.actE})+LP.nu(P,e1-1,.74,{dc:C.actE});else s+=K.mark(P.slice(e0,e1+1),C.actL,C.actE,14);
 s+=K.site(200,X1,Y,C.polL,C.polE,'',{g:'promoter'})+K.site(X1+2,376,Y,C.gene,C.geneE,'')+lab(360,Y-18,'ген Y',{c:C.geneE,a:'end'});
 /* аппарат транскрипции с медиатором: без активатора собирается редко — бледный, с активатором — часто */
-const g=hi&&Gf?q(.6,.74):0;if(Gf&&Med)s+=op(L(.42,1,g),K.pic(X1,Y,kp,{med:1}))+lab(186,272,'медиатор',{c:C.medE,a:'end'})+op(1-S(g,0,.5),lab(12,H-30,'аппарат собирается редко',{c:C.gtfE}));
+const g=hi&&Gf?q(.6,.74):0;const r_=hi&&Gf?q(.76,.96):0,pa=r_>0&&r_<1?1-S(r_,0,.06)+S(r_,.6,.85):1;if(Gf&&Med)s+=(pa<1?K.pic(X1,Y,kp,{med:1,no:['pol']}):'')+op(L(.42,1,g)*pa,K.pic(X1,Y,kp,{med:1}))+lab(186,272,'медиатор',{c:C.medE,a:'end'})+op(1-S(g,0,.5),lab(12,H-30,'аппарат собирается редко',{c:C.gtfE}));
 if(Ts!=='none'){const off=Ts==='inactive';[-.27,.27].forEach((d,j)=>{const f=LP.fr(P,Math.round(e0+M[1]*(.5+d))),free=[[156,104],[200,136]][j],r=((f[2]+360)%360),p=mp(free,f,b);s+=K.act(p[0],p[1],.9,{off,t:'T',a:b*r})})}
 /* РНК: полимераза, ушедшая с промотора, и её РНК */
 const r=hi&&Gf?q(.76,.96):0,n=hi?(mv?Math.round(L(5,100,q(.78,1))):100):lv==='basal'?5:0;
-if(r>0){const x=L(X1+18,334,r);if(r>.12)s+=K.strand(`M${n1(x+2)} ${Y+12}q8 ${n1(16*r)} ${n1(-2*r)} ${n1(32*r)}t${n1(6*r)} ${n1(42*r)}`,{w:4.4});s+=K.pol2(x,Y,.62,{ctd:0,t:0})}
+if(r>0){const x=L(X1+6,334,r);if(r>.12)s+=K.strand(`M${n1(x-3)} ${Y+11}C${n1(x-3)} ${n1(Y+11+26*r)} ${n1(x-3-22*r)} ${n1(Y+11+36*r)} ${n1(x-3-30*r)} ${n1(Y+11+68*r)}`,{w:4.4});s+=K.pol2(x,Y,.62,{ctd:0,t:0})}
 s=fld(1,H-1,s+lab(12,24,'ядро',{c:C.nuc})+(Ts!=='none'&&b<.02?(Ts==='inactive'?lab2(222,100,['фактор T','неактивен'],{c:'#56636F'}):lab(222,108,'фактор T',{c:C.actE})):''),{g:'nuc'});
 if(o.norna)return{h:H,s,lg:[[C.actL,'энхансер'],[C.polL,'промотор']]};
 return{h:H+94,s:s+cut(H+4)+RNAS(H+5,n,'РНК гена Y'),lg:[[C.actL,'энхансер'],[C.polL,'промотор'],[C.gtf,'общие факторы'],[C.pol,'РНК-полимераза II']],mv:mv?{dur:15000,lab:'Энхансер и промотор'}:undefined}};
@@ -2549,7 +2549,9 @@ const MO={h:5.6,r:1.75,sp:4.4,tw:1.2},rr=(x0,y0,x1,y1,r,gaps=[])=>{/* конту
 const top=[];let p=x0+r;gaps.slice().sort((a,b)=>a[0]-b[0]).forEach(([a,b])=>{top.push([p,a]);p=b});top.push([p,x1-r]);const first=top[0],last=top[top.length-1];if(!gaps.length)return{seg:[P.concat([[x1-r,y0]])],fill:P};const main=[[last[0],y0]].concat(P,[[first[1],y0]]);return{seg:[main].concat(top.slice(1,-1).map(([a,b])=>[[a,y0],[(a+b)/2,y0],[b,y0]])),fill:P}};
 return{MO,rr}})();
 FIG.fb=(o={},u)=>{const{T,TT,dot,path,box,num,INK,MUT,CD,S,L,cl,lab,lab2,fld,op,gt,line,mp,way,n1,G,cut,blob,ar}=K5,K=K11,C=K.C,{MO,rr}=FB,m=o.m||0,H=416;const mv=u!=null&&m===0,uu=mv?u:1;let s='';
-const SL=[165,201,129,237],Y0=48,Y1=74,IND=(x,y,r=5)=>G('inducer',dot(x,y,r,'#F2C53D',`stroke="${C.galE}" stroke-width="1.300"`));
+const SL=m===1?[165]:[237,201,165,129],Y0=48,Y1=74,RB=y=>gt(64,y,K.ribo(0,0,.15),-90),MR=y=>K.strand([[64,298],[64,y]],{w:4}),
+/* путь вдоль внутренней мембраны: от рибосом слева к верхней стороне; возвращает точку и поворот */
+MW=(y,x,u)=>{const a=y-148,b=74*Math.PI/2,c=x-105,d=u*(a+b+c);if(d<a)return[31,y-d,-90];if(d<a+b){const t=Math.PI+(d-a)/74;return[105+74*Math.cos(t),148+74*Math.sin(t),(t-1.5*Math.PI)*180/Math.PI]}return[105+d-a-b,Y1,0]},IND=(x,y,r=5)=>G('inducer',dot(x,y,r,'#F2C53D',`stroke="${C.galE}" stroke-width="1.300"`));
 /* раунды: 1 → 2 → 4 пермеазы */
 const rd=mv?(uu>.5?1:0):1,v=mv?cl(uu*2-rd):1,n0=rd?2:1,nw=mv?n0:0,ins=S(v,.8,.98),arr=i=>S(v,.76+.02*i,.96+.01*i),nY=m===0?(mv?n0+(ins>=1?nw:0):4):m===1?1:2;
 /* клетка: наружная и внутренняя мембраны */
@@ -2566,23 +2568,23 @@ if(m===0){
  const have=mv?(rd?2:0):8,add=mv?(rd?4:2):0;for(let i=0;i<have;i++)s+=IND(...T_[i]);
  const on=mv?(rd?1:S(v,.36,.48)):1,rp=mp([178,DY-4],[226,196],on);
  for(let i=0;i<add;i++){const a=S(v,.02+.05*i,.24+.05*i),x=SL[i%n0],q=po[i%2],p=way([[q,18],[q,Y0],[q+(x>q?10:-10),62],[x,62],[x,Y1],[x+6,98],T_[have+i]],a);if(a>.02)s+=IND(...p)}
- s+=K.laci(rp[0],rp[1],.72,{sp:on});if(on>.3)[0,1].forEach(i=>s+=op(S(on,.3,.8),IND(rp[0]-7+i*14,rp[1]-15.500,3.6)));
- const r=S(v,.46,.8),np=mv?n0:2;if(mv){let any=0;for(let i=0;i<np;i++){const z=cl(r*1.4-i*.4);if(z>0&&z<1){const x=L(139,276,z);s+=tr(x,cl((x-150)/126));if(x<175)any=1}}if(!any)s+=K.rnap(139,DY,.6)}else s+=K.rnap(139,DY,.6)+tr(212,.5)+tr(272,1);
- const rb=mv?(rd?1:S(v,.72,.8)):1;s+=op(rb,K.strand([[92,338],[206,338]],{w:4})+K.ribo(118,338,.15)+(rd||!mv?K.ribo(160,338,.15):''));
+ s+=K.laci(rp[0],rp[1],.72,{sp:on});if(on>.3)[[-7,-15.500],[7,-15.500],[35.700,-27.100],[28.300,-41.100]].forEach(([a,b])=>s+=op(S(on,.3,.8),IND(rp[0]+a,rp[1]+b,3.6)));
+ const r=S(v,.46,.8),np=mv?n0:2;if(mv){let any=0;for(let i=0;i<np;i++){const z=cl(r*1.4-i*.4);if(z>0&&z<1){const x=L(139,276,z);s+=tr(x,cl((x-150)/126));if(x<175)any=1}}if(!any){const z=rd?1:S(v,.4,.46);s+=K.rnap(L(110,139,z),L(206,DY,z),.6)}}else s+=K.rnap(139,DY,.6)+tr(212,.5)+tr(272,1);
+ const rb=mv?(rd?1:S(v,.72,.8)):1;s+=op(rb,MR(182)+RB(262)+(rd||!mv?RB(220):''));
  for(let i=0;i<nY;i++)s+=K.lacy(SL[i],Y1,i<n0&&mv?S(v,.1,.18)*(1-S(v,.3,.36)):0,.68);
- if(mv&&ins<1&&v>.74)for(let i=0;i<nw;i++){const x=SL[n0+i],p=way([[116+i*42,318],[66,230],[74,130],[x,108],[x,Y1]],arr(i));s+=op(S(v,.74,.78),K.lacy(p[0],p[1],0,.68))}
- s+=K.arc(258,96,288,94,296,118,INK,2.4)+K.arc(304,208,300,226,268,230,INK,2.4)+K.arc(170,272,160,300,138,312,INK,2.4)+K.arc(86,322,38,210,108,100,INK,2.4)+num(312,102,'1')+num(312,224,'2')+num(176,300,'3')+num(67,211,'4');
+ if(mv&&ins<1&&v>.74)for(let i=0;i<nw;i++){const x=SL[n0+i],p=MW(nw>1?220+42*i:262,x,arr(i));s+=op(S(v,.74,.78),gt(p[0],p[1],K.lacy(0,0,0,.68),p[2]))}
+ s+=K.arc(258,96,288,94,296,118,INK,2.4)+K.arc(304,208,300,226,268,230,INK,2.4)+K.arc(168,280,126,306,84,268,INK,2.4)+K.arc(52,176,52,118,108,102,INK,2.4)+num(312,102,'1')+num(312,224,'2')+num(128,306,'3')+num(78,132,'4');
 }
 if(m===1){/* добавлена глюкоза */
  [[42,14],[84,29],[125,13],[166,28],[207,13],[248,28],[289,13],[330,28]].forEach(([x,y])=>s+=K.glc(x,y,5.4));
- s+=IND(...T_[0])+K.laci(178,DY-4,.72,{})+K.rnap(110,206,.6)+K.strand([[92,338],[150,338]],{w:4})+K.ribo(118,338,.15)+K.lacy(SL[0],Y1,0,.68);
- const R='#A8452F';s+=K.arc(196,98,262,96,280,122,R,1.8,'stroke-dasharray="6 5"')+K.arc(290,150,300,216,226,226,R,1.8,'stroke-dasharray="6 5"')+K.arc(200,272,190,316,162,324,R,1.8,'stroke-dasharray="6 5"')+K.arc(86,322,38,210,108,100,R,1.8,'stroke-dasharray="6 5"');
- s+=num(228,92,'1',R)+num(212,306,'2',R)+num(222,342,'3',R)+lab(238,338,'рост',{c:R})+lab(238,354,'быстрее',{c:R});
+ s+=IND(...T_[0])+K.laci(178,DY-4,.72,{})+K.rnap(110,206,.6)+MR(200)+RB(250)+K.lacy(SL[0],Y1,0,.68);
+ const R='#A8452F';s+=K.arc(196,98,262,96,280,122,R,1.8,'stroke-dasharray="6 5"')+K.arc(290,150,300,216,226,226,R,1.8,'stroke-dasharray="6 5"')+K.arc(168,280,126,306,84,268,R,1.8,'stroke-dasharray="6 5"')+K.arc(52,188,52,118,108,102,R,1.8,'stroke-dasharray="6 5"');
+ s+=num(228,92,'1',R)+num(128,308,'2',R)+num(222,342,'3',R)+lab(238,338,'рост',{c:R})+lab(238,354,'быстрее',{c:R});
 }
 if(m===2){/* связь разорвана: индуктор входит и без пермеазы */
  [[51,13],[117,30],[183,13],[216,30],[316,13],[348,30]].forEach(([x,y])=>s+=K.glc(x,y,5.4));
- T_.forEach(p=>s+=IND(...p));s+=K.laci(226,196,.72,{sp:1})+[0,1].map(i=>IND(219+i*14,180.500,3.6)).join('')+K.rnap(139,DY,.6)+tr(212,.5)+tr(272,1)+K.strand([[92,338],[206,338]],{w:4})+K.ribo(118,338,.15)+K.ribo(160,338,.15)+[0,1].map(i=>K.lacy(SL[i],Y1,0,.68)).join('');
- s+=K.arc(270,34,284,70,288,114,INK,3)+K.arc(304,208,300,226,268,230,INK,2.4)+K.arc(170,272,160,300,138,312,INK,2.4)+path('M86 322Q38 210 108 100','#9AA7B3',2.4,'stroke-dasharray="6 6"')+K.cross(67,211,9);
+ T_.forEach(p=>s+=IND(...p));s+=K.laci(226,196,.72,{sp:1})+[[-7,-15.500],[7,-15.500],[35.700,-27.100],[28.300,-41.100]].map(([a,b])=>IND(226+a,196+b,3.6)).join('')+K.rnap(139,DY,.6)+tr(212,.5)+tr(272,1)+MR(182)+RB(262)+RB(220)+[0,1].map(i=>K.lacy(SL[i],Y1,0,.68)).join('');
+ s+=K.arc(250,20,249,84,286,114,INK,3)+K.arc(304,208,300,226,268,230,INK,2.4)+K.arc(168,280,126,306,84,268,INK,2.4)+path('M52 176Q52 118 108 102','#9AA7B3',2.4,'stroke-dasharray="6 6"')+K.cross(66,130,9);
  s+=lab2(110,128,['индуктор входит','без пермеазы'],{c:INK});
 }
 s=fld(1,H-1,s,{g:'out'});let h=H;
@@ -2655,18 +2657,19 @@ const cell=(y0,name,a,b)=>{let s='';const cx=112,cy=y0+152,W=104,HH=118;const bd
 s+=`<path d="${K.P2(bd)}Z" fill="#FCF4E0"/>`+K5.line(bd,{h:5.4,r:1.7,sp:4.3,tw:1.2});
 s+=K9.nucleus(cx,cy-18,56,{n:4,h:3.8,r:1.4,w:7,fill:'#F1ECF8',t:.8});
 /* одни и те же хромосомы: по одной паре от матери и отца */
-[[88,-16,40,'m',-12],[104,-30,26,'p',14],[122,-10,26,'m',-20],[138,-24,40,'p',10]].forEach(([x,y,l,c,r])=>s+=gt(x,cy+y-2,D6.single(0,0,{l,c,w:6.6}),r));
+/* интерфаза: хромосомы размотаны, каждая занимает свою территорию (30.12.2026) */
+[[-16,-15,19,'#006CA3',5],[18,13,18,'#D9705A',23],[18,-20,13,'#006CA3',23],[-17,20,13,'#D9705A',5]].forEach(([x,y,R,c,sd])=>{const P=[];const a=sd%7,b=sd%5;for(let i=0;i<=150;i++){const t=2*Math.PI*i/150;P.push([cx+x+R*.98*(.6*Math.sin(3*t+a)+.33*Math.sin(8*t+b)),cy-18+y+R*.9*(.6*Math.cos(4*t+b)+.33*Math.cos(7*t+a))])}s+=K5.el(cx+x,cy-18+y,R+1.5,R*.92+1.5,K5.mix(c,'#ffffff',.78),'none',0)+path(K.P2(P)+'Z',c,1.6)});
 /* белки: преобладает один или другой */
 const pr=(x,y,k)=>K5.prot(x,y,7.6,{c:k?P2:P1,e:k?E2_:E1}),big=a>b?0:1;[[36,-10],[30,20],[44,50],[70,78],[100,92],[134,88],[164,70],[182,44],[196,10],[190,-24],[60,62],[150,96]].forEach(([x,y],i)=>s+=pr(x,cy+y,i===4?1-big:big));
 s+=lab(12,y0+22,name,{c:INK,s:14.6});
 /* гены и РНК */
-const row=(yy,k,n,c,e)=>{const hi=n===100;let z=K.dna(`M232 ${yy+34}H374`,{w:8})+K.site(258,352,yy+34,hi?C.gene:'#BFD5EA',hi?C.geneE:'#6F93B6','')+lab(236,yy+12,'ген '+k,{c:hi?C.geneE:'#4F5B66'});if(hi)z+=[280,338].map((x,i)=>K.strand(`M${x+3} ${yy+24}q2 -9 ${9+i*3} ${-9-i*2}`,{w:3})+K9.pol(x,yy+34,{k:.62,lab:0})).join('');z+=K.dots(234,yy+54,n,100,20,{g:6.4,r:2.3})+T(236,yy+103,`РНК: ${n}`,{a:'start',s:14,w:700,c:C.rnaE});return z};
+const row=(yy,k,n,c,e)=>{const hi=n===100;let z=K.dna(`M232 ${yy+34}H374`,{w:8})+K.site(258,352,yy+34,hi?C.gene:'#BFD5EA',hi?C.geneE:'#6F93B6','')+lab(236,yy+12,'ген '+k,{c:hi?C.geneE:'#4F5B66'});if(hi)z+=[290,336].map((x,i)=>K.strand(i?`M${x-4} ${yy+25}C${x-6} ${yy+14} ${x-18} ${yy+17} ${x-32} ${yy+9}`:`M${x-4} ${yy+25}q-1 -6 -9 -8`,{w:3})+K9.pol(x,yy+34,{k:.62,lab:0})).join('');z+=K.dots(234,yy+54,n,100,20,{g:6.4,r:2.3})+T(236,yy+103,`РНК: ${n}`,{a:'start',s:14,w:700,c:C.rnaE});return z};
 return fld(y0,y0+H,s+row(y0+24,1,a)+row(y0+158,2,b),{g:[[0,'#E8F2F9'],[1,'#F3F8FC']]})};
 return{h:2*H+12,s:cell(1,'Клетка А',100,5)+cut(H+6)+cell(H+11,'Клетка Б',5,100),lg:[[P1,'продукт гена 1'],[P2,'продукт гена 2'],['#006CA3','хромосомы от матери'],['#D9705A','хромосомы от отца']]}};
 
 /* ===== 11·3. Оперон: одна мРНК, три белка ===== */
 FIG.operon=()=>{const{T,TT,dot,path,box,ar,INK,MUT,CD,S,L,cl,lab,lab2,fld,op,gt,n1,G,flat}=K5,K=K11,C=K.C,H=446,Y=92;let s='';const X=LC.X;
-s+=LC.row(Y,{noC:1})+K.laci(22,60,.52,{})+lab(60,42,'репрессор',{c:C.repE});
+s+=LC.row(Y,{noC:1})+K.laci(22,60,.52,{sp:1,ind:[1,1,1,1]})+lab(60,42,'репрессор с аллолактозой',{c:C.repE});
 s+=K.tss(139,Y-10,{h:22,w:34})+lab(178,Y-28,'транскрипция',{c:INK})+K.arc(23,Y+34,23,Y+44,23,Y+54,'#33608A',2).replace(/$/,'');
 s+=K.strand(`M8 ${Y+66}q8 -6 15 0t15 0`,{w:3.6})+lab(4,Y+84,'своя мРНК',{c:C.rnaE});
 /* полицистронная мРНК */
@@ -2677,11 +2680,12 @@ const rb=[[.09,8],[.26,16],[.43,26],[.605,10],[.715,20],[.88,14]];rb.forEach(([u
 /* белки */
 const Z=[[a+w*.27,'β-галактозидаза','#3A5688'],[a+w*.66,'пермеаза LacY',C.lacyE],[a+w*.9,'','#6B5516']];
 Z.forEach(([x])=>s+=ar(x,M+20,x,M+58,INK,2.2));
-s+=K.bgal(Z[0][0]-14,M+88,.95)+K.bgal(Z[0][0]+34,M+94,.95)+K.lacy(Z[1][0],M+92,0,.86)+gt(Z[2][0]+4,M+90,blob3('#E3D29A','#6B5516'));
+s+=K.bgal(Z[0][0]-14,M+88,.95)+K.bgal(Z[0][0]+34,M+94,.95)+K.lacy(Z[1][0],M+92,0,.86)+gt(Z[2][0]+4,M+90,[0,120,240].map(a=>gt(0,0,gt(0,-9,blob3('#E3D29A','#6B5516')),a)).join(''));
 s+=lab(Z[0][0],M+134,'β-галактозидаза',{c:'#3A5688',a:'middle'})+lab(Z[1][0]-6,M+134,'пермеаза',{c:C.lacyE,a:'middle'})+lab(362,M+134,'трансацетилаза',{c:'#6B5516',a:'end'}).replace(`y="${M+134}"`,`y="${M+152}"`);
 s+=lab(12,H-11,'цитоплазма бактерии',{c:C.bactT});
 return{h:H,s:fld(1,H-1,s,{g:[[0,'#F1F7EE'],[1,'#E3EFDD']]}),lg:[[C.polL,'промотор'],[C.repL,'оператор'],[C.rna,'кодирующая часть мРНК'],[C.utrR,'нетранслируемая']]}};
-const blob3=(c,e)=>K5.blob('M-16 -4Q-18 -17 -4 -16Q12 -18 16 -5Q18 9 6 13Q-12 16 -16 -4Z',c,e,1.700);
+/* субъединица трансацетилазы LacA; фермент — тример */
+const blob3=(c,e)=>K5.blob('M-9 -4Q-8 -11 1 -10Q10 -10 9.500 -2Q9 6 1 8.500Q-9 6 -9 -4Z',c,e,1.700);
 /* ===== 11·6. Бактерия и клетка человека ===== */
 FIG.compare=(o={})=>{const{T,TT,dot,path,box,INK,MUT,CD,S,L,cl,lab,lab2,fld,op,dim,gt,n1,G,cut}=K5,K=K11,C=K.C,H1=210,H2=304,m=o.m||0;
 let s='';const Y=112,X=LC.X;
@@ -2731,15 +2735,15 @@ if(!full){const X=196,D=K.slide([X],-8,374,Y,k,{w:13,M:[[X-K.NH*k+8+30,X-K.NH*k+
 s+=K.gtfs(56,56,.2)+K9.sil('pol',318,84,.26,{w:1.7})+lab(12,140,'общие факторы',{c:C.gtfE})+lab(354,42,'РНК-полимераза II',{c:C.polE,a:'end'});
 s+=K.arc(262,92,238,96,222,118,INK,2.4)+K.cross(232,128,8).replace(/^/,'')+K.arc(98,88,130,92,146,112,INK,2.4)+K.cross(134,124,8);
 s+=lab(196,Y+92,'промотор намотан на нуклеосому',{c:C.polE,a:'middle'})+lab(196,Y+112,'около 147 пар нуклеотидов',{c:INK,a:'middle'})}
-else{const D=K.slide([{x:44,ac:[1,1,1,0,1]},{x:352,ac:[1,1,0,0,0]}],-8,374,Y,1.1,{w:11});s+=K.site(116,224,Y,C.polL,C.polE,'',{h:20})+D.s+K.pic(224,Y,.42,{w:1.8})+K.tss(226,Y-10,{h:52,w:34})+K.strand(`M232 ${Y+20}q14 30 30 40t38 28`,{w:5});
-s+=lab(16,Y+150,'общие факторы и РНК-полимераза II',{c:C.gtfE}).replace('x="16"','x="12"')+lab(306,Y+96,'РНК',{c:C.rnaE})}
+else{const D=K.slide([{x:36,ac:[1,1,1,0,1]},{x:352,ac:[1,1,0,0,0]}],-8,374,Y,1.1,{w:11});s+=K.site(94,190,Y,C.polL,C.polE,'',{h:20})+D.s+K.strand(`M280 ${Y+14}C276 ${Y+52} 238 ${Y+84} 146 ${Y+94}`,{w:5})+K.pic(190,Y,.42,{w:1.8})+K.tss(192,Y-10,{h:52,w:34})+K.pol2(286,Y,.85,{ctd:0,t:0});
+s+=lab(16,Y+150,'общие факторы и РНК-полимераза II',{c:C.gtfE}).replace('x="16"','x="12"')+lab(112,Y+99,'РНК',{c:C.rnaE})}
 return{h:H,s:fld(1,H-1,lab(12,24,'ядро',{c:C.nuc})+s,{g:'nuc'}),lg:[[C.his,'гистоны'],[C.dna,'ДНК'],[C.polL,'промотор'],...(full?[[C.ac,'ацетильные группы',1]]:[])]}};
 /* 11·12. Ацетилирование и транскрипция: одна нуклеосома крупно */
 FIG.acetyl=(o={})=>{const{T,TT,dot,path,INK,MUT,CD,S,L,cl,lab,lab2,fld,op,gt,n1}=K5,K=K11,C=K.C,H=372,Y=232,stop=o.stop;let s='';
 s+=K.dna(`M-6 ${Y}H372`,{w:13})+K.site(26,66,Y,C.actL,C.actE,'')+K.nuc(174,Y,1.9,{w:6.6,bg:'#EEE8F6',ac:stop?[0,1,0,0,0]:[1,1,1,1,1],ar:7,at:1});
 s+=K.act(46,Y,1.24)+K.hatp(56,Y-60,1.24,{a:-10})+lab(12,Y+42,'активатор',{c:C.actE})+lab(12,Y-100,'ацетилтрансфераза',{c:C.hatE});
 s+=K.site(256,374,Y,C.gene,C.geneE,'',{h:20})+lab(284,Y+32,'ген',{c:C.geneE,a:'end'});
-if(!stop)s+=K.pol2(312,Y,1.1)+K.strand(`M322 ${Y-22}q12 -18 0 -36t10 -34`,{w:5})+lab(318,Y-104,'РНК',{c:C.rnaE});
+if(!stop)s+=K.pol2(312,Y,1.1)+K.strand(`M304 ${Y-22}C306 ${Y-48} 286 ${Y-52} 288 ${Y-70}S276 ${Y-88} 268 ${Y-94}`,{w:5})+lab(262,Y-102,'РНК',{c:C.rnaE,a:'middle'});
 else s+=K.pol2(306,82,1.1)+lab(354,154,'РНК-полимераза II',{c:C.polE,a:'end'})+lab(354,171,'остановлена',{c:C.polE,a:'end'});
 s+=lab(174,Y+100,stop?'осталась меньшая часть групп':'хвосты гистонов ацетилированы',{c:'#14594D',a:'middle'})+(stop?lab(174,Y+120,'дрожжи',{c:INK,a:'middle'}):'');
 return{h:H,s:fld(1,H-1,lab(12,24,'ядро',{c:C.nuc})+s,{g:'nuc'}),lg:[[C.ac,'ацетильные группы',1],[C.his,'гистоны'],[C.actL,'участок активатора']]}};
@@ -2769,18 +2773,20 @@ return{s:fld(y0,y0+H,s,{g:'nuc'}),h:H}};
 FIG.a2=(o={})=>{const K=K11,C=K.C,{cut}=K5,H=196;return{h:2*H+12,s:FIG.a2cell(1,o.A,'Клетка 1',{st:o.st}).s+cut(H+6)+FIG.a2cell(H+11,o.B,'Клетка 2',{st:o.st}).s,lg:[[C.actL,'регуляторный участок'],[C.polL,'промотор'],[C.rna,'РНК']]}};
 /* ===== 11·15. Метилирование при репликации ===== */
 FIG.memory=(o={},u=1)=>{const{T,TT,dot,path,INK,MUT,CD,S,L,cl,lab,lab2,fld,op,gt,n1,mp,ar}=K5,K=K11,C=K.C,H=378,XC=[88,184,280],x0=26,x1=342;let s='';
-const F=L(x0-30,x1+82,cl(u/.42)),sep=x=>S(F-x,0,46);/* вилка идёт слева направо */
+const F=L(x0-30,x1+164,cl(u/.42)),sep=x=>S(F-x,0,46);/* вилка идёт слева направо */
 const rep=cl(u/.42),YM=194,D=80,h=25,BC=K7.BC;
 /* четыре цепи: 1 — родительская верхняя, 2 — родительская нижняя, 1n и 2n — новые */
 const y1=x=>L(YM-h,YM-D-h,sep(x)),y2=x=>L(YM+h,YM+D+h,sep(x)),y1n=x=>YM-D+h,y2n=x=>YM+D-h;
 const ln=(fn,a,b,c)=>{const P=[];for(let x=a;x<=b;x+=4)P.push([x,fn(x)]);P.push([b,fn(b)]);return b>a?path(K.P2(P),c,5):''};
 const e=Math.min(x1,F-46);
+/* верхняя новая цепь — отстающая: фрагменты начинаются у вилки (5′-конец справа) и растут влево, навстречу предыдущему */
+const FB=[x0,132,228,x1],FR=[0,1,2].map(i=>{const a=FB[i],b=FB[i+1],g=cl((F-46-b)/(b-a));return{a,b,l:b-g*(b-a),on:F-46>b,g}}),cov=x=>FR.some(q=>q.on&&x<=q.b&&q.l<=x-8),tip=(x,y,d)=>`<path d="M${n1(x+d*9)} ${n1(y)}L${n1(x-d*2)} ${n1(y-6)}V${n1(y+6)}Z" fill="${C.new}"/>`;
 const let_=(x,y,l)=>G2(x,y,l),G2=(x,y,l)=>K5.box(x-9.500,y-9,19,18,4,BC[l],null)+T(x,y+4.900,l,{s:14,w:700,c:'#fff'}).replace('<text ','<text class="sy" ');
-s+=ln(y1,x0,x1,C.dna)+ln(y2,x0,x1,C.dna);if(e>x0)s+=ln(y1n,x0,e,C.new)+ln(y2n,x0,e,C.new);
+s+=ln(y1,x0,x1,C.dna)+ln(y2,x0,x1,C.dna);if(e>x0)s+=ln(y2n,x0,e,C.new)+(e<x1?tip(e,y2n(e),1):'');FR.forEach(q=>{if(q.on)s+=path(`M${n1(q.l)} ${y1n(0)}H${q.b}`,C.new,5)+(q.g<1?tip(q.l,y1n(0),-1):'')});
 XC.forEach((x,i)=>{const a=x-11,b=x+11,n=e>b+8;s+=let_(a,y1(a)+13,'C')+let_(b,y1(b)+13,'G')+let_(a,y2(a)-13,'G')+let_(b,y2(b)-13,'C');
 /* метка родительской цепи — снаружи от остова */
 s+=K.me(a,y1(a)-2,-1)+K.me(b,y2(b)+2,1);
-if(n){s+=let_(a,y1n(a)-13,'G')+let_(b,y1n(b)-13,'C')+let_(a,y2n(a)+13,'C')+let_(b,y2n(b)+13,'G')}
+if(cov(a))s+=let_(a,y1n(a)-13,'G');if(cov(b))s+=let_(b,y1n(b)-13,'C');if(e>a+10)s+=let_(a,y2n(a)+13,'C');if(n)s+=let_(b,y2n(b)+13,'G');
 /* ДНК-метилтрансфераза ставит метку на новую цепь */
 const t=.58+i*.12,d=S(u,t,t+.06);if(d>0){s+=op(d,K.me(b,y1n(b)+2,1)+K.me(a,y2n(a)-2,-1))}});
 /* фермент */
@@ -2789,7 +2795,7 @@ if(u>.46){const X=L(-30,398,cl((u-.46)/.54));const xm=i=>XC[i];s+=u<.995?MT(X+11
 s+=u<.04?lab(183,YM-88,'до репликации: метки на обеих цепях',{c:INK,a:'middle'}):'';
 s+=(rep<1?'':lab(12,YM-D-h-36,'дочерняя молекула 1',{c:INK})+lab(12,YM+D+h+48,'дочерняя молекула 2',{c:INK}));
 if(u>.42&&u<.995)s+=lab(183,YM+5,'ДНК-метилтрансфераза',{c:'#1F6A93',a:'middle'});
-const en=(x,y,t)=>T(x,y+5,t,{s:14,w:700,c:INK});s+=en(12,y1(x0),'5′')+en(355,y1(x1),'3′')+en(12,y2(x0),'3′')+en(355,y2(x1),'5′');if(e>=x1)s+=en(12,y1n(0),'3′')+en(355,y1n(0),'5′')+en(12,y2n(0),'5′')+en(355,y2n(0),'3′');
+const en=(x,y,t)=>T(x,y+5,t,{s:14,w:700,c:INK});s+=en(12,y1(x0),'5′')+en(355,y1(x1),'3′')+en(12,y2(x0),'3′')+en(355,y2(x1),'5′');if(e>x0+6)s+=en(12,y2n(0),'5′');if(e>=x1)s+=en(355,y2n(0),'3′')+en(355,y1n(0),'5′');if(rep>=1)s+=en(12,y1n(0),'3′');
 return{h:H,s:K.card(1,H-2,{f:'#F7FAFD'})+s,lg:[[C.dna,'родительская цепь'],[C.new,'новая цепь'],[C.me,'метильная группа',1]],mv:{dur:16000,lab:'Репликация и метилирование'}}};
 /* ===== 11·16. Преинициаторный комплекс крупно ===== */
 FIG.picbig=(o={})=>{const{T,TT,dot,path,INK,MUT,CD,lab,lab2,ld,fld,op,gt,n1}=K5,K=K11,C=K.C,H=o.none?250:404,Y=o.none?120:176,X=186,k=1.02;let s='';
@@ -2840,7 +2846,7 @@ else{if(o.Med&&!no('med'))s+=o.medProm&&!no('pic')?K.med(X-16,Y-42,.36):K.med(12
 if(bnd&&!hiT)s+=[.23,.77].map(d=>{const f=LP.fr(LOOP,Math.round(e0+LP.M[1]*d));return K.act(f[0],f[1],.92,{a:180,t:'T'})}).join('')+K.arc(PX+4,EN+28,300,240,272,264,INK,2.2);
 if(bnd&&!hiT&&pic&&o.Med&&o.medLink!==false)s+=K.arc(206,308,200,322,212,340,INK,2.4);
 if(st==='active'&&!bnd&&!hiT&&o.enh==='closed')s+=K.act(308,330,.92,{t:'T'})+K.act(342,340,.92,{t:'T'})+lab(362,362,'T не связан',{c:C.actE,a:'end'})+K.arc(PX+4,EN+28,330,250,326,306,INK,2.2);
-if(hi&&pic)s+=K.strand(`M334 ${Y+12}q8 14 -2 28t6 26`,{w:4.4,g:'pol2'})+K.pol2(330,Y,.62,{ctd:0,t:0});
+if(hi&&pic)s+=K.strand(`M327 ${Y+11}C327 ${Y+32} 308 ${Y+38} 302 ${Y+66}`,{w:4.4,g:'pol2'})+K.pol2(330,Y,.62,{ctd:0,t:0});
 if(o.Med&&(pic||(o.medProm&&!no('pic')&&!no('med'))))s+=lab(120,352,'медиатор',{c:C.medE}).replace('x="120"','x="112"');else if(o.Med&&!no('med'))s+=lab(100,360,'медиатор',{c:C.medE});
 if(!o.Med&&!no('med'))s+=lab(120,352,'медиатора нет',{c:'#56636F'}).replace('x="120"','x="92"');
 if(!o.G)s+=lab2(150,H-34,['общих факторов и','РНК-полимеразы II нет'],{c:'#56636F',h:16});
@@ -2871,8 +2877,8 @@ const gx=118,gy=y0+36,st=13;/* порядок замены мест — случ
 const r=rng(17+g),ord=[...Array(100).keys()];for(let i=99;i>0;i--){const j=Math.floor(r()*(i+1));[ord[i],ord[j]]=[ord[j],ord[i]]}const when=[];ord.forEach((sl,i)=>when[sl]=-tau*Math.log(1-(i+.5)/100));
 let n=0;for(let i=0;i<100;i++){const nn=when[i]<=tt;if(nn)n++;const x=gx+(i%10)*st+6,y=gy+Math.floor(i/10)*st+6;z+=dot(x,y,4.7,nn?nw:old_,`stroke="${C.rnaE}" stroke-width=".7"`)}
 /* потоки: расстояние между точками обратно пропорционально скорости */
-const fl=(x0,x1,c)=>{const gap=rate===20?28:14,v=rate===20?56:56,ph=(tt*v*2)%gap;let q='';for(let x=x0+ph;x<=x1;x+=gap)q+=dot(x,gy+66,4,c,`stroke="${C.rnaE}" stroke-width=".7"`);return q};
-z+=path(`M12 ${gy+80}H100`,INK,2.2)+`<path d="M108 ${gy+80}l-10 -5v10z" fill="${INK}"/>`+path(`M256 ${gy+80}H344`,INK,2.2)+`<path d="M354 ${gy+80}l-10 -5v10z" fill="${INK}"/>`+fl(14,102,nw)+fl(258,346,old_);
+const fl=(x0,x1,c)=>{const gap=rate===20?28:14,v=rate===20?56:56,ph=(tt*v*2)%gap;let q='';for(let x=x0+ph;x<=x1;x+=gap){/* распад случаен: доля новых среди разрушающихся — та же, что в клетке в этот момент */const k=Math.round((tt*v*2-(x-x0))/gap),te=tt-(x-x0)/(v*2),z=((k*.618034+.5)%1+1)%1;q+=dot(x,gy+66,4,c||(te>0&&z<1-Math.exp(-te/tau)?nw:old_),`stroke="${C.rnaE}" stroke-width=".7"`)}return q};
+z+=path(`M12 ${gy+80}H100`,INK,2.2)+`<path d="M108 ${gy+80}l-10 -5v10z" fill="${INK}"/>`+path(`M256 ${gy+80}H344`,INK,2.2)+`<path d="M354 ${gy+80}l-10 -5v10z" fill="${INK}"/>`+fl(14,102,nw)+fl(258,346);
 z+=T(58,gy+36,'синтез',{s:13.4,w:700,c:INK})+T(58,gy+100,rate+' в час',{s:14,w:700,c:C.rnaE})+T(304,gy+36,'распад',{s:13.4,w:700,c:INK})+T(304,gy+100,rate+' в час',{s:14,w:700,c:C.rnaE});
 z+=T(354,y0+23,'Среднее время жизни мРНК — '+(tau===5?'5 ч':'2,5 ч'),{s:13.4,w:600,a:'end',c:INK})+T(183,y0+Hc-13,`100 молекул, из них новых ${n}`,{s:14,w:700,c:INK});s+=(k?cut(y0-5):'')+z});
 return{h:2*Hc+12,s,lg:[[old_,'была в начале',1],[nw,'синтезирована позже',1]],mv:{dur:15000,lab:'Прошло часов: от 0 до 5'}}};
@@ -2962,14 +2968,14 @@ const TFR=(x,y,k=1)=>K5.G('tfr',K5.gt(x,y,[-1,1].map(d=>K5.blob(`M${d*2} -10L${d
 FIG.fe=(o={})=>{const{T,dot,path,INK,MUT,CD,lab,lab2,fld,cut,gt,n1,flat,p26,chain,op}=K5,K=K11,C=K.C,hi=o.fe==='high',H1=232,H2=262;let s='';const Y=158;
 /* мРНК ферритина: IRE в 5′-НТО, недалеко от кэпа */
 s+=IRE(94,Y-5,1.08);s+=K.mrna([[36,Y],[250,Y]],[[0,.36,'u'],[.36,.84,'c'],[.84,1,'u']],{h:16,cap:1,tail:20});
-if(!hi)s+=IRP(94,Y-46,1.08,{})+lab(134,Y-86,'IRP связан с IRE',{c:IRPc[1]})+K.ssu(40,74,.3)+K.arc(40,90,40,106,40,126,INK,2.2)+K.cross(40,130,7);
+if(!hi)s+=IRP(94,Y-46,1.08,{})+lab(134,Y-86,'IRP связан с IRE',{c:IRPc[1]})+K.ssu(34,82,.23)+K.arc(34,96,34,108,34,126,INK,2.2)+K.cross(34,131,7);
 else s+=lab(112,Y-52,'IRE свободен',{c:C.rnaE})+K.ribo(136,Y,.2)+K.ribo(178,Y,.2)+K.ribo(216,Y,.2);
 s+=(hi?[[288,60],[332,74],[290,106],[334,122],[300,152],[340,166]].map(([x,y])=>FTN(x,y,.9,5)).join(''):FTN(316,110,.9,1))+lab(354,hi?204:150,'ферритин',{c:'#7A4A16',a:'end'});
 s+=lab(12,24,'мРНК ферритина',{c:INK,s:14.6})+lab(94,Y+32,'5′-НТО',{c:'#8A5A1E',a:'middle'})+lab(12,H1-12,hi?'мРНК столько же, белка больше':'трансляция почти не начинается',{c:hi?INK:CD});
 s=fld(1,H1,s);
 /* мРНК рецептора трансферрина: IRE в 3′-НТО */
 const Z=H1+11,Y2=Z+196;let q='';const X5=[176,200,224,248,272];
-if(!hi){X5.forEach(x=>q+=IRE(x,Y2-4,.72));q+=K.mrna([[30,Y2],[292,Y2]],[[0,.1,'u'],[.1,.5,'c'],[.5,1,'u']],{h:14,cap:1,tail:18})+X5.map((x,i)=>i%2?'':IRP(x,Y2-32,.62,{})).join('')+K.ribo(78,Y2,.17)+K.ribo(116,Y2,.17)+K.ribo(148,Y2,.17)+lab(354,Y2+34,'3′-НТО: IRP защищают мРНК',{c:IRPc[1],a:'end'})}
+if(!hi){X5.forEach(x=>q+=IRE(x,Y2-4,.72));q+=K.mrna([[30,Y2],[292,Y2]],[[0,.1,'u'],[.1,.5,'c'],[.5,1,'u']],{h:14,cap:1,tail:18})+X5.map((x,i)=>i%2?'':IRP(x,Y2-32,.62,{})).join('')+K.ribo(70,Y2,.16)+K.ribo(102,Y2,.16)+K.ribo(134,Y2,.16)+lab(354,Y2+34,'3′-НТО: IRP защищают мРНК',{c:IRPc[1],a:'end'})}
 else{X5.slice(0,2).forEach(x=>q+=IRE(x-4,Y2-4,.72));q+=K.mrna([[30,Y2],[214,Y2]],[[0,.14,'u'],[.14,.71,'c'],[.71,1,'u']],{h:14,cap:1})+X5.slice(3).map(x=>IRE(x+4,Y2+10,.72)).join('')+K.mrna([[236,Y2+14],[300,Y2+14]],[[0,1,'u']],{h:14,tail:18})+K5.G('endonuclease',gt(226,Y2-32,`<path d="M-13 -9Q-10 -19 1 -18Q15 -17 14 -3L6 9L0 1L-7 8Q-15 1 -13 -9Z" fill="#E9A08F" stroke="#A8452F" stroke-width="1.800" stroke-linejoin="round"/>`))+lab(226,Y2-58,'эндонуклеаза',{c:CD,a:'middle'})+lab(150,Y2+40,'мРНК расщеплена',{c:CD,a:'middle'})}
 /* мембрана — сверху: снаружи клетки сверху, цитоплазма снизу */
 const YM=Z+44,rx=hi?[230]:[196,246,296];q=K5.band(Z,YM,'out')+flat(YM,rx.map(x=>[x-11,x+11]),{h:7,r:2,sp:5,tw:1.4})+rx.map(x=>TFR(x,YM,.72)).join('')+lab(12,Z+22,'снаружи клетки',{c:C.out})+lab(12,YM+30,'рецептор трансферрина: '+(hi?'меньше':'много'),{c:CD})+q+lab(12,YM+54,'мРНК рецептора трансферрина',{c:INK,s:14.6});
@@ -2981,14 +2987,14 @@ return{h:W+H3+1,s:s+cut(H1+5)+fld(Z,Z+H2-1,q)+cut(W-5)+fld(W,W+H3,r),lg:[['#B553
 /* ===== 11·31. Три механизма на уровне РНК ===== */
 FIG.rna3=()=>{const{T,TT,dot,path,box,num,INK,MUT,CD,lab,lab2,fld,cut,gt,n1,ar,ell,line,G}=K5,K=K11,C=K.C;let s='';
 /* 1 — разные мРНК одного гена */
-const E=[{a:60,b:112,k:'cds',n:1},{a:158,b:210,k:'cds',n:2},{a:256,b:300,k:'cds',n:3},{a:300,b:338,k:'utr'}];
+const E=[{a:44,b:60,k:'utr'},{a:60,b:112,k:'cds',n:1},{a:158,b:210,k:'cds',n:2},{a:256,b:300,k:'cds',n:3},{a:300,b:338,k:'utr'}];
 let a=K9.gene(56,E,{x0:20,x1:372})+num(18,26,1)+lab(36,31,'один ген — разные мРНК',{c:INK});
-a+=ar(140,74,120,100,INK,2)+ar(226,74,246,100,INK,2)+K9.mrna(28,122,[{w:46,k:'cds',n:1},{w:46,k:'cds',n:2},{w:40,k:'cds',n:3},{w:30,k:'utr'}].map(p=>Object.assign({},p,{w:p.w*.76})),{cap:1,tail:18}).s+K9.mrna(208,122,[{w:46,k:'cds',n:1},{w:40,k:'cds',n:3},{w:30,k:'utr'}].map(p=>Object.assign({},p,{w:p.w*.86})),{cap:1,tail:18}).s;
+a+=ar(140,74,120,100,INK,2)+ar(226,74,246,100,INK,2)+K9.mrna(24,122,[{w:14,k:'utr'},{w:46,k:'cds',n:1},{w:46,k:'cds',n:2},{w:40,k:'cds',n:3},{w:30,k:'utr'}].map(p=>Object.assign({},p,{w:p.w*.76})),{cap:1,tail:18}).s+K9.mrna(208,122,[{w:14,k:'utr'},{w:46,k:'cds',n:1},{w:40,k:'cds',n:3},{w:30,k:'utr'}].map(p=>Object.assign({},p,{w:p.w*.86})),{cap:1,tail:18}).s;
 s+=fld(1,150,a,{g:'nuc'});
 /* 2 — редактирование: в ДНК буква прежняя, в РНК изменена */
 const Z=161,sq='GTCAAG',tl=(x,y,l,o={})=>box(x-11,y-11,22,22,4.5,K7.BC[l],o.m?CD:null,3)+T(x,y+5,l,{s:14.4,w:700,c:l==='T'?'#3A2A05':'#fff'}).replace('<text ','<text class="sy" ');
-let b=num(18,Z+25,2)+lab(36,Z+30,'изменён нуклеотид РНК',{c:INK})+lab(12,Z+66,'ДНК',{c:C.dna})+path(`M66 ${Z+46}H222`,C.dna,5)+lab(12,Z+112,'РНК',{c:C.rnaE})+path(`M66 ${Z+122}H222`,C.rnaE,6)+path(`M66 ${Z+122}H222`,C.rna,4);
-[...sq].forEach((l,i)=>{const x=82+i*25;b+=tl(x,Z+61,l)+tl(x,Z+107,i===2?'U':l==='T'?'U':l,{m:i===2})});b+=lab2(240,Z+62,['в ДНК','прежний'],{c:INK,h:16})+lab2(240,Z+104,['в РНК','изменён: C → U'],{c:CD,h:16});
+let b=num(18,Z+25,2)+lab(36,Z+30,'изменён нуклеотид РНК',{c:INK})+lab(12,Z+66,'ДНК',{c:C.dna})+path(`M66 ${Z+46}H222`,C.dna,5)+lab(12,Z+112,'РНК',{c:C.rnaE})+path(`M66 ${Z+92}H222`,C.rnaE,6)+path(`M66 ${Z+92}H222`,C.rna,4)+[[Z+46,C.dna],[Z+92,C.rnaE]].map(([y,c])=>lab(60,y+5,'5′',{c,a:'end'})+lab(227,y+5,'3′',{c})).join('');
+[...sq].forEach((l,i)=>{const x=82+i*25;b+=tl(x,Z+61,l)+tl(x,Z+107,i===2?'U':l==='T'?'U':l,{m:i===2})});b+=lab2(246,Z+62,['в ДНК','прежний'],{c:INK,h:16})+lab2(246,Z+108,['в РНК','изменён: C → U'],{c:CD,h:16});
 s+=cut(155)+fld(Z,Z+140,b,{g:'nuc'});
 /* 3 — доставка мРНК и синтез белка на месте */
 const Y=Z+151;let c=num(18,Y+25,3)+lab(36,Y+30,'белок синтезируется на месте',{c:INK});
@@ -2996,7 +3002,7 @@ const cp=[];for(let i=0;i<=90;i++){const t=2*Math.PI*i/90,x=Math.cos(t),y=Math.s
 c+=`<path d="${K.P2(cp)}Z" fill="#FCF4E0"/>`+line(cp,{h:5,r:1.6,sp:4,tw:1.1})+K9.nucleus(68,Y+112,32,{n:4,h:3.2,r:1.2,w:5.6,t:.8});
 c+=K.mrna([[112,Y+112],[164,Y+112]],[[0,.2,'u'],[.2,.76,'c'],[.76,1,'u']],{h:8,cap:1,tail:8})+K.arc(182,Y+112,200,Y+112,222,Y+112,INK,2.4)+K.mrna([[250,Y+120],[316,Y+120]],[[0,.16,'u'],[.16,.8,'c'],[.8,1,'u']],{h:9,cap:1,tail:10})+K.ribo(274,Y+120,.16)+K.ribo(300,Y+120,.16)+[[262,84],[288,80],[318,90],[334,112]].map(([x,y])=>K5.prot(x,Y+y,7.4,{c:'#8FA9DB',e:C.protE})).join('');
 s+=cut(Z+145)+fld(Y,Y+186,c,{g:[[0,'#E8F2F9'],[1,'#F3F8FC']]});
-return{h:Y+188,s,lg:[[C.rna,'РНК'],['#8FA9DB','белок'],[C.gene,'кодирующая часть экзона']]}};
+return{h:Y+188,s,lg:[[C.rna,'РНК'],['#8FA9DB','белок'],[C.gene,'кодирующая часть экзона'],[C.utr,'нетранслируемая часть']]}};
 /* ===== 11·32. Наблюдения и механизмы ===== */
 /* значок наблюдения j; o: 1 — прежнее, 0 — снижено, .5 — прежнее или снижено; k — размер */
 const OBI=(j,x,y,o=1,k=1)=>{const{path,op,gt}=K5,K=K11,C=K.C;const g=[()=>K.dna('M-15 0H15',{w:7})+path('M-9 -11L-15 -11L-15 -5M9 -11L15 -11L15 -5',C.dna,1.8),()=>K.dna('M-15 0H15',{w:6})+K9.pol(0,0,{k:.5,lab:0}),()=>K.dna('M-15 6H15',{w:6})+K.strand('M2 1q-2 -8 -10 -10',{w:3.4})+K9.pol(4,6,{k:.4,lab:0}),()=>K.mrna([[-10,0],[12,0]],[[0,.2,'u'],[.2,.8,'c'],[.8,1,'u']],{h:7.5,cap:1,cr:4.4,tail:5}),()=>PRT.mol(0,0,2,.7),
