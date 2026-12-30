@@ -710,10 +710,10 @@ function renderLesson(l) {
   /* А2-19 (курс «Биология», семинар 3): переход к следующему базовому шагу, если следующий шаг — «сверх программы» */
   const nb = U.next_base ? CONTENT.lessons.findIndex((x, k) => k > i && x.level !== 'adv') : -1;
   const nbBtn = nb > i + 1 ? `<button id="nextbase">${esc(U.next_base)}</button>` : '';
-  $('main').innerHTML = `<article class="card" id="step"><div class="eyebrow">${ncap(CONTENT.sections[l.section].title)} · ${esc(fmt(U.step_of, {i: i + 1, n: N}))}${l.level === 'adv' && U.adv_badge ? ` · <span class="lvl">${esc(U.adv_badge)}</span>${l.adv_kind ? ' · ' + esc(l.adv_kind) : ''}` : ''}</div><h1>${esc(l.title)}</h1>` +
+  $('main').innerHTML = `<article class="card" id="step"><div class="eyebrow">${ncap(CONTENT.sections[l.section].title)} · ${esc(fmt(U.step_of, {i: i + 1, n: N}))}${l.level === 'adv' && U.adv_badge ? ` · <span class="lvl">${esc(U.adv_badge)}</span>${l.adv_kind ? ' · ' + esc(l.adv_kind) : ''}` : ''}</div><h1 id="step-h">${esc(l.title)}</h1>` +
     `<p class="lead">${l.lead.map(x => rt(x)).join(' ')}</p>` +
     `<nav class="jump" aria-label="${esc(U.jump_label)}"><a href="#" data-jump="widget">${esc(U.jump_scheme)}</a><a href="#" data-jump="reading">${esc(U.jump_text)}</a><a href="#" data-jump="quiz-${l.id}">${esc(U.jump_quiz)}</a><a href="#" data-jump="src-${l.id}">${esc(U.jump_src)}</a></nav>` +
-    `<section class="widget" id="widget" aria-labelledby="widget-title"><div class="status" id="widget-status"></div><h2 id="widget-title"></h2><div id="widget-controls"></div>${U.zoom_in ? `<button type="button" class="zoom-btn" id="widget-zoom" aria-pressed="false" aria-controls="widget-drawing">${esc(U.zoom_in)}</button>` : ''}<div id="widget-drawing"></div><div id="widget-result" aria-live="polite"></div></section>` +
+    `<section class="widget" id="widget" aria-labelledby="step-h"><div class="status" id="widget-status"></div><h2 id="widget-title" hidden></h2><div id="widget-controls"></div>${U.zoom_in ? `<button type="button" class="zoom-btn" id="widget-zoom" aria-pressed="false" aria-controls="widget-drawing">${esc(U.zoom_in)}</button>` : ''}<div id="widget-drawing"></div><div id="widget-result" aria-live="polite"></div></section>` +
     `${mechHtml(l)}` +
     `<div class="reading" id="reading">${paragraphsHtml(l)}</div>` +
     `` +

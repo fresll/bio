@@ -469,7 +469,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 :root[data-theme="dark"] .controls button[aria-pressed=true]:hover,:root[data-theme="dark"] .chips button[aria-pressed=true]:hover{background:#2673AA}
 :root[data-theme="dark"] .n9c button:not(.on):not(.dep){background:#fff;color:#24486A}:root[data-theme="dark"] .n9c button.dep{background:#D9705A;color:#14212E}}
 .s12fx-mini .p12w{background:#fff;border-radius:12px;padding:8px;color:#14212E}
-#widget-title.same-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;white-space:nowrap}
 #rn-bar.rn-bar{transition:transform .22s ease,opacity .22s ease}#rn-bar.rn-away:not(:focus-within){transform:translateY(160%);opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#rn-bar.rn-bar{transition:none}}
 </style>
@@ -722,10 +721,10 @@ function renderLesson(l) {
   /* А2-19 (курс «Биология», семинар 3): переход к следующему базовому шагу, если следующий шаг — «сверх программы» */
   const nb = U.next_base ? CONTENT.lessons.findIndex((x, k) => k > i && x.level !== 'adv') : -1;
   const nbBtn = nb > i + 1 && !l.back ? `<button id="nextbase">${esc(U.next_base)}</button>` : '';   /* семинар 11: в теме 4 вместо перехода вперёд — «Вернуться к базовому шагу» (04) */
-  $('main').innerHTML = `<article class="card" id="step"><div class="eyebrow">${ncap(CONTENT.sections[l.section].title)} · ${esc(fmt(U.step_of, {i: i + 1, n: N}))}${l.level === 'adv' && (l.badge || U.adv_badge) ? ` · <span class="lvl">${esc(l.badge || U.adv_badge)}</span>${l.adv_kind ? ' · ' + esc(l.adv_kind) : ''}` : ''}</div><h1>${esc(l.title)}</h1>` +
+  $('main').innerHTML = `<article class="card" id="step"><div class="eyebrow">${ncap(CONTENT.sections[l.section].title)} · ${esc(fmt(U.step_of, {i: i + 1, n: N}))}${l.level === 'adv' && (l.badge || U.adv_badge) ? ` · <span class="lvl">${esc(l.badge || U.adv_badge)}</span>${l.adv_kind ? ' · ' + esc(l.adv_kind) : ''}` : ''}</div><h1 id="step-h">${esc(l.title)}</h1>` +
     (l.lead.length ? `<p class="lead">${l.lead.map(x => rt(x)).join(' ')}</p>` : '') +
     `<nav class="jump" aria-label="${esc(U.jump_label)}">${l.widget ? `<a href="#" data-jump="widget">${esc(U.jump_scheme)}</a>` : ''}<a href="#" data-jump="reading">${esc(U.jump_text)}</a>${l.quiz ? `<a href="#" data-jump="quiz-${l.id}">${esc(U.jump_quiz)}</a>` : ''}<a href="#" data-jump="src-${l.id}">${esc(U.jump_src)}</a></nav>` +
-    (l.widget ? `<section class="widget" id="widget" aria-labelledby="widget-title"><div class="status" id="widget-status"></div><h2 id="widget-title"></h2><div id="widget-controls"></div>${U.zoom_in ? `<button type="button" class="zoom-btn" id="widget-zoom" aria-pressed="false" aria-controls="widget-drawing">${esc(U.zoom_in)}</button>` : ''}<div id="widget-drawing"></div><div id="widget-result" aria-live="polite"></div></section>` : '') +
+    (l.widget ? `<section class="widget" id="widget" aria-labelledby="step-h"><div class="status" id="widget-status"></div><h2 id="widget-title" hidden></h2><div id="widget-controls"></div>${U.zoom_in ? `<button type="button" class="zoom-btn" id="widget-zoom" aria-pressed="false" aria-controls="widget-drawing">${esc(U.zoom_in)}</button>` : ''}<div id="widget-drawing"></div><div id="widget-result" aria-live="polite"></div></section>` : '') +
     (l.mechanism.length ? `${mechHtml(l)}` : '') +
     `<div class="reading" id="reading">${paragraphsHtml(l)}</div>` +
     (l.quiz ? quizHtml(l) + `<div class="print-only">${staticQuiz(l)}</div>` : '') + practiceRow(l) + sourcesHtml(l) + `</article>` +
@@ -1710,9 +1709,5 @@ W.n11 = ({S, s, set, out, onGroup}) => {
 <script id="s28-bar">/* 28.12.2026, B2-16: полоса «Вернуться…» уходит при чтении вниз и появляется при движении вверх и в начале страницы */
 (function(){var y=window.scrollY,acc=0;addEventListener('scroll',function(){var b=document.getElementById('rn-bar'),n=window.scrollY,d=n-y;y=n;if(!b)return;acc=d*acc>0?acc+d:d;
 if(n<80||n+innerHeight>document.documentElement.scrollHeight-80||acc<-24)b.classList.remove('rn-away');else if(acc>24)b.classList.add('rn-away');},{passive:true});})();
-</script>
-<script id="s28-title">/* 28.12.2026, B1-08: заголовок рисунка, дословно равный названию шага, на экране не повторяется (для программ чтения сохранён) */
-(function(){var m=document.getElementById('main');if(!m)return;function go(){var h=m.querySelector('#step h1,#step h2.step-title,h1'),w=m.querySelector('#widget-title');if(h&&w)w.classList.toggle('same-title',h.textContent.trim()===w.textContent.trim());}
-new MutationObserver(go).observe(m,{childList:true,subtree:true});go();})();
 </script>
 </body></html>
