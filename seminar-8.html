@@ -2372,7 +2372,7 @@ const DMF='#F3C2B4',MIS='#D9705A',MISE='#A8452F',N=1e10,E={4:1e-4,5:1e-5},Pp={0:
 const md=(e,pr,mm,tm)=>{const a=Math.round(N*E[e]),b=Math.round(a*(1-Pp[pr])),c=tm==='yes'?Math.round(b*(1-M[mm])):b;return{e,pr,mm,tm,arisen:a,afterP:b,afterM:c,fixed:c}};
 const sq=(x,y,v,R,o={})=>{const a=R*Math.sqrt(v/1e6);return{a,s:G(o.g||'mismatch',(a<7?`<circle cx="${f(x)}" cy="${f(y)}" r="9" fill="#fff" stroke="${o.c?MU:MISE}" stroke-width="1.300" stroke-dasharray="2.500 2.500"/>`:'')+`<rect x="${f(x-a/2)}" y="${f(y-a/2)}" width="${f(a)}" height="${f(a)}" rx="${a>40?6:a>12?2:0}" fill="${o.c||MIS}"/>`)}};
 K8.sq=sq;K8.md1=md;K8.num=num;
-const forkI=(x,y,k=1)=>G('replication',tr(x,y,k,path('M-34 -3.500H-10C0 -3.500 0 -15 12 -15H34M-34 3.500H-10C0 3.500 0 15 12 15H34',DK,3.6)+path('M8 -9H34M8 9H34',NW,3.6)));
+const forkI=(x,y,k=1)=>G('replication',tr(x,y,k,path('M-34 -3.500H-10C0 -3.500 0 -15 12 -15H34M-34 3.500H-10C0 3.500 0 15 12 15H34',DK,3.6)+path('M12.400 9H34M10 -9H15.500M22.600 -9H34',NW,3.6,'stroke-linecap="butt"')+`<path d="M7.600 9l5 -3.500v7zM20 -9l-5 -3.500v7z" fill="${NW}"/>`));
 const polI=(x,y,k=1,off)=>G('polymerase',tr(x,y,k,K7.blob('M-22 -13Q-24 -25 -4 -23Q14 -27 24 -17Q30 -6 22 4Q14 8 9 10Q11 23 -2 25Q-17 24 -16 9Q-23 0 -22 -13Z',...(off?COL.off:PC.any),2)+K7.el(-4,14,8,7,off?'#fff':'#5E9CC4',off?COL.off[1]:'#1F5F8A',1.4)+(off?cross(-4,14,5):'')));
 K8.forkI=forkI;K8.polI=polI;
 const sign=(c,t,k)=>{const fr=(c,w,d)=>`<rect x="6.500" y="1.200" width="13" height="11.600" rx="3" fill="none" stroke="${c}" stroke-width="${w}"${d||''}/>`;
@@ -2913,7 +2913,7 @@ if(mask)s+=T(12,26,'до репликации',{a:'start',s:14.2,w:700})+veil(24
 else if(o.state==='mmr')s+=mmr(t,{y});else if(o.state==='nomark')s+=mmr(t*.3,{y,mark:'no'})+(t>.6?nm(183,y+125,'исправление не начинается',RED):'');
 else{s+=G(on?'newstrand':'mismatch',map1(y,{n:11,bad:!on}))+T(12,26,'после синтеза',{a:'start',s:14.2,w:700});s+=on?nm(183,y+106,'C отщеплён, напротив A встал T',OK):`<path d="M${47+6*27.2} ${y+78}v11" fill="none" stroke="${RED}" stroke-width="1.800"/>`+nm(183,y+106,'MMR выключена: ошибка осталась',RED)}
 s+=card(244,190)+T(12,268,'следующая репликация',{a:'start',s:14.2,w:700});const g=mask?1:cl((T0-3)/.8);
-if(T0<=3+1e-6&&!mask)s+=op(.45,forkI(183,346,2.1))+T(183,410,'ещё не началась',{s:13.8,w:600,c:MUT});else s+=daughters(g,290,o.fixed);
+if(T0<=3+1e-6&&!mask)s+=op(.45,path('M112 338.600H254',DK,7.500)+path('M112 353.400H254',NW,7.500))+T(183,410,'ещё не началась',{s:13.8,w:600,c:MUT});else s+=daughters(g,290,o.fixed);
 return{s,h:H,lg}};
 const d2b=(o,T0)=>{const E=o.stop?{rec:0,nuc:1,pol:2,lig:3}[o.stop]:4,nr=o.stop==='rec',t=nr?0:Math.min(T0==null?E:T0,E),lg=[[DK,'исходная ДНК'],[NW,'новая ДНК'],[DM[1],'повреждение']];
 if(o.path==='ner')return{s:card(1,246)+T(12,24,o.opp==='dmg'?'обе цепи повреждены на одном участке':'повреждённая цепь — нижняя',{a:'start',s:13.8,w:700,c:o.opp==='dmg'?RED:DK})+ner(t,{y:114,end:nr?0:E,no:nr?'rec':null,opp:o.opp,nopol:!o.P.pol}),h:248,lg};
@@ -3667,7 +3667,7 @@ function advFrame(K){
   $('ctrl' + K).innerHTML =
     segHTML('s4a_end', 's4a_end', [['tel', 's4a_end_tel'], ['notrf2', 's4a_end_notrf2'], ['dsb', 's4a_end_dsb']], 'tel') +
     segHTML('s4a_tert', 's4a_tert', [['off', 's4a_tert_off'], ['on', 's4a_tert_on']], 'off') + `<p class="small" id="s4a_tnote" hidden></p>` +
-    RX.html('s4a_div', { k: 's4a_div', unit: 's4a_u_div', glue: true, stepped: true, val: 0, marks: [[0, null, 's4a_div_0'], [20, null, 's4a_div_20'], [40, null, 's4a_div_40'], [50, null, 's4a_div_50']] }) +   /* v1.2 (рецензия И-10): ступенчатый, как в 1а */
+    RX.html('s4a_div', { k: 's4a_div', unit: 's4a_u_div', glue: true, stepped: true, val: 20, marks: [[0, null, 's4a_div_0'], [20, null, 's4a_div_20'], [40, null, 's4a_div_40'], [50, null, 's4a_div_50']] }) +   /* v1.2 (рецензия И-10): ступенчатый, как в 1а */
     `<p class="small">${t('s4a_note')} ${t('s4a_rx_note')}</p>`;
   advFrame(K);
   $('take' + K).textContent = t('s4a_take');

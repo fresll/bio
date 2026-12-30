@@ -1814,7 +1814,7 @@ const MV = (function () {
       const v0 = v, t0 = performance.now(), T = o.dur * (o.to - v0) / (o.to - o.from);
       run = { b, raf: 0, done: fin => { name(); if (fin && o.end) o.end(k); } }; name();
       const step = now => { if (!run || run.b !== b) return; if (!b.isConnected) { run = null; return; }
-        const u = Math.min(1, (now - t0) / T), x = v0 + (o.to - v0) * u; v = o.snap ? Math.min(o.to, Math.floor(x / o.snap + 1e-9) * o.snap) : x; o.draw(v, k); show(v);
+        const u = Math.max(0, Math.min(1, (now - t0) / T)), x = v0 + (o.to - v0) * u; v = o.snap ? Math.min(o.to, Math.floor(x / o.snap + 1e-9) * o.snap) : x; o.draw(v, k); show(v);
         if (u < 1) run.raf = requestAnimationFrame(step); else { v = o.to; const r = run; run = null; r.done(true); } };
       run.raf = requestAnimationFrame(step);
     };
@@ -2059,7 +2059,7 @@ const DMF='#F3C2B4',MIS='#D9705A',MISE='#A8452F',N=1e10,E={4:1e-4,5:1e-5},Pp={0:
 const md=(e,pr,mm,tm)=>{const a=Math.round(N*E[e]),b=Math.round(a*(1-Pp[pr])),c=tm==='yes'?Math.round(b*(1-M[mm])):b;return{e,pr,mm,tm,arisen:a,afterP:b,afterM:c,fixed:c}};
 const sq=(x,y,v,R,o={})=>{const a=R*Math.sqrt(v/1e6);return{a,s:G(o.g||'mismatch',(a<7?`<circle cx="${f(x)}" cy="${f(y)}" r="9" fill="#fff" stroke="${o.c?MU:MISE}" stroke-width="1.300" stroke-dasharray="2.500 2.500"/>`:'')+`<rect x="${f(x-a/2)}" y="${f(y-a/2)}" width="${f(a)}" height="${f(a)}" rx="${a>40?6:a>12?2:0}" fill="${o.c||MIS}"/>`)}};
 K8.sq=sq;K8.md1=md;K8.num=num;
-const forkI=(x,y,k=1)=>G('replication',tr(x,y,k,path('M-34 -3.500H-10C0 -3.500 0 -15 12 -15H34M-34 3.500H-10C0 3.500 0 15 12 15H34',DK,3.6)+path('M8 -9H34M8 9H34',NW,3.6)));
+const forkI=(x,y,k=1)=>G('replication',tr(x,y,k,path('M-34 -3.500H-10C0 -3.500 0 -15 12 -15H34M-34 3.500H-10C0 3.500 0 15 12 15H34',DK,3.6)+path('M12.400 9H34M10 -9H15.500M22.600 -9H34',NW,3.6,'stroke-linecap="butt"')+`<path d="M7.600 9l5 -3.500v7zM20 -9l-5 -3.500v7z" fill="${NW}"/>`));
 const polI=(x,y,k=1,off)=>G('polymerase',tr(x,y,k,K7.blob('M-22 -13Q-24 -25 -4 -23Q14 -27 24 -17Q30 -6 22 4Q14 8 9 10Q11 23 -2 25Q-17 24 -16 9Q-23 0 -22 -13Z',...(off?COL.off:PC.any),2)+K7.el(-4,14,8,7,off?'#fff':'#5E9CC4',off?COL.off[1]:'#1F5F8A',1.4)+(off?cross(-4,14,5):'')));
 K8.forkI=forkI;K8.polI=polI;
 const sign=(c,t,k)=>{const fr=(c,w,d)=>`<rect x="6.500" y="1.200" width="13" height="11.600" rx="3" fill="none" stroke="${c}" stroke-width="${w}"${d||''}/>`;
