@@ -3395,7 +3395,7 @@ const sec61=(x,Y,o={})=>{const u=o.open||0,q=o.plug??u,c=o.off?COL.off:COL.sec,e
 s+=`<path d="M-7 -16Q-5 -8 ${n1(-ic)} -2Q-5 6 -7 15L${n1(3+u*5)} 15Q${n1(5+u*2)} 6 ${n1(ic)} -2Q${n1(5+u*2)} -8 ${n1(4+u*5)} -16Z" fill="#fff" opacity=".85"/>`;
 s+=blob(`M-9 -17Q-21 -18 -21 -8V8Q-21 16 -9 15.5Q-5.500 14 -5.500 8Q-5 3 ${n1(-ic)} -2Q-5 -6 -5.500 -11Q-5.500 -16 -9 -17Z`,c,e,1.4);
 s+=op(1-u,blob(`M9 -17Q19 -17 19 -8V8Q19 15.500 9 15Q5.500 14 5.500 8Q5 3 ${n1(ic)} -2Q5 -6 5.500 -11Q5.500 -16 9 -17Z`,c,e,1.4));
-s+=G('plug',at([L(0,-13,q),L(-8,-25,q),L(0,-.9,q)],box(-4.6,-2.6,9.2,5.2,2.6,o.off?'#D9DEE3':COL.plug,o.off?e:COL.plugE,1.1)));return at([x,Y,0],G('sec61',s),o.k||1)};
+const pb=box(-4.6,-2.6,9.2,5.2,2.6,o.off?'#D9DEE3':COL.plug,o.off?e:COL.plugE,1.1),w=-2.05*q;s+=G('plug',path('M-10 -10.500Q-8.500 -13.500 -5 -12.700',o.off?e:COL.plugE,2.6)+path('M-10 -10.500Q-8.500 -13.500 -5 -12.700',o.off?'#D9DEE3':COL.plug,1.4)+at([-5+5*Math.cos(w),-12.8+5*Math.sin(w),w],pb)); /* пробка соединена с Sec61 */ return at([x,Y,0],G('sec61',s),o.k||1)};
 const GATE=12.5;/* где в открытом Sec61 стоит сигнал */
 const spase=(x,Y,o={})=>G('spase',sh(GEO4.p7P2P,x,Y,o.k||3.1,o.off?COL.off:COL.sp,o.off?COL.offE:COL.spE,1.4,{m:o.m}));
 const ost=(x,Y,o={})=>G('ost',sh(GEO4.p6S7O,x,Y,o.k||3.1,COL.ost,COL.ostE,1.4,{m:o.m}));
