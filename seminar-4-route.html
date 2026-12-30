@@ -4191,9 +4191,9 @@ const ribo=(x,y,k=1,o={})=>G(o.g||'ribo',at([x,y,0],`<ellipse cy="-8" rx="19" ry
 const subL=(x,y,k=1)=>G('ribo',`<ellipse cx="${n1(x)}" cy="${n1(y)}" rx="${n1(19*k)}" ry="${n1(14.5*k)}" fill="#CFC4E3" stroke="${COL.ribE}" stroke-width="${n1(2*k)}"/>`),subS=(x,y,k=1)=>G('ribo',`<ellipse cx="${n1(x)}" cy="${n1(y)}" rx="${n1(16.5*k)}" ry="${n1(7.6*k)}" fill="#E4DCF0" stroke="${COL.ribE}" stroke-width="${n1(2*k)}"/>`);
 const dens=P=>{const D=[0];for(let i=1;i<P.length;i++)D.push(D[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return D};
 const spl=(P,m=9)=>{if(P.length<3)return P;const o=[];for(let i=0;i<P.length-1;i++){const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)];for(let j=0;j<m;j++){const t=j/m,t2=t*t,t3=t2*t;o.push([0,1].map(k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(3*b[k]-a[k]-3*c[k]+d[k])*t3)))}}o.push(P[P.length-1]);return o};
-const wv=(P,o={})=>{const Q=spl(P),D=dens(Q),A=D[D.length-1],a=(o.from||0)*A,b=(o.to??1)*A,n=Math.max(3,Math.round((b-a)/2));let s='',i=1;for(let j=0;j<=n;j++){const d=a+(b-a)*j/n;while(i<D.length-1&&D[i]<d)i++;const u=(d-D[i-1])/(D[i]-D[i-1]||1),p=Q[i-1],q=Q[i],l=Math.hypot(q[0]-p[0],q[1]-p[1])||1,h=(o.amp??2.1)*Math.sin(d/(o.wl||9)*2*PI);s+=(j?'L':'M')+n1(L(p[0],q[0],u)-(q[1]-p[1])/l*h)+' '+n1(L(p[1],q[1],u)+(q[0]-p[0])/l*h)}return s};
+const wv=(P,o={})=>{const Q=spl(P),D=dens(Q),A=D[D.length-1],a=(o.from||0)*A,b=(o.to??1)*A,n=Math.max(3,Math.round((b-a)/2));let s='',i=1;for(let j=0;j<=n;j++){const d=a+(b-a)*j/n;while(i<D.length-1&&D[i]<d)i++;const u=(d-D[i-1])/(D[i]-D[i-1]||1),p=Q[i-1],q=Q[i],l=Math.hypot(q[0]-p[0],q[1]-p[1])||1,h=(o.amp??2.1)*(o.tail==null?Math.sin(d/(o.wl||9)*2*PI):Math.min(1,d/8)*Math.sin((d-A-o.tail)/(o.wl||9)*2*PI));s+=(j?'L':'M')+n1(L(p[0],q[0],u)-(q[1]-p[1])/l*h)+' '+n1(L(p[1],q[1],u)+(q[0]-p[0])/l*h)}return s}; /* tail: извивы отсчитываются от дальнего конца — растущая цепь выдвигается из рибосомы */
 const len=P=>{const D=dens(spl(P));return D[D.length-1]};
-const chain=(P,o={})=>{const c=o.c||COL.ch,w=o.w||3.2,A=len(P),q=o.sig?1-Math.min(.97,o.sig/A):1;return G(o.g||'chain',path(wv(P,{to:q,amp:o.amp,wl:o.wl}),c,w))+(o.sig?G('sig',path(wv(P,{from:q,amp:o.amp,wl:o.wl}),COL.sigE,w+2.6)+path(wv(P,{from:q,amp:o.amp,wl:o.wl}),COL.sig,w+1.2)):'')};
+const chain=(P,o={})=>{const c=o.c||COL.ch,w=o.w||3.2,A=len(P),q=o.sig?1-Math.min(.97,o.sig/A):1;return G(o.g||'chain',path(wv(P,{to:q,amp:o.amp,wl:o.wl,tail:o.tail}),c,w))+(o.sig?G('sig',path(wv(P,{from:q,amp:o.amp,wl:o.wl,tail:o.tail}),COL.sigE,w+2.6)+path(wv(P,{from:q,amp:o.amp,wl:o.wl,tail:o.tail}),COL.sig,w+1.2)):'')};
 const helix=(p,l=22,o={})=>{const w=o.w||8,c=o.c||COL.sig,e=o.e||COL.sigE;let s=box(-w/2,-l/2,w,l,w/2.4,c,e,1.3);for(let y=-l/2+4.5;y<l/2-2;y+=4.6)s+=path(`M${-w/2+.8} ${n1(y+1.4)}L${w/2-.8} ${n1(y-1.4)}`,e,.9);return at(p,G(o.g||'sig',s))};
 const FO=[[1,.1],[.86,.62],[.36,.98],[-.24,.9],[-.8,.72],[-1.04,.08],[-.78,-.56],[-.3,-.98],[.34,-.9],[.88,-.6]];
 const fold=(x,y,r,o={})=>{const c=o.off?COL.off:o.c||COL.crg,e=o.off?COL.offE:o.e||COL.crgE;return G(o.g||'cargo',blob(sm(FO.map(([a,b])=>[x+a*r,y+b*r])),c,e,o.w||1.5)+(o.in===0?'':path(`M${n1(x-.62*r)} ${n1(y+.32*r)}C${n1(x-.7*r)} ${n1(y-.7*r)} ${n1(x-.05*r)} ${n1(y-.75*r)} ${n1(x-.02*r)} ${n1(y-.05*r)}S${n1(x+.62*r)} ${n1(y+.55*r)} ${n1(x+.6*r)} ${n1(y-.35*r)}`,e,1.2,'opacity=".55"')))};
@@ -4475,34 +4475,40 @@ const q=key(H+42,[[(x,y)=>box(x-11,y-5,22,10,5,COL.sig,COL.sigE,1.3),'сигна
 const M4=2.05,O4={h:20.5,r:5.2,sp:13,tw:3.2},Y4=186,X4=146,K4=2.5;
 S4P.s4_r_sec61={v(a,t,T_){const tt=T_??{closed:0,srp:1,gate:2,transfer:3,end:4}[a[0]],H=398,x=X4,Y=Y4,gx=x+GATE*M4,SR=56,RS=[60,308],yD=Y+16*M4+22.5*K4,RF=[150,330],SF=[308,374,.3];
 /* 30.12.2026: рибосому приводит SRP; сигнал входит в боковую щель петлёй, N-конец остаётся со стороны цитозоля; пробка соединена с Sec61; мРНК сдвигается по мере синтеза */
-const up=S(tt,.04,.26),go=S(tt,.56,.9),dk=S(tt,1.08,1.45),R=tt<.56?[RF[0],L(RF[1]+170,RF[1],up)]:tt<1.08?[L(RF[0],RS[0],go),L(RF[1],RS[1],go)]:[L(RS[0],x,dk),L(RS[1],yD,dk)],[rx,ry]=R;
-const bd=S(tt,.24,.5),bk=S(tt,1.55,1.95),q=tt<.56?mp(SF,[rx,ry,0],bd):tt<1.55?[...(tt<1.08?R:RS),0]:[...way([RS,[92,392],[250,392],[SF[0],SF[1]]],bk),L(0,SF[2],bk)];
-const k=K4,o_=S(tt,1.5,1.78)*(1-S(tt,3.72,3.95)),pl=S(tt,1.5,1.76)*(1-S(tt,3.74,3.97)),gone=S(tt,3.52,3.9),hp=S(tt,1.46,1.84),lp=S(tt,2.04,3.3),cut=S(tt,2.82,3.02),sh=52*cl((tt-1.5)/1.95),sx=L(gx,238,S(tt,2.4,2.74));
+const up=S(tt,.04,.26),go=S(tt,.56,.9),dk=S(tt,1.06,1.32),R=tt<.56?[RF[0],L(RF[1]+170,RF[1],up)]:tt<1.08?[L(RF[0],RS[0],go),L(RF[1],RS[1],go)]:[L(RS[0],x,dk),L(RS[1],yD,dk)],[rx,ry]=R;
+const bd=S(tt,.24,.5),bk=S(tt,1.45,1.86),q=tt<.56?mp(SF,[rx,ry,0],bd):tt<1.45?[...(tt<1.08?R:RS),0]:[...way([RS,[92,392],[250,392],[SF[0],SF[1]]],bk),L(0,SF[2],bk)];
+const k=K4,o_=S(tt,1.4,1.72)*(1-S(tt,3.72,3.95)),pl=S(tt,1.38,1.68)*(1-S(tt,3.74,3.97)),gone=S(tt,3.52,3.9),hu=cl((tt-1.32)/.63),gu=cl((tt-1.95)/1.47),cut=S(tt,2.82,3.02),sh=21*hu+31*gu,sx=L(gx,238,S(tt,2.4,2.74));
 const s=fld(1,H,g=>{let z=lumR(g,0,366,1,Y)+flat(Y,-6,372,[[x,D.secW*M4]],O4);
 z+=srpr(SR,Y,{k:1.65})+sec61(x,Y,{open:o_,plug:pl,k:M4,tie:1})+spase(272,Y,{k:6.4});
 [[36,60],[84,40],[70,98],[346,48],[226,34],[22,112]].forEach(([p,v],i)=>z+=G('ca',dot(p+2*Math.sin(tt*5+i),v+2*Math.cos(tt*4+i),5.2,COL.ca,'stroke="#4A2C78" stroke-width="1.200"')));
-const sr=srp(q,k,{m:1}),beh=tt>1.55;if(beh)z+=sr;
+const sr=srp(q,k,{m:1}),beh=tt>1.45;if(beh)z+=sr;
 if(tt>.02&&gone<1){const tl=op(1-S(gone,0,.35),path(`M${n1(rx)} ${n1(ry-22*K4)}V${n1(ry-4*K4)}`,'#F7F3FC',5.4*K4)+path(`M${n1(rx-2.7*K4)} ${n1(ry-21.6*K4)}V${n1(ry-4*K4)}M${n1(rx+2.7*K4)} ${n1(ry-21.6*K4)}V${n1(ry-4*K4)}`,COL.ribE,.9*K4));
-z+=op(1-S(gone,.6,1),subL(rx-20*gone,ry-8*K4+18*gone,K4)+subS(rx+26*gone,ry+9*K4+34*gone,K4)+tl+op(tt<1?1-S(tt,.3,.38):S(tt,1.42,1.5)*(1-S(gone,0,.3)),T(rx,ry+8.3*K4,'рибосома',{s:13,w:700,c:'#51417F'})))+op(1-S(gone,0,.45),mrna(rx-82-sh,rx+122-sh,ry+12*K4,1.7)+op(1-S(tt,1.6,1.68)*(1-S(tt,1.9,1.98)),lab(rx+104-sh,ry+12*K4+25,'мРНК',{a:'end',c:COL.rnaE})))}
-const W={w:4.6,amp:2.6,wl:12},P2=D.P2,l=L(10,42,S(tt,.06,.3)),top=ry-22.5*k;
+z+=op(1-S(gone,.6,1),subL(rx-20*gone,ry-8*K4+18*gone,K4)+subS(rx+26*gone,ry+9*K4+34*gone,K4)+tl+op(tt<1?1-S(tt,.3,.38):S(tt,1.34,1.42)*(1-S(gone,0,.3)),T(rx,ry+8.3*K4,'рибосома',{s:13,w:700,c:'#51417F'})))+op(1-S(gone,0,.45),mrna(rx-82-sh,rx+122-sh,ry+12*K4,1.7)+op(1-S(tt,1.5,1.58)*(1-S(tt,1.82,1.9)),lab(rx+104-sh,ry+12*K4+25,'мРНК',{a:'end',c:COL.rnaE})))}
+const W={w:4.6,amp:2.6,wl:12},P2=D.P2,len=D.len,l=L(10,42,S(tt,.06,.3)),top=ry-22.5*k;
 const fr=[[rx,ry-5*k],[rx,ry-9*k],[rx,ry-14*k],[rx,ry-19*k],[rx,top-l*.2],[rx+1,top-l*.45],[rx+2,top-l*.75],[rx+1,top-l]],iS=[[rx,ry-5*k],[rx,ry-9*k],[rx,ry-13*k],[rx,ry-17*k],[rx,ry-20*k],[rx+1,ry-23*k],[rx+3.5,ry-26*k],[rx+8,ry-28.5*k]];
 const ev=[[rx,ry-5*k],[rx,ry-10*k],[rx,ry-15*k],[rx,ry-20*k],[rx+3,ry-25.5*k],[rx+11,ry-28*k],[rx+19,ry-26*k],[rx+23,ry-21.5*k]],eg=[[x,yD-5*k],[x,Y+30],[x,Y-4],[x+2,Y-34],[x+11,Y-49],[gx-3,Y-43],[gx,Y-21],[gx,Y+23]];
-const e1=eg.slice(0,7),e2=[[x,yD-5*k],[x,Y+20],[x+1,Y-32],[x-4,Y-84],[x+16,Y-138],[L(x+58,sx-18,S(tt,2.4,2.74)),Y-94],[sx,Y-20]];
-if(tt<=.02)z+=sr;else if(tt<1.84){const P=tt<.56?P2(fr,iS,S(tt,.36,.52)):tt<1.12?iS:tt<1.46?P2(iS,ev,S(tt,1.12,1.42)):P2(ev,eg,hp),sg=L(l*.95,44,S(tt,.3,.5));
-z+=(tt>1.5&&!beh?sr:'')+chain(P,Object.assign({sig:sg},W))+(tt>1.5?'':sr+(bd>.6&&tt<1.3?chain(P,Object.assign({},W,{sig:sg,g:'none',c:'rgba(0,0,0,0)'})):''))}
-else{if(tt<3.42){let P=P2(e1,e2,lp);P[6]=[sx,Y-20];if(cut>0)P=P.slice(0,6).concat([[L(sx,sx-9,cut),L(Y-20,Y-50,cut)]]);z+=chain(P,W)+op(1-S(tt,3.12,3.5),helix([sx,Y,0],44,{w:15}))}
-else{const f=S(tt,3.72,3.98),w=S(tt,3.42,3.72),cx=160,cy=84,Q=[[x,L(yD-5*k,Y-34,w)],[x,L(Y+20,Y-46,w)],[x+1,L(Y-32,Y-62,w)],[x-4,L(Y-84,Y-90,w)],[x+16,L(Y-138,Y-132,w)],[L(sx-18,x+46,w),L(Y-94,Y-112,w)],[L(sx-9,x+40,w),L(Y-50,Y-84,w)]];z+=op(1-f,chain(Q,W))+op(1-S(tt,3.12,3.5),helix([sx,Y,0],44,{w:15}))+op(f,fold(cx,cy,33,{w:2}))}}
+const e1=eg.slice(0,7),lt=S(tt,2.4,2.74),E2=(X,q)=>[[x,yD-5*k],[x,Y+20],[x+1,Y-32],[x-4,Y-84],[x+16,Y-138],[L(x+58,X-18,q),Y-94],[X,Y-20]],end=(P,X,c)=>{P[6]=[X,Y-20];return c>0?P.slice(0,6).concat([[L(X,X-9,c),L(Y-20,Y-50,c)]]):P};
+/* длина цепи растёт равномерно: форма петли подбирается под длину, синтезированную к этому моменту */
+const fit=(f,l)=>{let a=0,b=1.2;for(let i=0;i<16;i++){const m=(a+b)/2;len(f(m))<l?a=m:b=m}return f((a+b)/2)};
+const L1=len(e1),e9=end(E2(238,1),238,1),L2=len(e9);
+if(tt<=.02)z+=sr;else if(tt<1.95){const hf=u=>P2(ev,eg,Math.min(1,u)),P=tt<.56?P2(fr,iS,S(tt,.36,.52)):tt<1.08?iS:tt<1.32?P2(iS,ev,S(tt,1.08,1.3)):hu>=1?eg:fit(hf,L(len(ev),len(eg),hu)),sg=L(l*.95,44,S(tt,.3,.5));
+z+=(tt>1.32&&!beh?sr:'')+chain(P,Object.assign({sig:sg,tail:0},W))+(tt>1.32?'':sr+(bd>.6&&tt<1.2?chain(P,Object.assign({},W,{sig:sg,tail:0,g:'none',c:'rgba(0,0,0,0)'})):''))}
+else if(tt<3.42)z+=chain(fit(u=>end(P2(e1,E2(sx,lt),u),sx,cut),L(L1,L2,gu)),Object.assign({tail:44},W))+op(1-S(tt,3.12,3.5),helix([sx,Y,0],44,{w:15}));
+else{/* синтез окончен: готовая цепь той же длины целиком проходит через канал */
+const f=S(tt,3.74,3.98),w=cl((tt-3.42)/.32),TR=e9.concat([[214,Y-46],[197,Y-60],[190,Y-82],[202,Y-98],[212,Y-84],[205,Y-70]]),A=len(TR),s0=118*w,o={from:s0/A,to:Math.min(1,(s0+L2)/A),amp:2.6,wl:12,tail:s0+L2+44-A};
+z+=op(1-f,G('chain',path(D.wv(TR,o),COL.ch,4.6)))+op(1-S(tt,3.12,3.5),helix([sx,Y,0],44,{w:15}))+op(f,fold(166,84,33,{w:2}))}
 z+=lab(12,24,'просвет ЭПР',{c:COL.out})+lab(12,H-11,'цитозоль',{c:COL.cyt})+T(297,Y-67,'сигнальная',{s:13.6,w:700,c:COL.spE})+T(297,Y-50.5,'пептидаза',{s:13.6,w:700,c:COL.spE});
 z+=lab(96,44.5,'Ca²⁺',{c:COL.ca})+lab(5,Y-34,'рецептор SRP',{c:COL.srE,s:13});
-if(tt<.2||tt>1.95)z+=lab(SF[0]+18,SF[1]+13,'SRP',{c:COL.srpE});
-if(tt>.88&&tt<1.1)z+=lab(108,252,'SRP',{c:COL.srpE})+ld(106,248,81,246,COL.srpE)+T(rx,ry+59,'рибосома',{s:13,w:700,c:'#51417F'});if(tt>1.38&&tt<1.56)z+=lab(12,350,'SRP',{c:COL.srpE});
-if(tt<1.42||tt>3.97)z+=lab(196,142,'пробка',{c:COL.plugE})+ld(193,140,156,Y-22,COL.plugE);
-if(tt>1.86&&tt<2.4)z+=labs(214,75,['сигнал в боковой','щели транслокона'],{c:COL.sigE})+ld(226,97,gx+9,Y-14,COL.sigE)+lab(200,Y+46,'N-конец',{c:COL.sigE})+ld(198,Y+42,gx+5,Y+25,COL.sigE);
-if(tt>1.86&&tt<3.6)z+=lab(56,Y-62,'пробка',{c:COL.plugE})+ld(107,Y-62,x-22,Y-46,COL.plugE);
+if(tt<.2||tt>1.88)z+=lab(SF[0]+18,SF[1]+13,'SRP',{c:COL.srpE});
+if(tt>.88&&tt<1.1)z+=lab(108,252,'SRP',{c:COL.srpE})+ld(106,248,81,246,COL.srpE)+T(rx,ry+59,'рибосома',{s:13,w:700,c:'#51417F'});if(tt>1.3&&tt<1.46)z+=lab(12,350,'SRP',{c:COL.srpE});
+if(tt<1.36||tt>3.97)z+=lab(196,142,'пробка',{c:COL.plugE})+ld(193,140,156,Y-22,COL.plugE);
+if(tt>1.94&&tt<2.4)z+=labs(214,75,['сигнал в боковой','щели транслокона'],{c:COL.sigE})+ld(226,97,gx+9,Y-14,COL.sigE)+lab(200,Y+46,'N-конец',{c:COL.sigE})+ld(198,Y+42,gx+5,Y+25,COL.sigE);
+if(tt>1.7&&tt<3.6)z+=lab(56,Y-62,'пробка',{c:COL.plugE})+ld(107,Y-62,x-22,Y-46,COL.plugE);
+if(tt>1.95&&tt<3.42)z+=labs(6,Y+72,['цепь растёт','в рибосоме'],{c:COL.chE})+ld(91,Y+76,x-5,yD-6*k,COL.chE)+dot(x-3,yD-6*k,2.2,COL.chE);
 if(tt>2.9&&tt<3.3)z+=labs(262,75,['сигнал','отщеплён'],{c:COL.sigE});
 return z});
 const q_=key(H+6,[[(X,y)=>at([X,y,0],sec61(0,0,{}),.5),'транслокон Sec61',11],[D.icSrp,'SRP',9],[D.icSr,'рецептор SRP',13],[(X,y)=>path(`M${X-9} ${y}q3 -4.500 6 0t6 0t6 0`,COL.chE,3),'цепь белка'],[icSig,'сигнальный пептид'],[(X,y)=>dot(X,y,5,COL.ca),'Ca²⁺',5]]);return{h:H+6+q_.h,s:s+q_.s}},
-mv:{from:0,to:4,at:[0,1,2,3,4],sw:[0,.44,1.82,2.3,3.74],full:[0,.9,1.82,2.95,3.95],dur:19000,lab:'Ход переноса'}};
+mv:{from:0,to:4,at:[0,1,2,3,4],sw:[0,.44,1.9,2.3,3.76],full:[0,.9,1.9,2.95,3.95],dur:19000,lab:'Ход переноса'}};
 const plus=(x,y)=>G('plus',dot(x,y,7,'#fff','stroke="#006CA3" stroke-width="1.5"')+path(`M${x-3.4} ${y}h6.800M${x} ${y-3.4}v6.800`,'#006CA3',2));D.plus=plus;
 S4P.s4_t1c={v(a){const m=a[0],H=356,Y=166,M=1.35,OM={h:13.5,r:3.6,sp:9,tw:2.2},K=1.6,x=74,gx=x+GATE*M,yR=Y+16*M+22.5*K;
 const s=fld(1,H,g=>{let z=lumR(g,0,366,1,Y)+flat(Y,-6,372,[[x,D.secW*M]].concat(m==='single'?[[258,8]]:m==='multi'?[[gx+34,8],[206,8],[242,8],[278,8],[314,8]]:[]),OM)+sec61(x,Y,{open:1,k:M})+ribo(x,yR,K)+mrna(x-54,x+58,yR+12*K,1.2);
