@@ -1393,7 +1393,7 @@ function timeStrip(K, o) {
   });
   return api;
 }
-const TLSW = {"1b": "steps", "2b": {"*": "steps", "s1_tl2a_1": "all", "zones": {"s1_tl2a_1": [[6, 58, 360, 270]], "s1_tl2a_2": [[7, 310, 109, 418]], "s1_tl2a_3": [[120, 310, 226, 418]], "s1_tl2a_4": [[237, 310, 361, 418], [156, 112, 210, 180]], "s1_tl2a_4u": [[237, 310, 361, 418]], "s1_tl2a_4e": [[237, 310, 361, 418], [156, 112, 210, 180]], "s1_tl2a_2e": [[7, 310, 109, 418]], "s1_tl2a_3e": [[120, 310, 226, 418]], "s1_tl2a_4c": [[237, 310, 361, 418]]}}, "3b": {"*": "steps", "s1_tl3c_1": "all", "zones": {"s1_tl3c_1": [[4, 39, 362, 303]], "s1_tl3c_2": [[4, 315, 362, 579]]}}, "4b": {"*": "all", "zones": {"s1_tl4a1_3": [[6, 417, 114, 489]], "s1_tl4a2_6": [[126, 172, 203, 220]], "s1_tl4b_1": ["[data-g=\"ach\"],[data-g=\"nicotinic\"],[data-g=\"muscarinic\"]"], "s1_tl4b_3": ["[data-g=\"muscarinic\"],[data-g=\"gprot\"],[data-g=\"kch\"]", "[data-g=\"hyperpol\"]"], "s1_tl4b_3s": ["[data-g=\"muscarinic\"],[data-g=\"gprot\"],[data-g=\"kch\"]", "[data-g=\"hyperpol\"]"]}, "hold": [2]}, "1a": {"*": "all", "zones": {"s1_tl_a1_1": [[6, 100, 176, 164], [190, 100, 360, 164], [8, 302, 174, 338], [193, 302, 359, 338]], "s1_tl_a1_2": [[6, 182, 176, 216], [190, 182, 360, 216], [8, 344, 174, 395], [193, 344, 359, 395]]}, "nonote": 1}, "2a": {"*": "all", "zones": {"s1_tl_a2_0": [[6, 270, 360, 295]], "s1_tl_a2_w0": [[6, 58, 360, 274]], "s1_tl_a2_1": ["[data-g=\"uni\"],[data-g=\"net\"],[data-g=\"water\"]"]}, "nonote": 1}, "3a": {"*": "steps", "s1_tl3a_run": "one"}, "4a": {"*": "steps"}};
+const TLSW = {"1b": "steps", "2b": {"*": "steps", "s1_tl2a_1": "all", "zones": {"s1_tl2a_1": [[6, 58, 360, 270]], "s1_tl2a_2": [[7, 310, 109, 418]], "s1_tl2a_3": [[120, 310, 226, 418]], "s1_tl2a_4": [[237, 310, 361, 418], [156, 112, 210, 180]], "s1_tl2a_4u": [[237, 310, 361, 418]], "s1_tl2a_4e": [[237, 310, 361, 418], [156, 112, 210, 180]], "s1_tl2a_2e": [[7, 310, 109, 418]], "s1_tl2a_3e": [[120, 310, 226, 418]], "s1_tl2a_4c": [[237, 310, 361, 418]]}}, "3b": {"*": "steps", "s1_t3_a_st1": "move", "s1_tl3c_1": "all", "zones": {"s1_tl3c_1": [[4, 39, 362, 303]], "s1_tl3c_2": [[4, 315, 362, 579]]}}, "4b": {"*": "all", "zones": {"s1_tl4a1_3": [[6, 417, 114, 489]], "s1_tl4a2_6": [[126, 172, 203, 220]], "s1_tl4b_1": ["[data-g=\"ach\"],[data-g=\"nicotinic\"],[data-g=\"muscarinic\"]"], "s1_tl4b_3": ["[data-g=\"muscarinic\"],[data-g=\"gprot\"],[data-g=\"kch\"]", "[data-g=\"hyperpol\"]"], "s1_tl4b_3s": ["[data-g=\"muscarinic\"],[data-g=\"gprot\"],[data-g=\"kch\"]", "[data-g=\"hyperpol\"]"]}, "hold": [2]}, "1a": {"*": "all", "zones": {"s1_tl_a1_1": [[6, 100, 176, 164], [190, 100, 360, 164], [8, 302, 174, 338], [193, 302, 359, 338]], "s1_tl_a1_2": [[6, 182, 176, 216], [190, 182, 360, 216], [8, 344, 174, 395], [193, 344, 359, 395]]}, "nonote": 1}, "2a": {"*": "all", "zones": {"s1_tl_a2_0": [[6, 270, 360, 295]], "s1_tl_a2_w0": [[6, 58, 360, 274]], "s1_tl_a2_1": ["[data-g=\"uni\"],[data-g=\"net\"],[data-g=\"water\"]"]}, "nonote": 1}, "3a": {"*": "steps", "s1_tl3a_run": "one"}, "4a": {"*": "steps"}};
 /* =====================================================================
    Переключатели вместо запуска (25.12.2026, решение автора: «Да, собери»).
    Там, где под схемой нет движения, шкала этапов работает как переключатель:
@@ -1403,6 +1403,7 @@ const TLSW = {"1b": "steps", "2b": {"*": "steps", "s1_tl2a_1": "all", "zones": {
    После смены условия схема, как и прежде, ждёт прогноза: результат открывает кнопка «Показать результат».
    Сцены с настоящим движением в TLSW не входят и работают по-прежнему. Русского текста здесь нет.
    ===================================================================== */
+let timeStrip0 = null;
 timeStrip = (function (base) {
   const LEAF = 'path,circle,rect,line,text,ellipse,polygon,polyline,use,image';
   return function (K, o) {
@@ -1512,6 +1513,28 @@ timeStrip = (function (base) {
     api.play = (fromStart, until) => { if (until != null && until < stop && modeOf() === 'steps') api.seek(until); else { if (modeOf() === 'all' && stop >= keys.length && !opt.halt) mark = groups.length - 1;   /* результат открыт: пояснение последнего этапа, как прежде */ api.seek(stop); if (o.onEnd) o.onEnd(); } };
     return api;
   };
+})(timeStrip0 = timeStrip);
+/* «move» — сцена с непрерывным движением на вкладке, где у других панелей переключатель этапов (31.12.2026):
+   у неё обычная шкала с кнопкой «Запустить»; панель на экране определяет, какая из двух шкал стоит под схемой */
+timeStrip = (function (sw) {
+  return function (K, o) {
+    const conf = TLSW[K];
+    if (!conf || typeof conf !== 'object' || !Object.values(conf).includes('move')) return sw(K, o);
+    const el = () => $('tl' + K), A = {};
+    A.sw = sw(K, o); const nSw = el(), mark = document.createComment('tl'); nSw.replaceWith(mark);
+    A.mv = timeStrip0(K, Object.assign({}, o, { steps: false, render(T) { o.render(T); $('sc' + K).classList.toggle('swmid', T > 1e-6 && T < A.mv.end - 1e-6); } }));   /* пока процесс идёт, показания отмечены как итоговые */
+    const nMv = el(); nMv.remove(); mark.replaceWith(nSw);
+    let a = A.sw;
+    const px = {
+      get T() { return a.T; }, get playing() { return a.playing; }, get end() { return a.end; }, get move() { return a === A.mv; },
+      pick(keys) { const b = conf[keys[0]] === 'move' ? A.mv : A.sw; if (b === a) return; a.halt(); el().replaceWith(b === A.mv ? nMv : nSw); a = b; $('sc' + K).classList.remove('swmid'); },
+      config(...x) { px.pick(x[0]); return a.config(...x); },
+      seek: T => a.seek(T), redraw: () => a.redraw(), play: (f, u) => a.play(f, u), pause: () => a.pause(), halt: () => a.halt(), tick: dt => a.tick(dt),
+      plan: () => a.plan ? a.plan() : null,
+    };
+    TLS[K] = px;
+    return px;
+  };
 })(timeStrip);
 
 /* телефон и планшет: кнопки ниже схемы, поэтому при запуске схема возвращается на экран, а увеличенная рамка — к месту событий;
@@ -1548,7 +1571,7 @@ function predictHold(K){ const sc = $('sc' + K); if (!sc) return; sc.classList.a
   /* рецензия v1.4, п. 8: кнопки этапов без исхода в доступном имени, пока прогноз не сделан */
   sc.querySelectorAll('.tlc').forEach(b => { if (!b.dataset.al) b.dataset.al = b.getAttribute('aria-label') || ''; b.setAttribute('aria-label', (b.dataset.al.split(':')[0] || '').trim());
     if (b.disabled) { b.dataset.no = '1'; b.disabled = false; } });   /* семинар 8, v1.2 (рецензия И-15): до запуска кружки одинаковы — недоступные не выдают место остановки */
-  const c = $('capbox' + K), r = $('reads' + K); if (c) c.dataset.predict = t(TLSW[K] ? 'predict_note_sw' : 'predict_note'); if (r) r.dataset.predict = t(TLSW[K] ? 'predict_reads_sw' : 'predict_reads'); }
+  const c = $('capbox' + K), r = $('reads' + K); const sw = TLSW[K] && !(TLS[K] && TLS[K].move); if (c) c.dataset.predict = t(sw ? 'predict_note_sw' : 'predict_note'); if (r) r.dataset.predict = t(sw ? 'predict_reads_sw' : 'predict_reads'); }
 function predictDone(K, T){ if (T > 1e-6) { const sc = $('sc' + K); if (sc && sc.classList.contains('predict')) { sc.classList.remove('predict');
   sc.querySelectorAll('.tlc').forEach(b => { if (b.dataset.al != null) { b.setAttribute('aria-label', b.dataset.al); delete b.dataset.al; } if (b.dataset.no) { b.disabled = true; delete b.dataset.no; } }); } } }
 
@@ -1864,19 +1887,21 @@ function ocAnim(K, cfg){
     const o = cfg.cur(); if (!P) P = cfg.plan(o);
     if (!P || T >= P.stop - 1e-9) return cfg.draw(o);
     if (T <= 1e-9) return cfg.draw(P.init);
+    if (P.run) return cfg.draw(P.run(T));   /* непрерывное движение: кадр рисует та же функция, что статичную схему */
     const i = Math.min(P.st.length - 1, Math.max(0, Math.ceil(T) - 1)), u = T - i, prev = i ? P.st[i - 1] : P.init;
     return cfg.draw(u < .5 ? prev : P.st[i]);
   };
   const tl = timeStrip(K, { note: 'tl_note', steps: true, render(T){ const e = $('svg' + K); if (e) e.innerHTML = defs(K) + frameAt(T); predictDone(K, T); }, onEnd: view.back });
-  const el = $('tl' + K);
   return { tl, frameAt, get plan(){ return P; },
     sync(){
       const o = cfg.cur(); P = cfg.masked() ? null : cfg.plan(o);
+      if (P && tl.pick) tl.pick(P.keys);
+      const el = $('tl' + K);
       el.hidden = !P;
       if (!P) { $('sc' + K).classList.remove('predict'); armed = hold = false; sig = null; $('svg' + K).innerHTML = defs(K) + (cfg.masked() ? cfg.maskDraw() : cfg.draw(o)); return; }
       el.querySelector('.tlnote').textContent = t(P.note || 'tl_note');
       const s = JSON.stringify([P.keys, P.stop, P.stopKey, P.stepKey]);
-      if (s !== sig) { sig = s; tl.config(P.keys, P.stop, P.stopKey, { speed: 1.4, stepKey: P.stepKey || 'tl_step' }); if (!armed && !hold) tl.seek(tl.end); }
+      if (s !== sig) { sig = s; tl.config(P.keys, P.stop, P.stopKey, { speed: P.speed || 1.4, stepKey: P.stepKey || 'tl_step' }); if (!armed && !hold) tl.seek(tl.end); }
       if (armed) { armed = false; hold = false; tl.play(true); view.reveal(183); }
       else if (hold) { hold = false; tl.seek(0); predictHold(K); }
       else if (!tl.playing) tl.redraw();
@@ -2310,12 +2335,12 @@ const thru=(x,Y,d,a,l,c,w,k)=>d>0?ar(x,Y-a-l,x,Y-a,c,w,'',k)+ar(x,Y+a,x,Y+a+l,c,
 const T3=(()=>{
 /* счёт перенесённых ионов: одна точка — один ион или одна молекула АТФ */
 const cnt=(y,l,n,m,c,v)=>T(14,y,l,{a:'start',s:13.2,w:700})+[...Array(m)].map((_,j)=>dot(124+j*6.9,y-4.5,3,j<n?c:'#fff',`stroke="${j<n?'#fff':'#C3CDD7'}" stroke-width=".7"`)).join('')+T(352,y,v,{a:'end',s:14,w:700});
-const drawA=o=>{const[last,full]=OC.s3_cycle(o.atp,o.na,o.k),g=o.stg==null?last:o.stg,w=W(),end=o.stg==null,hold=end&&!full&&!w,no={atp:!o.atp,k:!o.k,na:!o.na},tt=g<=0?0:CYE[g-1]-(g===6?0:1e-3),p=pump(tt,{atp:o.atp,k:o.k,na:o.na}),mis=no.na?'na':no.atp?'atp':no.k?'k':'',st={na:0,atp:1,k:3}[mis]??6;
+const drawA=o=>{const[last,full]=OC.s3_cycle(o.atp,o.na,o.k),g=o.stg==null?last:o.stg,w=W(),end=o.stg==null,hold=end&&!full&&!w,no={atp:!o.atp,k:!o.k,na:!o.na},tt=g<=0?0:o.run!=null?L(CYE[g-2]||0,CYE[g-1]-(g===6?0:1e-3),cl(o.run-g+1)):CYE[g-1]-(g===6?0:1e-3),nr=(A)=>A.filter(a=>tt>=a).length,p=pump(tt,{atp:o.atp,k:o.k,na:o.na}),mis=no.na?'na':no.atp?'atp':no.k?'k':'',st={na:0,atp:1,k:3}[mis]??6;
 let s=tl2(t('s1_t3_pA'),hold?'Цикл остановлен':g<=0?'До начала цикла':`${g}. ${PH[g-1][1]}`)+p.s+(no.atp?T(262,266,'АТФ нет',{s:13.2,w:700,c:'#A8322A'}):'')+(no.k?T(112,130,'K⁺ нет',{s:13.2,w:700,c:'#A8322A'}):'')+(no.na?T(150,262,'Na⁺ нет',{s:13.2,w:700,c:'#A8322A'}):'');
-s+=path('M48 341H318','#C7D3DE',3);for(let j=0;j<6;j++){const x=48+j*54,on=j<g,off=!w&&j>=st;s+=dot(x,341,11,off?'#fff':on?(j===g-1&&!hold?C:B):'#DCE6EE',off?'stroke="#C0392B" stroke-width="1.6" stroke-dasharray="3 3"':'stroke="#fff" stroke-width="1.6"')+T(x,345.6,j+1,{s:13,w:700,c:off?'#A8322A':on?'#fff':MUT})}
+s+=path('M48 341H318','#C7D3DE',3);for(let j=0;j<6;j++){const x=48+j*54,on=j<g,off=hold&&j>=st;s+=dot(x,341,11,off?'#fff':on?(j===g-1&&!hold?C:B):'#DCE6EE',off?'stroke="#C0392B" stroke-width="1.6" stroke-dasharray="3 3"':'stroke="#fff" stroke-width="1.6"')+T(x,345.6,j+1,{s:13,w:700,c:off?'#A8322A':on?'#fff':MUT})}
 s+=hold?ft(375,...CYM[mis]):g<=0?ft(375,'Насос открыт в цитоплазму',''):ft(375,PH[g-1][2],PH[g-1][3]);
 const c=OC.s3_counts(o.n),ok=full&&end&&!w,z=(l,k,cc,y,now)=>cnt(y,l,ok?k:w?0:now,w?0:ok?k:k/o.n,cc,ok?k:w?'…':now);
-return fr(488,s+path('M14 405H352','#DCE4EC',1.2)+G('pump',z('Na⁺ наружу',c.Na_out,NA,424,g>=3?3:0)+z('K⁺ внутрь',c.K_in,K,442,g>=6?2:0)+z('расход АТФ',c.ATP,GO,460,g>=2?1:0)+(ok||w?T(14,478,`за ${o.n} ${o.n===1?'цикл':'циклов'} вынесено зарядов`,{a:'start',s:13.2,w:700})+T(352,478,ok?'+'+c.charge_out:'…',{a:'end',s:14,w:700}):T(14,478,'цикл не завершён',{a:'start',s:13.2,c:MUT}))))};
+return fr(488,s+path('M14 405H352','#DCE4EC',1.2)+G('pump',z('Na⁺ наружу',c.Na_out,NA,424,nr([.452,.477,.502]))+z('K⁺ внутрь',c.K_in,K,442,nr([.918,.948]))+z('расход АТФ',c.ATP,GO,460,nr([.28]))+(ok||w?T(14,478,`за ${o.n} ${o.n===1?'цикл':'циклов'} вынесено зарядов`,{a:'start',s:13.2,w:700})+T(352,478,ok?'+'+c.charge_out:'…',{a:'end',s:14,w:700}):T(14,478,'цикл не завершён',{a:'start',s:13.2,c:MUT}))))};
 /* ---------- сопряжённый перенос; X — ромб, глюкоза — шестиугольник ---------- */
 const NAQ={full:[8,2],reduced:[6,4],none:[5,5]},NO2=[[108,76],[136,104],[262,78],[330,76],[296,104],[344,108],[98,112],[272,122]],NI=[[108,214],[318,246],[140,246],[262,212],[338,214]];
 const drawB=o=>{const Y=152,X=196,w=W(),sy=o.kind==='sym',ic=o.rev?pt.gl:pt.x,[no,ni]=NAQ[o.grad],g=o.stg==null?3:o.stg,fl=o.flux>0&&!o.rev,op2=o.rev?0:o.car?(sy?[1,0,-1]:[1,-1,1])[g-1]:0;
@@ -2638,9 +2663,9 @@ return{T1,T2,T3,T4,A1,A2,A3,A4,INTD,LEG}})();
         /* анимация В1 «Цикл насоса»: шесть этапов; без детали — остановка после этапа N (s1_t3_a_stop_N) */
         plan: o => { const [last, full] = OC.s3_cycle(o.atp, o.na, o.k); if (!last) return null;
           return { init: Object.assign({}, o, { stg: 0 }), keys: [1, 2, 3, 4, 5, 6].map(i => 's1_t3_a_st' + i), stop: last, stopKey: full ? null : 's1_t3_a_stop_' + last,
-            st: [1, 2, 3, 4, 5, 6].map(i => Object.assign({}, o, { stg: i })), note: 's1_t3_a_nonote' }; },
-        reads: o => { const [last, full] = OC.s3_cycle(o.atp, o.na, o.k), c = OC.s3_counts(o.n);
-          return full ? [[t('s1_t3_rd_cycle'), t('s1_t3_rd_full'), true], [t('s1_t3_cnt_na'), String(c.Na_out), true], [t('s1_t3_cnt_k'), String(c.K_in), true], [t('s1_t3_cnt_atp'), String(c.ATP), true], [t('s1_t3_cnt_q'), String(c.charge_out), true]]
+            st: [1, 2, 3, 4, 5, 6].map(i => Object.assign({}, o, { stg: i })), run: T => Object.assign({}, o, { stg: Math.max(1, Math.ceil(T - 1e-9)), run: T }), speed: 2, note: 's1_t3_a_nonote' }; },
+        reads: o => { const [last, full] = OC.s3_cycle(o.atp, o.na, o.k), c = OC.s3_counts(o.n), v = x => S1F.waiting() ? '…' : String(x);
+          return full ? [[t('s1_t3_rd_cycle'), t('s1_t3_rd_full'), true], [t('s1_t3_cnt_na'), v(c.Na_out), true], [t('s1_t3_cnt_k'), v(c.K_in), true], [t('s1_t3_cnt_atp'), v(c.ATP), true], [t('s1_t3_cnt_q'), v(c.charge_out), true]]
             : [[t('s1_t3_rd_cycle'), t('s1_t3_rd_last', { n: last }), false]]; },
         cap: o => { const [last, full] = OC.s3_cycle(o.atp, o.na, o.k); return full ? 's1_t3_cap_a_full' : 's1_t3_a_stop_' + last; } },
       B: { ctrl: () => segHTML('t3_kind', 's1_t3_b_kind', [['sym', 's1_t3_b_kind_sym'], ['anti', 's1_t3_b_kind_anti']], 'sym') +
