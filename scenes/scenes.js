@@ -11,8 +11,8 @@
   var av1 = (function () { var v = document.createElement('video'); return v.canPlayType && v.canPlayType('video/mp4; codecs="av01.0.05M.10"') === 'probably' && !/iPhone|iPad/.test(navigator.userAgent); })();
   function U(p) { return (window.SCENES_FILES || {})[p.split('/').pop()] || p; }   // автономный предпросмотр подставляет вложенные файлы
   function draw(s) {
-    var v = s.v, want = s.see && !paused && !document.hidden;
-    if (!want) { if (v) v.pause(); if (paused && v) v.classList.remove('on'); return; }
+    var v = s.v, sal = root.getAttribute('data-wt-event') === 'salute', want = s.see && !paused && !document.hidden && !sal;
+    if (!want) { if (v) v.pause(); if ((paused || sal) && v) v.classList.remove('on'); return; }
     var src = U(s.base + (dark() ? '-d' : '-l') + (av1 ? '.av1.mp4' : s.pic.offsetWidth < 480 ? '-s.mp4' : '.mp4'));
     if (!v) {
       v = s.v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); v.disablePictureInPicture = true;
@@ -41,6 +41,6 @@
   else S.forEach(function (el) { el._s.see = true; });
   document.addEventListener('visibilitychange', all); mqD.addEventListener && mqD.addEventListener('change', all);
   mqR.addEventListener && mqR.addEventListener('change', function () { if (mem === null) { paused = mqR.matches || save; all(); } });
-  new MutationObserver(all).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(all).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-wt-event'] });
   all();
 })();
