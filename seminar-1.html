@@ -1333,7 +1333,7 @@ function timeStrip(K, o) {
       b.classList.toggle('done', T >= k + 1 - 1e-6); b.classList.toggle('cur', k === Math.min(i, stop - 1) && !(done && blocked));
       b.setAttribute('aria-current', String(k === i));
       b.classList.toggle('halt', !!st.halt && done && k === n - 1); });   /* остановка после всех этапов отмечена на кружке (семинар 7, И-03) */
-    const s = done && blocked ? t(st.stopKey) : `${lab(Math.min(i + 1, stop))}. ${t(st.keys[Math.min(i, stop - 1)])}`;
+    const s = done && blocked ? t(st.stopKey) : (n > 1 ? lab(Math.min(i + 1, stop)) + '. ' : '') + t(st.keys[Math.min(i, stop - 1)]);
     if (s !== st.text) { st.text = s; txt.textContent = s; txt.classList.toggle('stopped', done && blocked); }
     /* v1.2 (Code, рецензия интерактива И-01): этап i занимает (i−1, i]; кнопки этапов и «Шаг ▶» ставят шкалу ровно на T = i,
        а ветви кадров записаны как «T < i» — без поправки при T = i рисовалось начало следующего этапа. Конечный кадр (T = stop) не трогается. */
@@ -1347,6 +1347,7 @@ function timeStrip(K, o) {
       st.stepKey = opt.stepKey || 'tl_step'; st.off = opt.off || 0;
       const n = keys.length, lab = j => t(st.stepKey, { i: j, n, k: j - st.off, m: n - st.off });
       chips.innerHTML = keys.map((k, i) => `<button type="button" class="tlc${i >= stop ? ' no' : ''}"${i >= stop ? ' disabled' : ''} aria-label="${lab(i + 1)}: ${t(k)}">${i + 1 - st.off}</button>`).join('');
+      chips.hidden = n < 2;
       chips.querySelectorAll('button').forEach((b, i) => b.onclick = () => { st.on = false; api.seek(i + 1); });
     },
     seek(T) { st.until = null; st.T = Math.max(0, Math.min(st.stop, T)); paint(); },
@@ -1393,7 +1394,7 @@ function timeStrip(K, o) {
   });
   return api;
 }
-const TLSW = {"1b": "steps", "2b": {"*": "steps", "s1_tl2a_1": "all", "zones": {"s1_tl2a_1": [[6, 58, 360, 270]], "s1_tl2a_2": [[7, 310, 109, 418]], "s1_tl2a_3": [[120, 310, 226, 418]], "s1_tl2a_4": [[237, 310, 361, 418], [156, 112, 210, 180]], "s1_tl2a_4u": [[237, 310, 361, 418]], "s1_tl2a_4e": [[237, 310, 361, 418], [156, 112, 210, 180]], "s1_tl2a_2e": [[7, 310, 109, 418]], "s1_tl2a_3e": [[120, 310, 226, 418]], "s1_tl2a_4c": [[237, 310, 361, 418]]}}, "3b": {"*": "steps", "s1_t3_a_st1": "move", "s1_tl3c_1": "all", "zones": {"s1_tl3c_1": [[4, 39, 362, 303]], "s1_tl3c_2": [[4, 315, 362, 579]]}}, "4b": {"*": "all", "zones": {"s1_tl4a1_3": [[6, 417, 114, 489]], "s1_tl4a2_6": [[126, 172, 203, 220]], "s1_tl4b_1": ["[data-g=\"ach\"],[data-g=\"nicotinic\"],[data-g=\"muscarinic\"]"], "s1_tl4b_3": ["[data-g=\"muscarinic\"],[data-g=\"gprot\"],[data-g=\"kch\"]", "[data-g=\"hyperpol\"]"], "s1_tl4b_3s": ["[data-g=\"muscarinic\"],[data-g=\"gprot\"],[data-g=\"kch\"]", "[data-g=\"hyperpol\"]"]}, "hold": [2]}, "1a": {"*": "all", "zones": {"s1_tl_a1_1": [[6, 100, 176, 164], [190, 100, 360, 164], [8, 302, 174, 338], [193, 302, 359, 338]], "s1_tl_a1_2": [[6, 182, 176, 216], [190, 182, 360, 216], [8, 344, 174, 395], [193, 344, 359, 395]]}, "nonote": 1}, "2a": {"*": "all", "zones": {"s1_tl_a2_0": [[6, 270, 360, 295]], "s1_tl_a2_w0": [[6, 58, 360, 274]], "s1_tl_a2_1": ["[data-g=\"uni\"],[data-g=\"net\"],[data-g=\"water\"]"]}, "nonote": 1}, "3a": {"*": "steps", "s1_tl3a_run": "one"}, "4a": {"*": "steps"}};
+const TLSW = {"1b": {"*": "steps", "s1_tl1a_1": "move", "s1_tl1a_1m": "move"}, "2b": {"*": "steps", "s1_tl2b_1": "move", "s1_tl2a_1": "all", "zones": {"s1_tl2a_1": [[6, 58, 360, 270]], "s1_tl2a_2": [[7, 310, 109, 418]], "s1_tl2a_3": [[120, 310, 226, 418]], "s1_tl2a_4": [[237, 310, 361, 418], [156, 112, 210, 180]], "s1_tl2a_4u": [[237, 310, 361, 418]], "s1_tl2a_4e": [[237, 310, 361, 418], [156, 112, 210, 180]], "s1_tl2a_2e": [[7, 310, 109, 418]], "s1_tl2a_3e": [[120, 310, 226, 418]], "s1_tl2a_4c": [[237, 310, 361, 418]]}}, "3b": {"*": "steps", "s1_t3_a_st1": "move", "s1_tl3b_1": "move", "s1_tl3b_a1": "move", "s1_tl3c_1": "all", "zones": {"s1_tl3c_1": [[4, 39, 362, 303]], "s1_tl3c_2": [[4, 315, 362, 579]]}}, "4b": {"*": "all", "zones": {"s1_tl4a1_3": [[6, 417, 114, 489]], "s1_tl4a2_6": [[126, 172, 203, 220]], "s1_tl4b_1": ["[data-g=\"ach\"],[data-g=\"nicotinic\"],[data-g=\"muscarinic\"]"], "s1_tl4b_3": ["[data-g=\"muscarinic\"],[data-g=\"gprot\"],[data-g=\"kch\"]", "[data-g=\"hyperpol\"]"], "s1_tl4b_3s": ["[data-g=\"muscarinic\"],[data-g=\"gprot\"],[data-g=\"kch\"]", "[data-g=\"hyperpol\"]"]}, "hold": [2]}, "1a": {"*": "all", "zones": {"s1_tl_a1_1": [[6, 100, 176, 164], [190, 100, 360, 164], [8, 302, 174, 338], [193, 302, 359, 338]], "s1_tl_a1_2": [[6, 182, 176, 216], [190, 182, 360, 216], [8, 344, 174, 395], [193, 344, 359, 395]]}, "nonote": 1}, "2a": {"*": "all", "zones": {"s1_tl_a2_0": [[6, 270, 360, 295]], "s1_tl_a2_w0": [[6, 58, 360, 274]], "s1_tl_a2_1": ["[data-g=\"uni\"],[data-g=\"net\"],[data-g=\"water\"]"]}, "nonote": 1}, "3a": {"*": "steps", "s1_tl3a_run": "one", "s1_tl3a_stop": "move"}, "4a": {"*": "steps", "s1_tl4a_lig": "move"}};
 /* =====================================================================
    Переключатели вместо запуска (25.12.2026, решение автора: «Да, собери»).
    Там, где под схемой нет движения, шкала этапов работает как переключатель:
@@ -1527,7 +1528,7 @@ timeStrip = (function (sw) {
     let a = A.sw;
     const px = {
       get T() { return a.T; }, get playing() { return a.playing; }, get end() { return a.end; }, get move() { return a === A.mv; },
-      pick(keys) { const b = conf[keys[0]] === 'move' ? A.mv : A.sw; if (b === a) return; a.halt(); el().replaceWith(b === A.mv ? nMv : nSw); a = b; $('sc' + K).classList.remove('swmid'); },
+      pick(keys, run) { if (run !== undefined) px.run = run; const b = px.run && conf[keys[0]] === 'move' ? A.mv : A.sw; if (b === a) return; a.halt(); el().replaceWith(b === A.mv ? nMv : nSw); a = b; $('sc' + K).classList.remove('swmid'); },
       config(...x) { px.pick(x[0]); return a.config(...x); },
       seek: T => a.seek(T), redraw: () => a.redraw(), play: (f, u) => a.play(f, u), pause: () => a.pause(), halt: () => a.halt(), tick: dt => a.tick(dt),
       plan: () => a.plan ? a.plan() : null,
@@ -1895,7 +1896,7 @@ function ocAnim(K, cfg){
   return { tl, frameAt, get plan(){ return P; },
     sync(){
       const o = cfg.cur(); P = cfg.masked() ? null : cfg.plan(o);
-      if (P && tl.pick) tl.pick(P.keys);
+      if (P && tl.pick) tl.pick(P.keys, !!P.run);
       const el = $('tl' + K);
       el.hidden = !P;
       if (!P) { $('sc' + K).classList.remove('predict'); armed = hold = false; sig = null; $('svg' + K).innerHTML = defs(K) + (cfg.masked() ? cfg.maskDraw() : cfg.draw(o)); return; }
@@ -2176,13 +2177,17 @@ const wt=(x,y)=>G('water',h2o(x,y,x*.7+y*.3,.62));
 /* n точек, равномерно распределённых в прямоугольнике вне запретной зоны; r — радиусы значков */
 const PTS={};const spread=(key,n,x0,x1,y0,y1,ex,seed)=>{if(PTS[key])return PTS[key];const r=rng(seed),P=[];for(let i=0;i<n;i++){let b=null,bd=-1;for(let k=0;k<260;k++){const p=[x0+r()*(x1-x0),y0+r()*(y1-y0)];if(ex(p))continue;const e=Math.min(p[0]-x0,x1-p[0],p[1]-y0,y1-p[1])+9,d=Math.min(e*1.6,...P.map(q=>Math.hypot(q[0]-p[0],q[1]-p[1])));if(d>bd){bd=d;b=p}}P.push(b)}return PTS[key]=P};
 
+/* время модели при движении: этап i ведёт от ts[i−1] к ts[i] */
+const tmAt=(ts,T)=>{const j=Math.min(ts.length,Math.max(1,Math.ceil(T-1e-9)))-1;return L(j?ts[j-1]:0,ts[j],cl(T-j))};
 /* ================= вкладка 1 ================= */
 const T1=(()=>{
 const look=(tails,ch,temp)=>({st:OC.s1_state(tails,ch,temp),un:tails==='unsat',ch});
 /* значок: какая часть молекулы оставлена */
 const kit=p=>`<g transform="translate(300 20) rotate(-90) scale(.8)">`+(p==='head'?'':G('tail',path('M-5 6q-3 9 0 19t-1 17M5 6q3 9 0 19t2 17','#DDB65A',3.4)))+(p==='tail'?`<circle r="8" fill="none" stroke="#9AA8B5" stroke-width="1.8" stroke-dasharray="3 3"/>`:G('head',dot(0,0,8.4,HD)))+'</g>';
+const TA={both:[.1,.255,.46,1],tail:[.12,.5]};
 const drawA=o=>{const g=o.stg==null?9:o.stg;let s;
-if(o.part==='both')s=lip([0,0,.255,.46][g]??1,0).replace(g===2?'>Фосфолипиды в воде<':'~','>Хвосты собираются вместе<');else if(o.part==='head')s=lip(.5,2);else s=lip(g===1?0:.5,1);s=ttA(s,t('s1_t1_pA'),o.part==='both'?352:280);
+if(o.run!=null){const A=TA[o.part],j=Math.min(A.length,Math.max(1,Math.ceil(o.run-1e-9)))-1,q=L(j?A[j-1]:0,A[j],cl(o.run-j));s=lip(q,o.part==='both'?0:1);if(j&&q<.36)s=s.replace('>Фосфолипиды в воде<','>Хвосты собираются вместе<')}
+else if(o.part==='both')s=lip([0,0,.255,.46][g]??1,0).replace(g===2?'>Фосфолипиды в воде<':'~','>Хвосты собираются вместе<');else if(o.part==='head')s=lip(.5,2);else s=lip(g===1?0:.5,1);s=ttA(s,t('s1_t1_pA'),o.part==='both'?352:280);
 return o.part==='both'?s:s.replace(/<!--vb \d+-->/,'<!--vb 408-->').replace(/height="370"/,'height="406"')+kit(o.part)+path('M14 367H352','#DCE4EC',1.2)+para(183,383,t('s1_t1_a_note'),50,{s:12.6,c:MUT,h:16})};
 /* панель Б: число мест в слое — по плотности упаковки; подвижность — длина двойной стрелки у отмеченного липида */
 const NL={gel:20,lo:19,ld:14},bigq=(L,k=1)=>({n:Math.round((L.st==='ld'?(L.ch?16:L.un?14:15):NL[L.st])*k),half:[58,60,52][['gel','lo','ld'].indexOf(L.st)],r:L.st==='ld'?7.6:7,tw:2.7,g:3.4,st:L.st,un:L.un,ch:L.ch?Math.round(5*k):0,seed:9});
@@ -2253,7 +2258,7 @@ return{look,draw,mask}})();
 
 /* ================= вкладка 2 ================= */
 /* осмолиты внутри клетки равномерно, вокруг подписи «цитоплазма» */
-const cin=(X,Yc,R,n)=>G('osm',spread('c'+n,n,-1,1,-1,1,p=>Math.hypot(...p)>.9||Math.abs(p[1])<.2&&Math.abs(p[0])<.74,23).map(p=>sq(X+p[0]*R,Yc+p[1]*R,6.6)).join(''))+G('cyto',T(X,Yc+4.5,t('lbl_cytosol'),{s:12.8,w:700,c:'#86662A'}));
+const cin=(X,Yc,R,n,wq)=>G('osm',spread('c'+n,n,-1,1,-1,1,p=>Math.hypot(...p)>.9||Math.abs(p[1])<.2&&Math.abs(p[0])<.74,23).map((p,j)=>sq(...(wq?wq(X+p[0]*R,Yc+p[1]*R,j+40):[X+p[0]*R,Yc+p[1]*R]),6.6)).join(''))+G('cyto',T(X,Yc+4.5,t('lbl_cytosol'),{s:12.8,w:700,c:'#86662A'}));
 const T2=(()=>{
 const Y=146,ZI={Ca:2,Na:1,K:1,Cl:-1},PI={Ca:'ca',Na:'na',K:'k',Cl:'cl'},NM={Ca:'Ca²⁺',Na:'Na⁺',K:'K⁺',Cl:'Cl⁻',Y:'Y⁺'};
 const vmSign=o=>{if(o.pot==='neg'||o.pot==='pos')return o.pot;if(o.pot==='eqm'){const e=o.r[1];if(!e)return'zero';return(ZI[o.ion]>0)===(e==='in')?'neg':'pos'}return'zero'};
@@ -2280,19 +2285,21 @@ const sols={};const sol=(ton,X,Yc,x0,x1,y0,y1,a,M,mi)=>{const k=[ton,X,a].join()
 const os2=(x,y)=>sq(x,y,6.6);
 /* клетка: R — радиус внутреннего пространства, n — число осмолитов внутри (не меняется) */
 const cel=(X,Yc,R,aqp,n,o={})=>{let z=G('cell',cell(X,Yc,R,{r:o.r||2.5,h:o.h||15,N:o.N||[72,88],w:1.2,G:aqp?AG:[],gw:o.gw||12,ga:o.ga||.3}));if(aqp)z+=G('aqp',AG.map(a=>`<g transform="translate(${f(X+(R+(o.h||15)/2+2.5)*Math.cos(a))} ${f(Yc+(R+(o.h||15)/2+2.5)*Math.sin(a))}) rotate(${f(a*57.296+90)})">${aq(0,0,0,o.k||.72)}</g>`).join(''));
-return z+(o.lab?cin(X,Yc,R,n):G('osm',[...Array(n)].map((_,i)=>{const d=(R-8)*Math.sqrt((i+.5)/n),a=i*2.39996+.4;return os2(X+d*Math.cos(a),Yc+d*Math.sin(a))}).join('')))};
+return z+(o.lab?cin(X,Yc,R,n,o.wq):G('osm',[...Array(n)].map((_,i)=>{const d=(R-8)*Math.sqrt((i+.5)/n),a=i*2.39996+.4;return os2(X+d*Math.cos(a),Yc+d*Math.sin(a))}).join('')))};
 /* стрелки потока воды: через бислой — тонкие, через аквапорины — толстые */
 const flow=(X,Yc,R,d,A,w,h=15)=>d==='none'?'':G('osmosis',A.map(a=>{const c=Math.cos(a),n=Math.sin(a),p=R+h+31,q=R-13,z=d==='in'?[p,q]:[q,p];return ar(X+c*z[0],Yc+n*z[0],X+c*z[1],Yc+n*z[1],'#2A7DB5',w,'',w>3?1:.8)}).join(''));
-const plot=(y,ton,A,H=96,dt=10)=>{const x0=26,x1=346,X=a=>x0+a/30*(x1-x0),vy=v=>y+H/2-(v-1)*(H*1.9);let s=T(14,y-dt,t('s1_t2_b_plot'),{a:'start',s:13.4,w:700})+path(`M${x0} ${y}V${y+H}H${x1+4}`,'#8FA3B5',1.4)+path(`M${x0} ${vy(1)}H${x1}`,'#8A97A3',1.2,'stroke-dasharray="4 4"');
-A.forEach(([aqp,c,on])=>{s+=path('M'+[...Array(121)].map((_,i)=>f(X(i/4))+' '+f(vy(OC.s2_volume(i/4,ton,aqp)))).join('L'),c,on?3.4:1.8,on?'':'opacity=".45"')});return G('osmosis',s+T(350,y+H+16,t('s1_t2_b_time'),{a:'end',s:12.8,c:MUT}))};
-const drawB=o=>{const st=o.stg==null?9:o.stg,w=W();if(o.two)return two(o,w);const wd=OC.s2_water(o.ton,o.aqp),V=st>=4&&!w?OC.s2_volume(30,o.ton,o.aqp):1,X=183,Yc=170,R0=66,R=R0*Math.sqrt(V);
-let s=tl(t('s1_t2_pB'))+fld(306,306,()=>{let z='';const P=sol(o.ton,X,Yc,14,352,64,284,590,118);if(o.nacl)P.forEach(([x,y],j)=>{z+=`<g transform="translate(${f(x)} ${f(y)}) scale(.72)">${j%2?pt.cl(0,0):pt.na(0,0)}</g>`});else z+=G('osm',P.map(p=>os2(...p)).join(''));
-z+=cel(X,Yc,R,o.aqp,24,{lab:1});if(V!==1)z+=`<circle cx="${X}" cy="${Yc}" r="${f(R0+20)}" fill="none" stroke="#14212E" stroke-width="1.7" stroke-dasharray="5 5"/>`+T(183,302,'пунктир — исходный размер клетки',{s:12.8,w:700,c:'#33485B'});
-if(!w&&st>=2)z+=op(st>=4?.42:1,flow(X,Yc,R,wd[0],ANG,2)+(o.aqp&&st>=3?flow(X,Yc,R,wd[0],AG,4.4):''));
+const plot=(y,ton,A,H=96,dt=10,tm=30)=>{const x0=26,x1=346,X=a=>x0+a/30*(x1-x0),vy=v=>y+H/2-(v-1)*(H*1.9);let s=T(14,y-dt,t('s1_t2_b_plot'),{a:'start',s:13.4,w:700})+path(`M${x0} ${y}V${y+H}H${x1+4}`,'#8FA3B5',1.4)+path(`M${x0} ${vy(1)}H${x1}`,'#8A97A3',1.2,'stroke-dasharray="4 4"');
+A.forEach(([aqp,c,on])=>{s+=path('M'+[...Array(Math.max(2,Math.round(tm*4)+1))].map((_,i)=>f(X(i/4))+' '+f(vy(OC.s2_volume(i/4,ton,aqp)))).join('L'),c,on?3.4:1.8,on?'':'opacity=".45"');if(tm<30&&on)s+=dot(X(tm),vy(OC.s2_volume(tm,ton,aqp)),4.4,c,'stroke="#fff" stroke-width="1.2"')});return G('osmosis',s+T(350,y+H+16,t('s1_t2_b_time'),{a:'end',s:12.8,c:MUT}))};
+const drawB=o=>{const st=o.stg==null?9:o.stg,w=W();if(o.two)return two(o,w);const wd=OC.s2_water(o.ton,o.aqp),u=o.u==null?1:o.u,tm=st===4?30*u:30,V=st>=4&&!w?OC.s2_volume(tm,o.ton,o.aqp):1,f2=st===2?S(u,0,.5):1,f3=st===3?S(u,0,.5):1,kf=st===4&&V!==1?cl((OC.s2_volume(30,o.ton,o.aqp)-V)/(OC.s2_volume(30,o.ton,o.aqp)-1)):st>=4&&u<1?1:st>=4?0:1,f4=.42+.58*(st>=4&&o.u==null?0:kf),wb=o.run==null?0:1.7*Math.min(1,3*o.run,3*(o.end-o.run)),wq=(x,y,j)=>[x+wb*Math.sin((o.run||0)*8+j*1.9),y+wb*Math.cos((o.run||0)*7+j*2.7)],X=183,Yc=170,R0=66,R=R0*Math.sqrt(V);
+let s=tl(t('s1_t2_pB'))+fld(306,306,()=>{let z='';const P=sol(o.ton,X,Yc,14,352,64,284,590,118);if(o.nacl)P.forEach(([x,y],j)=>{z+=`<g transform="translate(${f(x)} ${f(y)}) scale(.72)">${j%2?pt.cl(0,0):pt.na(0,0)}</g>`});else z+=G('osm',P.map((p,j)=>os2(...wq(...p,j))).join(''));
+z+=cel(X,Yc,R,o.aqp,24,{lab:1,wq});if(V!==1||st===4)z+=`<circle cx="${X}" cy="${Yc}" r="${f(R0+20)}" fill="none" stroke="#14212E" stroke-width="1.7" stroke-dasharray="5 5"/>`+T(183,302,'пунктир — исходный размер клетки',{s:12.8,w:700,c:'#33485B'});
+if(!w&&st>=2)z+=op(f4*f2,flow(X,Yc,R,wd[0],ANG,2))+(o.aqp&&st>=3?op(f4*f3,flow(X,Yc,R,wd[0],AG,4.4)):'');
+/* молекулы воды идут вдоль стрелок; к концу, когда результирующего потока нет, их не видно */
+if(!w&&o.u!=null&&st>=2&&wd[0]!=='none')z+=G('water',(o.aqp&&st>=3?[[ANG,1,.8],[AG,2,1.9]]:[[ANG,1,.8]]).map(([A,n,v],b)=>A.map((a,j)=>[...Array(n)].map((_,i)=>{const h=(o.run*v+j*.37+i/n)%1,e=wd[0]==='in'?1-h:h,r=L(R-16,R+49,e);return op(Math.min(1,5*h,5*(1-h))*(b?f3:f2)*(st>=4?cl(kf*1.6)*(1-S(u,.9,1)):1),wt(X+r*Math.cos(a),Yc+r*Math.sin(a)))}).join('')).join('')).join(''));
 if(o.aqp&&(st>=3||o.nacl))z+=pt.hy(X+30,Yc-R-46);
 return z},t('lbl_out'),'');
 if(w)return fr(438,s+T(183,340,'перенос воды и объём клетки — '+AF(),{s:13.2,c:MUT})+T(183,364,'число точек на единицу площади — концентрация',{s:13.2,c:MUT}));
-s+=st>=4?plot(340,o.ton,o.aqp?[[false,C,0],[true,B,1]]:[[true,B,0],[false,C,1]],76)+(wd[0]==='none'?'':T(14,432,'в конце результирующего потока нет',{a:'start',s:12.8,c:MUT})):T(183,340,wd[0]==='none'?'концентрации равны: результирующего потока нет':st>=2?(wd[0]==='in'?'вода переходит в клетку':'вода выходит из клетки'):'концентрации по сторонам мембраны различаются',{s:13.6,w:700})+T(183,364,'число точек на единицу площади — концентрация',{s:13.2,c:MUT});return fr(438,s)};
+s+=st>=4?plot(340,o.ton,o.aqp?[[false,C,0],[true,B,1]]:[[true,B,0],[false,C,1]],76,10,tm)+(wd[0]==='none'||u<.97?'':T(14,432,'в конце результирующего потока нет',{a:'start',s:12.8,c:MUT})):T(183,340,wd[0]==='none'?'концентрации равны: результирующего потока нет':st>=2?(wd[0]==='in'?'вода переходит в клетку':'вода выходит из клетки'):'концентрации по сторонам мембраны различаются',{s:13.6,w:700})+T(183,364,'число точек на единицу площади — концентрация',{s:13.2,c:MUT});return fr(438,s)};
 const two=(o,w)=>{const V=w?1:OC.s2_volume(30,o.ton,true),d=OC.s2_water(o.ton,true)[0];let s=tl(t('s1_t2_pB'));[[0,false],[1,true]].forEach(([q,a])=>{const x0=q?186:1,X=x0+89.5,Yc=128,R=40*Math.sqrt(V),i='e'+(++U);s+=`<defs><clipPath id="${i}"><rect x="${x0}" y="34" width="179" height="206" rx="14"/></clipPath></defs><g clip-path="url(#${i})"><rect x="${x0}" y="34" width="180" height="207" fill="#E6F3FA"/>`+G('osm',sol(o.ton,X,Yc,x0+12,x0+168,48,216,560,84).filter(p=>p[1]>44).map(p=>os2(...p)).join(''))+cel(X,Yc,R,a,9,{h:13,N:[46,60],gw:10.5,k:.62,ga:.36})+(V!==1?`<circle cx="${X}" cy="${Yc}" r="58" fill="none" stroke="#fff" stroke-width="4"/><circle cx="${X}" cy="${Yc}" r="58" fill="none" stroke="#14212E" stroke-width="2" stroke-dasharray="4.4 4.4"/>`:'')+(w?'':flow(X,Yc,R,d,ANG.filter((_,j)=>j%2===0),1.7,13)+(a?flow(X,Yc,R,d,AG,4,13):''))+`</g>`+box(x0,34,179,206,14,'none',LN)+T(x0+90,231,t(a?'s1_t2_b_leg_aqp':'s1_t2_b_leg_noaqp'),{s:13.6,w:700})});
 return fr(426,s+(w?T(183,300,'скорость и конечный объём — '+AF(),{s:13.4,c:MUT}):T(183,258,'пунктир — исходный размер; объём '+(V>1?'+':'−')+Math.round(Math.abs(V-1)*100)+' %',{s:12.8,w:700,c:'#33485B'})+plot(310,o.ton,[[false,C,1],[true,B,1]],84,28)+T(56,314,'с аквапоринами',{a:'start',s:13,w:700,c:'#00557F'})+T(130,369,'без аквапоринов',{a:'start',s:13,w:700,c:RD})))};
 return{drawA,drawB,mask,vmSign}})();
@@ -2343,18 +2350,21 @@ const c=OC.s3_counts(o.n),ok=full&&end&&!w,z=(l,k,cc,y,now)=>cnt(y,l,ok?k:w?0:no
 return fr(488,s+path('M14 405H352','#DCE4EC',1.2)+G('pump',z('Na⁺ наружу',c.Na_out,NA,424,nr([.452,.477,.502]))+z('K⁺ внутрь',c.K_in,K,442,nr([.918,.948]))+z('расход АТФ',c.ATP,GO,460,nr([.28]))+(ok||w?T(14,478,`за ${o.n} ${o.n===1?'цикл':'циклов'} вынесено зарядов`,{a:'start',s:13.2,w:700})+T(352,478,ok?'+'+c.charge_out:'…',{a:'end',s:14,w:700}):T(14,478,'цикл не завершён',{a:'start',s:13.2,c:MUT}))))};
 /* ---------- сопряжённый перенос; X — ромб, глюкоза — шестиугольник ---------- */
 const NAQ={full:[8,2],reduced:[6,4],none:[5,5]},NO2=[[108,76],[136,104],[262,78],[330,76],[296,104],[344,108],[98,112],[272,122]],NI=[[108,214],[318,246],[140,246],[262,212],[338,214]];
-const drawB=o=>{const Y=152,X=196,w=W(),sy=o.kind==='sym',ic=o.rev?pt.gl:pt.x,[no,ni]=NAQ[o.grad],g=o.stg==null?3:o.stg,fl=o.flux>0&&!o.rev,op2=o.rev?0:o.car?(sy?[1,0,-1]:[1,-1,1])[g-1]:0;
+const drawB=o=>{const Y=152,X=196,w=W(),sy=o.kind==='sym',ic=o.rev?pt.gl:pt.x,[no,ni]=NAQ[o.grad],g=o.stg==null?3:o.stg,fl=o.flux>0&&!o.rev,r=o.run,mo=r!=null&&fl,op2=o.rev?0:!o.car?0:mo?(sy?(r<2?L(1,0,S(r,1.05,1.6)):L(0,-1,S(r,2,2.45))):r<2?L(1,-1,S(r,1,1.4)):L(-1,1,S(r,2,2.45))):(sy?[1,0,-1]:[1,-1,1])[g-1],wb=mo?2.2*Math.min(1,3*r,3*(3-r)):0,wq=(F,k)=>(q,j)=>F(q[0]+wb*Math.sin((r||0)*7+j*1.9+k),q[1]+wb*Math.cos((r||0)*6+j*2.7+k));
 const XO=sy?[[160,66],[232,66],[320,126]]:[[160,66],[232,66],[320,126],[118,130],[284,70],[72,68]],XI=sy?[[108,270],[82,244],[232,268],[150,276],[192,264],[286,244]]:[[108,270],[232,268],[286,244]],nx=o.x?1:0;
 let s=tl(t('s1_t3_pB'))+fld(Y,290,()=>{let z=G('pm',mem(Y,[[16,86],...(o.car?[[X-39,X+39]]:[])]))+G('pump',pmp(51,Y,-1,'#8FA6D8','#34497A',.9)+T(51,Y+56,'насос',{s:13,w:700,c:'#34497A'}));
-z+=NO2.slice(0,no).map(p=>pt.na(...p)).join('')+NI.slice(0,ni).map(p=>pt.na(...p)).join('');
-z+=(sy?(nx?XO:[]):XO).map(p=>ic(...p)).join('')+(sy?XI:nx?XI:[]).map(p=>ic(...p)).join('');
+z+=NO2.slice(0,no).map(wq(pt.na,0)).join('')+NI.slice(0,ni).map(wq(pt.na,1)).join('');
+z+=(sy?(nx?XO:[]):XO).map(wq(ic,2)).join('')+(sy?XI:nx?XI:[]).map(wq(ic,3)).join('');
 if(!o.car)return z+T(X,Y-22,t('s1_t3_lbl_nocar'),{s:13.2,w:700,c:'#A8322A'});
 z+=G(sy?'sym':'anti',pmp(X,Y,op2,o.rev==='mask'?'#C9D0D8':sy?'#F2CFA0':'#A9D4C2',o.rev==='mask'?'#6B7885':sy?'#8A6A12':'#2B7355',1.05));
 if(o.rev==='broken')z+=xx(X,Y,14);if(o.rev==='mask')z+=T(X,Y+7,'?',{s:20,w:700});
-if(fl&&sy&&g<3)z+=pt.na(X-8,Y+(g===1?8:3))+ic(X+8,Y+(g===1?4:-2));
-if(fl&&!sy&&g===1)z+=pt.na(X,Y+2)+ic(X-26,Y+98);if(fl&&!sy&&g===2)z+=ic(X,Y+2)+pt.na(X-34,Y+66)+G('sec',ar(X-10,Y+34,X-26,Y+54,NA,2.6,'',.85));
-if(fl&&g===3&&o.stg==null){const q=1.4+3*o.flux/100;z+=pt.na(...NI[ni])+(sy?ic(52,Y+110):ic(X,62))+G('sec',thru(X-9,Y,1,43,24,NA,q,.85))+G('x',thru(X+9,Y,sy?1:-1,43,24,GD,q,.85))}
-else if(fl&&g===3)z+=sy?pt.na(X-16,Y+62)+ic(X+16,Y+62)+G('sec',ar(X-9,Y+34,X-14,Y+52,NA,2.4,'',.8))+G('x',ar(X+9,Y+34,X+14,Y+52,GD,2.4,'',.8)):ic(X,Y-64)+pt.na(X-34,Y+66)+G('x',ar(X,Y-34,X,Y-54,GD,2.6,'',.85));
+if(mo){const V=(A)=>{let q=A[0][0][0];A.forEach(([P,a,b])=>{if(r>=a)q=mv(P,r,a,b)});return q};/* путь одного Na⁺ и одной частицы X за цикл */
+z+=sy?pt.na(...V([[[[178,92],[186,120],[188,160]],.08,.7],[[[188,160],[188,155]],1.05,1.6],[[[188,155],[185,200],[166,228]],2.35,2.95]]))+ic(...V([[[[212,92],[206,120],[204,156]],.25,.92],[[[204,156],[204,150]],1.05,1.6],[[[204,150],[208,200],[226,230]],2.4,2.98]]))
+:pt.na(...V([[[[178,92],[190,120],[196,154]],.08,.8],[[[196,154],[190,198],[162,218]],1.34,1.68]]))+ic(...V([[[[170,250],[194,206],[196,154]],1.62,1.97],[[[196,154],[196,116],[196,62]],2.4,2.96]]))}
+else if(fl&&sy&&g<3)z+=pt.na(X-8,Y+(g===1?8:3))+ic(X+8,Y+(g===1?4:-2));
+if(!mo&&fl&&!sy&&g===1)z+=pt.na(X,Y+2)+ic(X-26,Y+98);if(!mo&&fl&&!sy&&g===2)z+=ic(X,Y+2)+pt.na(X-34,Y+66)+G('sec',ar(X-10,Y+34,X-26,Y+54,NA,2.6,'',.85));
+if(!mo&&fl&&g===3&&o.stg==null){const q=1.4+3*o.flux/100;z+=(sy?pt.na(166,228)+ic(226,230):pt.na(162,218)+ic(X,62))+G('sec',thru(X-9,Y,1,43,24,NA,q,.85))+G('x',thru(X+9,Y,sy?1:-1,43,24,GD,q,.85))}
+else if(!mo&&fl&&g===3)z+=sy?pt.na(X-16,Y+62)+ic(X+16,Y+62)+G('sec',ar(X-9,Y+34,X-14,Y+52,NA,2.4,'',.8))+G('x',ar(X+9,Y+34,X+14,Y+52,GD,2.4,'',.8)):ic(X,Y-64)+pt.na(X-34,Y+66)+G('x',ar(X,Y-34,X,Y-54,GD,2.6,'',.85));
 return z},t('lbl_out'),t('lbl_cytosol'));
 if(o.rev)return fr(336,s+T(183,315,o.rev==='broken'?'нарушен сам переносчик глюкозы':'градиент исходный, АТФ достаточно',{s:13.8,w:700}));
 const R=!w&&o.stg==null;s+=T(14,313,({full:'Na⁺-градиент исходный',reduced:'Na⁺-градиент уменьшен',none:'Na⁺-градиента нет'})[o.grad],{a:'start',s:13.6,w:700,c:'#A8560F'})+T(352,313,sy?'симпорт':'антипорт',{a:'end',s:13.6,w:700});
@@ -2447,8 +2457,8 @@ return G(k==='G'?'steady':k==='A'?'atp':k.toLowerCase(),s+T(px,y+98,'0',{s:12.5,
 const draw=o=>{const w=W();if(o.two){const A=OC.A3_SCEN.carrier20,D=OC.A3_SCEN.stop;let s='';[[A,'клетка 1','переносчик X — на 20 %'],[D,'клетка 2','насос остановлен']].forEach(([sc,a,b],q)=>{const x0=q?186:1,i='k'+(++U),Y=116;s+=`<defs><clipPath id="${i}"><rect x="${x0}" y="1" width="179" height="196" rx="14"/></clipPath></defs><g clip-path="url(#${i})">${G('out',`<rect x="${x0}" y="0" width="180" height="${Y}" fill="#E2F0F9"/>`)}${G('cyto',`<rect x="${x0}" y="${Y}" width="180" height="90" fill="#FBF2DD"/>`)}`+(w?bil([[x0-6,Y],[x0+188,Y]],10,7,{r:2.7}):mb(x0,179,Y,{lk:[x0+20],p:x0+68,x:x0+113,y:x0+156},.58,sc,vals(sc,o.t),o)+[['насос',71],['X',113],['Y',156]].map(([l,x])=>T(x0+x,Y+50,l,{s:13,w:700,c:'#4C5A66'})).join('')+G('leakch',T(x0+3,Y+50,'утечка',{a:'start',s:12.5,w:700,c:'#33667D'})))+`</g>`+box(x0,1,179,196,14,'none',LN)+T(x0+11,21,a,{a:'start',s:14.2,w:700})+T(x0+11,39,w?'…':b,{a:'start',s:12.9,c:MUT})+(w?T(x0+90,176,'состояние — '+AF(),{s:13,c:MUT}):T(x0+90,186,`поток X: ${r0(vals(sc,o.t).X)}`,{s:14,w:700}))});
 return`<!--vb 470-->`+s+plots(203,o,[A,D],w)+T(183,428,'время, минуты; значения: клетка 1 / клетка 2',{s:12.6,c:MUT})+path('M28 449H58',INK,3.2).replace(INK,GO)+T(64,454,'клетка 1',{a:'start',s:13})+path('M190 449H222',INK,2,'stroke-dasharray="5 4"')+T(228,454,'клетка 2',{a:'start',s:13})}
 const sc=scen(o),v=w?vals(OC.A3_SCEN.norm,0):vals(sc,o.t),lk=sc.L>1?[26,76,126]:[76];const s=fld(106,200,()=>mb(0,366,106,{lk,p:184,x:252,y:322},.86,sc,v,o)+(sc.pump_stop_at!=null?T(184,169,'остановлен',{s:12.8,w:700,c:'#6B7885'}):T(184,169,'насос',{s:13,w:700,c:'#34497A'}))+T(76,169,sc.L>1?'утечка ×'+sc.L:'утечка Na⁺',{s:13,w:700,c:'#33667D'})+T(252,169,sc.T===0?'X: нет':sc.T<1?'X: 20 %':'X',{s:13,w:700,c:sc.T<1?'#A8322A':'#7A5510'})+T(322,169,'Y',{s:13,w:700,c:'#2B7355'}),t('lbl_out'),t('lbl_cytosol'),1);
-return`<!--vb 440-->`+s+box(1,1,364,199,14,'none',LN)+plots(206,o,[sc],w)+T(183,432,`время, минуты; точка — t = ${o.t}`,{s:12.8,c:MUT})};
-const plan=o=>{if(!o.t||o.two)return null;const n=Math.min(6,o.t),ts=Array.from({length:n},(_,i)=>Math.round(o.t*(i+1)/n)),key=o.pump==='stop'?'s1_tl3a_stop':'s1_tl3a_run';if(typeof TLSW!=='undefined')TLSW['3a'].sub=ts;return{init:Object.assign({},o,{t:0}),keys:ts.map(()=>key),stop:n,stopKey:null,st:ts.map((q,i)=>i===n-1?o:Object.assign({},o,{t:q}))}};
+return`<!--vb 440-->`+s+box(1,1,364,199,14,'none',LN)+plots(206,o,[sc],w)+T(183,432,`время, минуты; точка — t = ${Math.round(o.t)}`,{s:12.8,c:MUT})};
+const plan=o=>{if(!o.t||o.two)return null;const n=o.pump==='stop'?1:Math.min(6,o.t),ts=Array.from({length:n},(_,i)=>Math.round(o.t*(i+1)/n)),key=o.pump==='stop'?'s1_tl3a_stop':'s1_tl3a_run';if(typeof TLSW!=='undefined')TLSW['3a'].sub=ts;return{init:Object.assign({},o,{t:0}),keys:ts.map(()=>key),stop:n,stopKey:null,st:ts.map((q,i)=>i===n-1?o:Object.assign({},o,{t:q})),run:T=>Object.assign({},o,{t:tmAt(ts,T)}),speed:o.pump==='stop'?1.5+o.t/12:1.4,note:o.pump==='stop'?'s1_t3_a_nonote':undefined}};
 return{scen,vals,draw,plan,mask,r0}})();
 
 /* ================= исследование 4 ================= */
@@ -2464,13 +2474,13 @@ else{z+=G('pm',bil([[x-6,Y],[cx-24,Y]],11,6.8,{r:2.9})+bil([[cx+24,Y],[x+100,Y]]
 z+=G('gprot',anc(cx+30,Y+24,Y+5)+el(cx+30,Y+30,14,11,lg?'#8CCBB8':'#C9D9D3',lg?'#1F6E5E':'#6F8780',1.6)+T(cx+30,Y+34.6,'Gs',{s:12.6,w:700,c:'#134A3F'}))+G('enz',blob(`M${x+104} ${Y-20}Q${x+117} ${Y-30} ${x+130} ${Y-20}V${Y+16}Q${x+134} ${Y+32} ${x+117} ${Y+32}Q${x+100} ${Y+32} ${x+104} ${Y+16}Z`,lg?'#F2C76B':'#E2E0D8',lg?'#8A6A12':'#8C8A80',1.8)+T(x+117,Y-34,t('s1_a4_d_enz'),{s:12.8,w:700,c:lg?'#7A5510':MUT}));
 z+=G('second',[...Array(10)].map((_,j)=>{const a=x+86+(j%5)*17,b=Y+48+Math.floor(j/5)*16,h=sh*Math.max(0,Math.min(1,M-j));return dot(a,b,6,'#fff',`stroke="${j?h>0?'#0E655F':'#B9C6C4':'#C0392B'}" stroke-width="${j?1.2:2.2}"`)+(h>.02?dot(a,b,(j?5.4:4.8)*Math.sqrt(h),'#2AA39A'):'')}).join('')+T(x+76,Y+(w?60:54),'посредник',{a:'end',s:12.8,w:700,c:'#0E655F'})+(w?'':T(x+76,Y+69,M>0&&M<.1?(M<.005?'0':M.toFixed(2).replace('.',',')):M.toFixed(1).replace('.',','),{a:'end',s:12.8,w:700,c:'#0E655F'})))}
 z+=`</g>`+box(x,1,179,188,14,'none',LN)+G('out',T(x+11,40,t('lbl_out'),{a:'start',s:12.6,w:700,c:'#2C6A93'}))+(q?'':G('cyto',T(x+168,Y+62,t('lbl_cytosol'),{a:'end',s:12.6,w:700,c:'#86662A'})))+T(x+11,21,q?'Система 2: белок Gs':'Система 1: канал',{a:'start',s:13.8,w:700,c:q?'#A85E14':S1C})+box(x+4,Y+72,171,20,8,'#fff',null)+T(x+11,Y+87,`ответ ${w?'…':Math.round(q?p2:p1)}`,{a:'start',s:14,w:700,c:q?'#A85E14':S1C});s+=z});
-const X=a=>42+a/60*306,V=v=>372-v*1.3;s+=card(1,195,364,250)+T(14,217,t('s1_a4_plot'),{a:'start',s:13.8,w:700})+(w?'':T(352,217,'время '+String(tt).replace('.',','),{a:'end',s:13.4,w:700,c:MUT}))+(o.des!=='none'?G('desens',T(350,V(100)-7,'десенситизация '+t('s1_a4_des_'+o.des),{a:'end',s:12.8,w:700,c:MUT})):'');
+const X=a=>42+a/60*306,V=v=>372-v*1.3;s+=card(1,195,364,250)+T(14,217,t('s1_a4_plot'),{a:'start',s:13.8,w:700})+(w?'':T(352,217,'время '+(tt<9.95?Math.round(tt*10)/10+'':Math.round(tt)+'').replace('.',','),{a:'end',s:13.4,w:700,c:MUT}))+(o.des!=='none'?G('desens',T(350,V(100)-7,'десенситизация '+t('s1_a4_des_'+o.des),{a:'end',s:12.8,w:700,c:MUT})):'');
 s+=`<rect x="${X(0)}" y="${V(100)}" width="${f(X(Math.min(60,o.Tl))-X(0))}" height="130" fill="#F6D9D3" opacity=".8"/>`+T(X(0)+2,V(100)-7,'лиганд действует',{a:'start',s:12.8,w:700,c:'#A8452F'});
 [10,50,100].forEach(v=>s+=(v<100?path(`M42 ${V(v)}H348`,'#8A97A3',1.1,'stroke-dasharray="4 4"'):'')+T(37,V(v)+4.5,v,{a:'end',s:12.6,c:MUT}));s+=path(`M42 ${V(104)}V372H352`,'#8FA3B5',1.4)+[0,20,40,60].map(a=>T(X(a),389,a,{s:12.6,c:MUT})).join('')+T(352,406,'время, единицы',{a:'end',s:12.8,c:MUT});
-if(!w){const ln=(ser,i,tm)=>'M'+[...Array(Math.round(tm/.1)+1)].map((_,a)=>{const r=at(ser,a*.1);return f(X(a*.1))+' '+f(V(r[i]))}).join('L');s+=G('recch',path(ln(R.s,1,tt),S1C,3.6));
+if(!w){const ln=(ser,i,tm)=>'M'+[...Array(Math.floor(tm/.1+1e-6)+1)].map((_,a)=>a*.1).concat(tm).map(a=>f(X(a))+' '+f(V(at(ser,a)[i]))).join('L');s+=G('recch',path(ln(R.s,1,tt),S1C,3.6));
 if(o.cmpTm)[1,5,20].forEach((v,j)=>{const R2=run(Object.assign({},o,{tm:v})),e=v===o.tm;s+=G('second',path(ln(R2.s,2,60),S2C,e?3.6:2,e?'':'stroke-dasharray="5 4"'))+(()=>{let i=R2.s.length-1;while(i>0&&R2.s[i][2]<66)i--;return T(X(i*.01)+9,V(66)+4,v,{a:'start',s:13.4,w:700,c:'#A85E14'})})()});else s+=G('gpcr',path(ln(R.s,2,tt),S2C,3.2));s+=dot(X(tt),V(p1),4.4,S1C,'stroke="#fff" stroke-width="1.2"')+dot(X(tt),V(p2),4.4,S2C,'stroke="#fff" stroke-width="1.2"')}
 s+=path('M14 428H40',S1C,3.6)+T(46,433,'система 1',{a:'start',s:13})+path('M124 428H150',S2C,3.6)+T(156,433,o.cmpTm&&!w?'система 2: τ = 1, 5, 20':'система 2',{a:'start',s:13})+(w||o.cmpTm?'':dot(236,428,5,'#fff','stroke="#C0392B" stroke-width="2.2"')+T(355,432.5,'порог насыщения',{a:'end',s:12.6}));return`<!--vb 446-->`+s};
-const plan=o=>{if(o.cmpTm)return null;const ts=[.5,Math.min(o.Tl,30),Math.min(o.Tl+2,40),Math.min(o.Tl+8,50),60].filter((v,i,a)=>i===0||v>a[i-1]),keys=ts.map(q=>q<o.Tl?'s1_tl4a_lig':'s1_tl4a_after');if(typeof TLSW!=='undefined')TLSW['4a'].sub=ts;return{init:Object.assign({},o,{t:0}),keys,stop:ts.length,stopKey:null,st:ts.map((q,i)=>i===ts.length-1?o:Object.assign({},o,{t:q}))}};
+const plan=o=>{if(o.cmpTm)return null;const ts=o.Tl<60?[o.Tl,60]:[60],keys=['s1_tl4a_lig','s1_tl4a_after'].slice(0,ts.length);if(typeof TLSW!=='undefined')TLSW['4a'].sub=ts;return{init:Object.assign({},o,{t:0}),keys,stop:ts.length,stopKey:null,st:ts.map((q,i)=>i===ts.length-1?o:Object.assign({},o,{t:q})),run:T=>Object.assign({},o,{t:tmAt(ts,T)}),speed:4.5,note:'s1_t3_a_nonote'}};
 const fmt2=v=>v==null?'—':v.toFixed(2).replace('.',','),fmt1=v=>v==null?'—':(Math.round(v*10+1e-6)/10).toFixed(1).replace('.',',');
 return{run,draw,plan,mask,fmt2,fmt1}})();
 
@@ -2516,10 +2526,10 @@ return{T1,T2,T3,T4,A1,A2,A3,A4,INTD,LEG}})();
         model: () => ({ part: segVal('t1_part') }),
         draw: o => T1.drawA(o), mask: () => T1.mask(),
         /* анимация А1 «Самосборка» (07, 4.1): кадр этапа рисует та же функция drawA (o.stg); конечный кадр — статичная схема */
-        plan: o => o.part === 'both' ? { init: { part: 'both', stg: 1 }, keys: [1, 2, 3, 4].map(i => 's1_tl1a_' + i), stop: 4, stopKey: null, st: [1, 2, 3, 4].map(i => ({ part: 'both', stg: i === 4 ? null : i })), note: 's1_tl1a_note' }
+        plan: o => o.part === 'both' ? { init: { part: 'both', stg: 1 }, keys: [1, 2, 3, 4].map(i => 's1_tl1a_' + i), stop: 4, stopKey: null, st: [1, 2, 3, 4].map(i => ({ part: 'both', stg: i === 4 ? null : i })), run: T => ({ part: 'both', run: T }), speed: 2.8, note: 's1_tl1a_note' }
           /* 20.11.2026: первый кадр — выбранная деталь (только головки / только хвосты), а не целый фосфолипид; подпись этапа — «Молекулы рассеяны в воде» */
           : o.part === 'head' ? { init: o, keys: ['s1_tl1a_1m'], stop: 1, stopKey: null, st: [o], note: 's1_tl1a_note' }
-          : { init: { part: 'tail', stg: 1 }, keys: ['s1_tl1a_1m', 's1_tl1a_tail'], stop: 2, stopKey: null, st: [{ part: 'tail', stg: 1 }, o], note: 's1_tl1a_note' },
+          : { init: { part: 'tail', stg: 1 }, keys: ['s1_tl1a_1m', 's1_tl1a_tail'], stop: 2, stopKey: null, st: [{ part: 'tail', stg: 1 }, o], run: T => ({ part: 'tail', run: T }), speed: 2.6, note: 's1_tl1a_note' },
         reads: o => [[t('s1_t1_rd_struct'), t('s1_t1_a_res_' + o.part), o.part === 'both']],
         cap: o => 's1_t1_a_res_' + o.part },
       B: { ctrl: () => segHTML('t1_tails', 's1_t1_b_tails', [['sat', 's1_t1_b_tails_sat'], ['unsat', 's1_t1_b_tails_unsat']], 'unsat') +
@@ -2632,7 +2642,8 @@ return{T1,T2,T3,T4,A1,A2,A3,A4,INTD,LEG}})();
   function planB(o){ const w = OC.s2_water(o.ton, o.aqp)[0], at = i => Object.assign({}, o, { stg: i });
     if (w === 'none') return { init: at(1), keys: ['s1_tl2b_1e'], stop: 1, stopKey: null, st: [o] };
     const ks = o.aqp ? [1, 2, 3, 4] : [1, 2, 4];
-    return { init: at(1), keys: ks.map(i => 's1_tl2b_' + i), stop: ks.length, stopKey: null, st: ks.map((i, j) => j === ks.length - 1 ? o : at(i)) }; }
+    return { init: at(1), keys: ks.map(i => 's1_tl2b_' + i), stop: ks.length, stopKey: null, st: ks.map((i, j) => j === ks.length - 1 ? o : at(i)),
+      run: T => { const j = Math.min(ks.length, Math.max(1, Math.ceil(T - 1e-9))) - 1; return Object.assign(at(ks[j]), { u: T - j, run: T, end: ks.length }); }, speed: 2.8 }; }
   function setA(S, ion, conc, pot, ch){ S.pan = 'A'; segSet('t2_ion', ion); segSet('t2_conc', conc); segSet('t2_pot', pot); segSet('t2_ch', ch); }
   function setB(S, ton, aqp){ S.pan = 'B'; segSet('t2_ton', ton); segSet('t2_aqp', aqp); }
   /* «Перед задачей» (s1_t2_pre) выводит общий taskFrame (s0z_ui.js) для всех вкладок */
@@ -2675,8 +2686,8 @@ return{T1,T2,T3,T4,A1,A2,A3,A4,INTD,LEG}})();
         model: S => S.after === 'rev' ? { kind: 'sym', grad: 'full', car: true, x: true, flux: 0, rev: POE.on && !POE.shown ? 'mask' : 'broken' } : cfgB(),
         draw: (o, tt, S) => S && S.caseC ? A3.draw(CASE3[S.caseC]) : T3.drawB(o), mask: () => T3.mask(),
         /* анимация В2 «Сопряжённый перенос» (07, 4.3): три этапа; без потока X — без анимации */
-        plan: (o, S) => (S && S.caseC || o.rev || !o.car || o.flux === 0) ? null : { init: Object.assign({}, o, { stg: 1 }), keys: (o.kind === 'sym' ? ['1', '2', '3'] : ['a1', 'a2', 'a3']).map(i => 's1_tl3b_' + i),
-          stop: 3, stopKey: null, st: [1, 2, 3].map(i => Object.assign({}, o, { stg: i === 3 ? null : i })) },
+        plan: (o, S) => (S && S.caseC || o.rev || !o.car || o.flux === 0) ? null : { init: Object.assign({}, o, { stg: 1, run: 0 }), keys: (o.kind === 'sym' ? ['1', '2', '3'] : ['a1', 'a2', 'a3']).map(i => 's1_tl3b_' + i),
+          stop: 3, stopKey: null, st: [1, 2, 3].map(i => Object.assign({}, o, { stg: i === 3 ? null : i })), run: T => Object.assign({}, o, { stg: Math.max(1, Math.ceil(T - 1e-9)), run: T }), speed: 2.4 },
         reads: (o, S) => S && S.caseC ? (v => [['G', 100 * v.G, ' %'], ['X', v.X, ''], ['Y', v.Y, ''], ['A', v.A, '']].map(([k, x, u]) => [t('s1_a3_plot_' + k), A3.r0(x) + u, x > 99]))(A3.vals(A3.scen(CASE3[S.caseC]), 10)) : o.rev ? [[t('s1_t3_b_grad'), t('s1_t3_b_grad_full'), true], [t('s1_t3_rd_atpcell'), t('s1_t3_rd_enough'), true], [t('s1_t3_rd_glc'), t('s1_t3_rd_glc_no'), false]]
           : [[t('s1_t3_b_flux'), o.flux + ' ' + t('s1_t3_cond_u'), o.flux > 0], [t('s1_t3_b_atp'), '0', false]],
         cap: (o, S) => S && S.caseC ? 's1_t3_cap_case_' + S.caseC : o.rev ? (POE.on && !POE.shown ? 's1_t3_cap_rev' : 's1_t3_cap_rev_ans') : !o.car ? 's1_t3_cap_b_nocar' : !o.x ? 's1_t3_cap_b_nox' : 's1_t3_cap_b_' + o.kind + '_' + o.grad },
