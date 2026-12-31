@@ -766,7 +766,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .t2g{display:grid;gap:8px;margin-top:8px}.t2g[hidden]{display:none}
 </style>
 <style id="a26-mv">/* аудит 26.12.2026: движение */
-.mvbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 4px;padding:8px 12px;border:1px solid var(--line,#cfdfeb);border-radius:12px;background:var(--surface,#fff)}
+.mvbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 4px;padding:8px 12px;border:1px solid var(--line,#cfdfeb);border-radius:12px;background:var(--surface,#fff)}.mvbar~.cmpnote{display:none}
 .mvbar .mvgo{font:inherit;font-weight:700;min-height:40px;min-width:118px;padding:6px 16px;border-radius:9px;border:1px solid var(--u-ui,#006CA3);background:var(--u-ui,#006CA3);color:#fff;cursor:pointer}.mvbar .mvgo[hidden]{display:none}.mvbar .mvgo:focus-visible{outline:3px solid #F2A900;outline-offset:2px}
 .mvbar .mvl{display:flex;align-items:center;gap:10px;flex:1 1 220px;font-size:14px;font-weight:600}.mvbar .mvl span{white-space:nowrap}.mvbar input[type=range]{flex:1 1 120px;min-width:90px;min-height:32px}.mvbar .mvo{font-variant-numeric:tabular-nums;font-weight:700;min-width:3.2em;text-align:right}
 @media print{.mvbar{display:none}}
@@ -5403,10 +5403,10 @@ const DP = (function () {
     if (nw) { const y = A.h + 24; return `<!--vb:366,${Math.ceil(y + 106 + 33 + 10 * 12.4 + 4)}-->` + A.s + `<path d="M14 ${A.h} H352" stroke="#DCE4EB"/>` + shareCard({ ...P, x: 14, y, w: 338, cols: 20, sy: 12.4 }); }
     return A.s + (g !== G0 ? '<rect class="zn zn4" x="378" y="36" width="210" height="320" fill="none" pointer-events="none"/>' : '') + `<path d="M366 14 V396" stroke="#DCE4EB"/>` + shareCard({ ...P, x: 380, y: 24, w: 208, cols: D.seq && D.seq.length === 200 ? 20 : 10, sy: D.seq && D.seq.length === 200 ? 12 : 17 }); }
   /* движение: линии одного участка прослеживаются от настоящего к предкам; каждый запуск — следующий участок выборки */
-  function ils(v, k, A) { const smp = GT.sample(A.t, A.Ne, A.g || 0, 1), of = { a: 'KL', b: 'LM', c: 'KM' }, n = Math.max(1, k), type = of[smp.seq[(n - 1) % 100]], C = TRF.C, end = v > 99, cnt = { KL: 0, LM: 0, KM: 0 }; for (let i = 0; i < n - (end ? 0 : 1); i++) cnt[of[smp.seq[i % 100]]]++;
+  function ils(v, k, A) { const smp = GT.sample(A.t, A.Ne, A.g || 0, A.rep || 1), of = { a: 'KL', b: 'LM', c: 'KM' }, n = (Math.max(1, k) - 1) % 100 + 1, type = of[smp.seq[(n - 1) % 100]], C = TRF.C, end = v > 99, cnt = { KL: 0, LM: 0, KM: 0 }; for (let i = 0; i < n - (end ? 0 : 1); i++) cnt[of[smp.seq[i % 100]]]++;
     const nm = { KL: 'К и Л', LM: 'Л и М', KM: 'К и М' }, X = 172, rows = ['KL', 'LM', 'KM'];
-    const side = () => T(X, 70, 'Участок ' + n, { z: 15, w: 800 }) + ML(X, 90, ['Прослеживаем три копии', 'участка от настоящего', 'к общему предку'], { z: 12.5 }) + (end ? T(X, 146, 'Первыми слились', { z: 12.5, w: 800, c: C[type] }) + T(X, 162, 'копии ' + nm[type], { z: 12.5, w: 800, c: C[type] }) + ML(X, 178, [type === 'KL' ? 'дерево участка совпало' : 'дерево участка не совпало', 'с деревом видов'], { z: 12.5 }) : '') + T(X, 222, 'Просмотрено участков:', { z: 12.5, w: 700 }) + rows.map((q, i) => TRF.mark(q, X + 7, 240 + i * 21, 6) + T(X + 20, 244.5 + i * 21, 'первые ' + nm[q] + ' — ' + cnt[q], { z: 12.5, w: 600 })).join('') + ML(X, 312, ['«Запустить» —', 'следующий участок генома'], { z: 12, c: MUT });
-    return t3({ t: A.t, Ne: A.Ne, g: A.g || 0, type, show: true, rev: v, stg: end ? null : 2, side }, st.fx, G0); }
+    const side = () => T(X, 70, (A.rep ? 'Повтор ' + A.rep + ', участок ' : 'Участок ') + n, { z: 15, w: 800 }) + ML(X, 90, ['Прослеживаем три копии', 'участка от настоящего', 'к общему предку'], { z: 12.5 }) + (end ? T(X, 146, 'Первыми слились', { z: 12.5, w: 800, c: C[type] }) + T(X, 162, 'копии ' + nm[type], { z: 12.5, w: 800, c: C[type] }) + ML(X, 178, [type === 'KL' ? 'дерево участка совпало' : 'дерево участка не совпало', 'с деревом видов'], { z: 12.5 }) : '') + T(X, 222, 'Просмотрено участков:', { z: 12.5, w: 700 }) + rows.map((q, i) => TRF.mark(q, X + 7, 240 + i * 21, 6) + T(X + 20, 244.5 + i * 21, 'первые ' + nm[q] + ' — ' + cnt[q], { z: 12.5, w: 600 })).join('') + ML(X, 312, ['«Запустить» —', 'следующий участок генома'], { z: 12, c: MUT });
+    return t3({ t: A.t, Ne: A.Ne, g: A.g || 0, rep: A.rep || 1, type, show: true, rev: v, stg: end ? null : 2, side }, st.fx, G0); }
   /* ---------- семинар 15, шаг 20: дерево видов и сеть */
   function net(on) { const t = tree('mid', 3, 265), s = body(t, { net: on }, G0) + (on ? bridge(t) : dots(t.K, (u, i, j) => j >= t.jR ? BLL : null) + dots(t.L, (u, i, j) => j >= t.jR ? BLL : null) + dots(t.M, (u, i, j) => j >= t.jR ? MT : null)), F = [[.06, null, 'Общая предковая', ['популяция трёх видов']], [t.uR + .02, t.RX + 3, 'Отделилась линия М', []], [t.uS + .02, null, 'Разделились К и Л', []]]; if (on) F.push([t.v, t.m0 + 1.5 * ST + 5, 'Интрогрессия из М в Л', ['γ = 0,1: от вида М', 'получены 10 из каждых', '100 участков'], GOLD]);
     return { h: 356, s: ttl('', on ? 'Филогенетическая сеть' : 'Дерево видов ((К, Л), М)') + past(t.xr) + s + fade() + feed(F) + base(8, 160, nms(t)) }; }
@@ -6251,7 +6251,7 @@ const MVS = (function () {
      Каждый запуск — следующий участок выборки модели: в короткой внутренней ветви порядок слияния меняется от участка к участку. */
   function ils(v, k, A) {
     if (typeof DP !== 'undefined') return DP.ils(v, k, A);   /* решение автора 26.12.2026: схема из точек */
-    const { C } = S15, smp = GT.sample(A.t, A.Ne, A.g || 0, 1), of = ch => ({ a: 'KL', b: 'LM', c: 'KM' })[ch], n = Math.max(1, k), ty = of(smp.seq[(n - 1) % 100]), box = { x: 10, y: 40, w: 580, h: 206 };
+    const { C } = S15, smp = GT.sample(A.t, A.Ne, A.g || 0, A.rep || 1), of = ch => ({ a: 'KL', b: 'LM', c: 'KM' })[ch], n = Math.max(1, k), ty = of(smp.seq[(n - 1) % 100]), box = { x: 10, y: 40, w: 580, h: 206 };
     const o = { vertical: false, t: { 10000: 'short', 40000: 'mid', 160000: 'long' }[A.t], ne: A.Ne === 50000 ? 'big' : 'small', type: ty, stage: 4, result: v > 99, T: { sp: { К: 'К', Л: 'Л', М: 'М' }, ring: '', past: 'прошлое', now: 'сейчас' } };
     const full = TRF.contained(Object.assign({}, o, box)), tubes = TRF.contained(Object.assign({ lines: false }, o, box)); let a = 0; while (a < tubes.length && tubes[a] === full[a]) a++; a = full.lastIndexOf('<', a); const e = full.indexOf(tubes.slice(a, a + 60), a);   /* линии копий — вставка между одинаковыми началом и концом */
     const x = 526 - (526 - 58) * v / 100;
@@ -6321,17 +6321,19 @@ const MVS = (function () {
 /* Практикум: движение на вкладке K. o.on() — подходит ли выбранная панель; кадры рисуются в ту же схему. В сценарии движения нет:
    ход процесса был бы подсказкой. Любая смена условия возвращает схему вкладки. */
 function MVP(K, o) {
-  const sc = $('sc' + K), z = sc && sc.querySelector('.zwrap'), svg = () => $('svg' + K); if (!z) return; let B = null, mine = false;
-  const put = () => { if (B) return; B = MV.bar(z, { from: o.from, to: o.to, step: o.step, snap: o.snap, dur: o.dur, lab: o.lab, val: o.val, k: o.k0, fmt: v => String(Math.round(v)) + (o.unit ? ' ' + o.unit : ''),
+  const sc = $('sc' + K), z = sc && sc.querySelector('.zwrap'), svg = () => $('svg' + K); if (!z) return; let B = null, mine = false, bk = ''; const val = x => typeof x === 'function' ? x() : x, key = () => o.key ? String(o.key()) : '';
+  const put = () => { if (B) return; bk = key(); B = MV.bar(z, { from: o.from, to: val(o.to), step: o.step, snap: o.snap, dur: val(o.dur), lab: o.lab, val: o.val, k: o.k0, fmt: v => String(Math.round(v)) + (o.unit ? ' ' + o.unit : ''),
     draw: (v, k) => { mine = true; const e = svg(); if (e) e.innerHTML = defs(K) + `<g class="mvg">${o.draw(v, k)}</g>`; } }); };
-  const sync = () => { const ok = !(typeof POE !== 'undefined' && POE.on) && !sc.classList.contains('predict') && o.on(); if (o.side) o.side(ok); if (!ok) { if (B) { B.stop(); B.el.remove(); B = null; } return; } if (B && mine) { B.stop(); B.el.remove(); B = null; mine = false; } put(); };
+  const sync = () => { const ok = !(typeof POE !== 'undefined' && POE.on) && !sc.classList.contains('predict') && o.on(); if (o.side) o.side(ok); if (!ok) { if (B) { B.stop(); B.el.remove(); B = null; mine = false; } return; } if (B && (mine || bk !== key())) { B.stop(); B.el.remove(); B = null; mine = false; } put(); };
   /* вкладка перерисовывает себя сама: состояние сверяется и после нажатия любой кнопки условий */
-  sc.addEventListener('click', e => { if (e.target.closest('.side button, .tl button, .side input')) setTimeout(sync, 0); });
+  const cond = e => e.target.closest('.side button, .tl button, .side input');
+  sc.addEventListener('click', e => { if (B && cond(e)) B.stop(); }, true);   /* ход останавливается до смены условия */
+  sc.addEventListener('click', e => { if (cond(e) || !e.target.isConnected) { sync(); setTimeout(sync, 0); } });   /* нажатая деталь конструктора уже перерисована */
   const u = SCENES[K].update; SCENES[K].update = function () { const r = u.apply(this, arguments); sync(); return r; };
   const pr = poeRender; poeRender = function () { const r = pr.apply(this, arguments); if (cur === K) sync(); return r; };
   const sh = show; show = function () { MV.stop(); const r = sh.apply(this, arguments); return r; }; sync();
 }
-MVP('3b', { on: () => segVal('t3_g') !== 'net', from: 0, to: 100, step: 1, dur: 6500, lab: 'Назад во времени', unit: '%', draw: (v, k) => MVS.ils(v, k, { t: +segVal('t3_t') || 40000, Ne: +segVal('t3_ne') || 10000 }) });
+MVP('3b', { on: () => segVal('t3_g') !== 'net', key: () => ['t3_t', 't3_ne', 't3_rep'].map(segVal).join('|'), from: 0, to: 100, step: 1, dur: 6500, lab: 'Назад во времени', unit: '%', draw: (v, k) => MVS.ils(v, k, { t: +segVal('t3_t') || 40000, Ne: +segVal('t3_ne') || 10000, rep: +segVal('t3_rep') || 1 }) });
 /* ---------- запуск ---------- */
 /* справка по деталям схем практикума (07, разд. 1.3, 3; AT-05): детали — группы data-g; «Объяснения» без справки */
 BF.setPick(true); S4F.setPick(true);

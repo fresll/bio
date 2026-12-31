@@ -736,7 +736,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .prsel select{font:inherit;font-size:16px;padding:7px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:44px}
 </style>
 <style id="a26-mv">/* аудит 26.12.2026: движение */
-.mvbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 4px;padding:8px 12px;border:1px solid var(--line,#cfdfeb);border-radius:12px;background:var(--surface,#fff)}
+.mvbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 4px;padding:8px 12px;border:1px solid var(--line,#cfdfeb);border-radius:12px;background:var(--surface,#fff)}.mvbar~.cmpnote{display:none}
 .mvbar .mvgo{font:inherit;font-weight:700;min-height:40px;min-width:118px;padding:6px 16px;border-radius:9px;border:1px solid var(--u-ui,#006CA3);background:var(--u-ui,#006CA3);color:#fff;cursor:pointer}.mvbar .mvgo[hidden]{display:none}.mvbar .mvgo:focus-visible{outline:3px solid #F2A900;outline-offset:2px}
 .mvbar .mvl{display:flex;align-items:center;gap:10px;flex:1 1 220px;font-size:14px;font-weight:600}.mvbar .mvl span{white-space:nowrap}.mvbar input[type=range]{flex:1 1 120px;min-width:90px;min-height:32px}.mvbar .mvo{font-variant-numeric:tabular-nums;font-weight:700;min-width:3.2em;text-align:right}
 @media print{.mvbar{display:none}}
@@ -4798,6 +4798,43 @@ const MVS = (function () {
     s += `<path d="M18 336 h14" stroke="${BISL.TL}" stroke-width="2"/><circle cx="18" cy="336" r="3.4" fill="${BISL.HD}"/>` + T(40, 336, 'жирная кислота', { a: 'l', size: 13.4 }) + `<path d="M190 336 q3 -6 6 0 t6 0 t6 0" fill="none" stroke="#7C4DBE" stroke-width="2.6"/>` + T(216, 336, 'молекула РНК', { a: 'l', size: 13.4 });
     return '<!--vb 398-->' + s + T(12, 364, '«Запустить» — новое случайное распределение:', { a: 'l', size: 13.2, col: MUT }) + T(12, 382, 'равные доли не гарантированы.', { a: 'l', size: 13.2, col: MUT });
   }
+  /* Протоклетка практикума (31.12.2026): кадр строится по состоянию конструктора o = OC.s2b(…). Сначала копирование, затем рост, перетяжка и деление;
+     чего нет в условиях, того нет и в ходе. Молекулы не появляются и не исчезают при делении: сумма в дочерних равна числу до него.
+     Состав учебный: 2 матрицы, 2 рибозима, 4 копии; с паразитом — ещё 2 его молекулы, и копируется он чаще (3 копии из 4). */
+  function proto(v, k, o) {
+    const { st, rz, wr, nt, VI, PU } = N12, { B, C, GD } = P12, u = v / 100, r = rng(910 + k * 31), cx = 183, cy = 178, cp = !!o.copies, gr = !!o.growth, M = !!o.membrane;
+    const grow = gr ? seg(u, .4, .6) : 0, el = gr ? seg(u, .58, .8) : 0, sp = gr ? seg(u, .8, .95) : 0, R = 58 + 16 * grow, div = gr && u >= .8;
+    const P = [], rot = r() * 6.283, sun = (i, n, d) => [d * Math.sqrt((i + .5) / n) * Math.cos(rot + i * 2.4), d * Math.sqrt((i + .5) / n) * Math.sin(rot + i * 2.4)], add = (q, t0, par) => P.push({ q, t0, par, side: r() < .5 ? -1 : 1, ph: r() * 6.28 });
+    if (o.template) { add('m', 0); add('m', 0); } if (o.polymerase) { add('z', 0); add('z', 0); } if (o.parasite) { add('p', 0); add('p', 0); }
+    const n0 = P.length; if (cp) for (let i = 0; i < 4; i++) add(o.parasite && i ? 'p' : 'c', .1 + i * .07, 1);
+    const tot = [-1, 1].map(d => P.filter(m => m.side === d).length); /* доля молекул случайна; в каждую дочернюю попадают те, что находились в её половине: при вытягивании молекулы не пересекают середину */
+    const pool = P.map((_, i) => sun(i, P.length, .74)).sort((a, b) => a[0] - b[0]); [-1, 1].forEach((d, j) => { const A = P.filter(m => m.side === d), Z = pool.slice(j ? tot[0] : 0, j ? P.length : tot[0]).sort((a, b) => a[1] - b[1]), D = A.map((_, i) => sun(i, Math.max(3, tot[j]), .62)).sort((a, b) => a[1] - b[1]); A.forEach((m, i) => { const w = A.length % 3 ? i * 3 % A.length : i; [m.x, m.y] = Z[w]; [m.dx, m.dy] = D[w]; }); });
+    const mem = pts => `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + f(p[0]) + ' ' + f(p[1])).join('')}Z" fill="#F1F7FB"/>` + BISL.line(pts.concat([pts[0].slice()]), { h: 6.6, r: 2.1, sp: 5, tw: 1.35 });
+    const circ = (x, y, q) => Array.from({ length: 72 }, (_, i) => [x + q * Math.cos(i / 72 * 6.2832), y + q * Math.sin(i / 72 * 6.2832)]);
+    let s = '', c1 = cx, c2 = cx, q = R;
+    if (M && !div) { const e = .985 * el, a = R / Math.pow(1 + e * e * .55, .5) * (1 + .18 * el), cc = e * a; s += mem(Array.from({ length: 96 }, (_, i) => { const h = i / 96 * 6.2832, m = Math.sqrt(Math.max(0, cc * cc * Math.cos(2 * h) + Math.sqrt(Math.max(0, a ** 4 - cc ** 4 * Math.sin(2 * h) ** 2)))); return [cx + m * Math.cos(h), cy + m * Math.sin(h)]; })); c1 = cx - cc * .86; c2 = cx + cc * .86; q = R * (1 - .3 * el); }
+    else if (div) { q = R * .72; const d = q + 7 + 46 * sp; c1 = cx - d; c2 = cx + d; s += mem(circ(c1, cy, q)) + mem(circ(c2, cy, q)); }
+    /* место молекулы: в везикуле — своя половина; в растворе — расходится всё дальше */
+    const qm = div ? R * (.46 + .22 * sp) : R * (1 - .54 * el), far = M ? 0 : ez(clamp(u / .9)), pos = m => { const w = u * 26 + m.ph, home = m.side < 0 ? c1 : c2; if (!M) { const L = Math.hypot(m.x, m.y) || 1, d = 58 * L + (62 + 48 * ((m.ph / 6.28) % 1)) * far; return [cx + m.x / L * d * 1.35 + 3 * Math.cos(w), Math.max(68, Math.min(290, cy + m.y / L * d * .95 + 3 * Math.sin(w * 1.3)))]; }
+      return [(cx + m.x * R) * (1 - el) + (home + m.dx * qm) * el + 2 * Math.cos(w), cy + (m.y * R) * (1 - el) + m.dy * qm * el + 2 * Math.sin(w * 1.3)]; };
+    const src = P.find(m => m.q === 'z'), mark = { m: (x, y) => st(x - 9, y, 5, 3.6, B, 1, { t: 4.4, w: 2.4, tw: 1.7 }), c: (x, y) => st(x - 9, y, 5, 3.6, C, -1, { t: 4.4, w: 2.4, tw: 1.7 }), z: (x, y) => rz(x - 4, y, .5, VI), p: (x, y) => wr(x, y, GD, 20) };
+    let n = 0, L = 0, G = '';
+    P.forEach(m => { const w = m.par ? seg(u, m.t0, m.t0 + .07) : 1; if (w <= 0) return; n++; if (m.side < 0) L++; let [x, y] = pos(m); if (m.par && w < 1) { const [a, b] = pos(src); x = a + (x - a) * w; y = b + 10 * (1 - w) + (y - b) * w; } G += `<g opacity="${f(Math.min(1, w * 3))}">${mark[m.q](x, y)}</g>`; });
+    /* активированные нуклеотиды: внутрь — к рибозиму, где из них строится копия; без копирования остаются снаружи и внутри */
+    if (o.nucleotides) for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + .55, t0 = .02 + Math.floor(i / 2) * .07, w = M || cp ? seg(u, t0, t0 + .1) : 0, X = cx + 116 * Math.cos(a), Y = cy + 98 * Math.sin(a), t = cp ? pos(src) : [cx + (R - 24) * .8 * Math.cos(a + .5), cy + (R - 24) * .8 * Math.sin(a + .5)]; if (cp && w >= 1) continue; let x = X + (t[0] - X) * w, y = Y + (t[1] - Y) * w; if (!cp && gr) { const h = Math.cos(a) < 0 ? c1 : c2; x += (h - cx) * el - (x - cx) * .35 * el; } G += nt(x, y, PU, -1, .8); }
+    s += G;
+    if (o.fattyAcids) for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 + .2, t0 = .38 + .12 * (i % 8) / 8, w = gr ? clamp((u - t0) / .1) : 0, R0 = 138, D = R0 + (R + 6 - R0) * ez(w); if (w >= 1) continue; const x = cx + D * Math.cos(a), y = cy + D * Math.sin(a) * .88, ux = Math.cos(a), uy = Math.sin(a) * .88; s += `<path d="M${f(x)} ${f(y)} L${f(x - ux * 12)} ${f(y - uy * 12)}" stroke="${BISL.TL}" stroke-width="2"/><circle cx="${f(x)}" cy="${f(y)}" r="3" fill="${BISL.HD}"/>`; }
+    const why = !o.template ? 'нет РНК-матрицы' : !o.polymerase ? 'нет рибозима-полимеразы' : 'нет активированных нуклеотидов';
+    const h = !M ? (u < .1 ? ['Мембраны нет:', 'молекулы в общем растворе'] : cp ? (u < .4 ? ['Рибозим строит копии РНК по матрице,', 'они расходятся в растворе'] : ['Мембраны нет: копии рассеялись,', 'роста и деления нет']) : ['Копии не образуются: ' + why, 'молекулы расходятся в растворе'])
+      : u < .06 ? ['Везикула из жирных кислот', P.length ? 'с молекулами РНК' : 'без молекул РНК'] : u < .4 ? (cp ? ['Нуклеотиды проходят внутрь:', 'рибозим строит копии РНК по матрице'] : ['Копии РНК не образуются:', why])
+      : !gr ? ['Жирных кислот снаружи нет:', 'оболочка не растёт, деления нет'] : u < .6 ? ['Жирные кислоты из раствора входят', 'в бислой: площадь мембраны растёт'] : u < .8 ? ['Мембраны больше, чем нужно для шара:', 'везикула вытягивается'] : ['Деление при внешнем воздействии:', P.length ? 'молекулы РНК распределились случайно' : 'РНК в дочерних везикулах нет'];
+    s = T(183, 18, h[0], { size: 14.5, w: 700 }) + T(183, 37, h[1], { size: 14.5, w: 700 }) + s; const N = (x, y, q) => T(x, y, q, { size: 14.5, w: 700, col: '#5E35A0' });
+    if (sp > .4) s += N(c1, cy + q + 26, 'РНК: ' + L) + N(c2, cy + q + 26, 'РНК: ' + (n - L)); else if (!div) s += N(cx, 314, (M ? 'молекул РНК внутри: ' : 'молекул РНК в растворе: ') + n);
+    const K = []; if (o.template) K.push([mark.m, 'матрица']); if (cp) K.push([mark.c, 'копия']); if (o.polymerase) K.push([mark.z, 'рибозим']); if (o.parasite) K.push([mark.p, 'паразитическая РНК']); if (o.nucleotides) K.push([(x, y) => nt(x, y, PU, -1, .8), 'нуклеотид']); if (o.fattyAcids) K.push([(x, y) => `<path d="M${x - 8} ${y} h14" stroke="${BISL.TL}" stroke-width="2"/><circle cx="${x - 8}" cy="${y}" r="3.4" fill="${BISL.HD}"/>`, 'жирная кислота']);
+    let X = 18, Y = 342; K.forEach(([m, q]) => { const d = m === mark.z ? 19 : 15, w = d + 9 + q.length * 7.6; if (X + w > 362) { X = 18; Y += 25; } s += m(X, Y) + T(X + d, Y, q, { a: 'l', size: 13.2 }); X += w + 12; });
+    Y += 26; const tail = gr && P.length ? ['«Запустить» — новое случайное распределение:', 'равные доли не гарантированы.'] : [];
+    return `<!--vb ${Y + tail.length * 18 - 4}-->` + s + tail.map((q, i) => T(12, Y + i * 18, q, { a: 'l', size: 13.2, col: MUT })).join('');
+  }
   /* Д6. Поток протонов через АТФ-синтазу; k1 = 1 — разобщитель переносит протоны через мембрану в обход фермента.
      Число протонов на оборот в рисунке условное (10); на один оборот приходится 3 молекулы АТФ. */
   /* роторная АТФ-синтаза сбоку: вращаются кольцо c и субъединица γ; неподвижны субъединица a, периферический стебель, α- и β-субъединицы */
@@ -4830,24 +4867,32 @@ const MVS = (function () {
     const nt = unc ? ['В обход фермента: ' + nU + '. Градиент исчезает', 'быстрее, АТФ образуется меньше.'] : ['Поток протонов вращает ротор;', 'за оборот образуются 3 молекулы АТФ.'];
     return '<!--vb 440-->' + s + LS(12, 411, nt, { a: 'l', col: MUT });
   }
-  return { vesicle, atp, synth, ils, dilute, uec, rng, T, f, seg, ez, clamp, dec };
+  return { vesicle, proto, atp, synth, ils, dilute, uec, rng, T, f, seg, ez, clamp, dec };
 })();
 /* Практикум: движение на вкладке K. o.on() — подходит ли выбранная панель; кадры рисуются в ту же схему. В сценарии движения нет:
    ход процесса был бы подсказкой. Любая смена условия возвращает схему вкладки. */
 function MVP(K, o) {
-  const sc = $('sc' + K), z = sc && sc.querySelector('.zwrap'), svg = () => $('svg' + K); if (!z) return; let B = null, mine = false, fr = null;
-  const put = () => { if (B) return; B = MV.bar(z, { from: o.from, to: o.to, step: o.step, snap: o.snap, dur: o.dur, lab: o.lab, val: o.val, k: o.k0, fmt: v => String(Math.round(v)) + (o.unit ? ' ' + o.unit : ''),
+  const sc = $('sc' + K), z = sc && sc.querySelector('.zwrap'), svg = () => $('svg' + K); if (!z) return; let B = null, mine = false, bk = '', fr = null; const val = x => typeof x === 'function' ? x() : x, key = () => o.key ? String(o.key()) : '';
+  const put = () => { if (B) return; bk = key(); B = MV.bar(z, { from: o.from, to: val(o.to), step: o.step, snap: o.snap, dur: val(o.dur), lab: o.lab, val: o.val, k: o.k0, fmt: v => String(Math.round(v)) + (o.unit ? ' ' + o.unit : ''),
     draw: (v, k) => { mine = true; fr = [v, k]; const e = svg(); if (e) e.innerHTML = defs(K) + `<g class="mvg">${o.draw(v, k)}</g>`; } }); };
-  const sync = () => { const ok = !(typeof POE !== 'undefined' && POE.on) && !sc.classList.contains('predict') && o.on(); if (o.side) o.side(ok); if (!ok) { if (B) { B.stop(); B.el.remove(); B = null; } return; } if (B && mine) { B.stop(); B.el.remove(); B = null; mine = false; } put(); };
+  const sync = () => { const ok = !(typeof POE !== 'undefined' && POE.on) && !sc.classList.contains('predict') && o.on(); if (o.side) o.side(ok); if (!ok) { if (B) { B.stop(); B.el.remove(); B = null; mine = false; } return; } if (B && (mine || bk !== key())) { B.stop(); B.el.remove(); B = null; mine = false; } put(); };
   /* вкладка перерисовывает себя сама: состояние сверяется и после нажатия любой кнопки условий */
-  sc.addEventListener('click', e => { if (e.target.closest('.side button, .tl button, .side input')) setTimeout(sync, 0); });
+  const cond = e => e.target.closest('.side button, .tl button, .side input');
+  sc.addEventListener('click', e => { if (B && cond(e)) B.stop(); }, true);   /* ход останавливается до смены условия */
+  sc.addEventListener('click', e => { if (cond(e) || !e.target.isConnected) { sync(); setTimeout(sync, 0); } });   /* нажатая деталь конструктора уже перерисована */
   const u = SCENES[K].update; SCENES[K].update = function () { const r = u.apply(this, arguments); sync(); return r; };
   const rd = SCENES[K].redraw; if (rd) SCENES[K].redraw = function () { const b = B, w = mine && b ? fr : null, r = rd.apply(this, arguments); if (w && B === b && mine) { const e = svg(); if (e) e.innerHTML = defs(K) + `<g class="mvg">${o.draw(w[0], w[1])}</g>`; } return r; };
   const pr = poeRender; poeRender = function () { const r = pr.apply(this, arguments); if (cur === K) sync(); return r; };
   const sh = show; show = function () { MV.stop(); const r = sh.apply(this, arguments); return r; }; sync();
 }
-MVP('2b', { on: () => SCENES['2b'].S.pan === 'A', from: 0, to: 100, step: .5, dur: 11000, val: 0, lab: 'Рост и деление', unit: '%', draw: (v, k) => MVS.vesicle(v, k) });
-MVP('3b', { on: () => SCENES['3b'].S.pan === 'B', from: 0, to: 20, step: .05, dur: 20000, val: 0, lab: 'Поток протонов', draw: v => { const p = S12P.raw(N13.atpm(v, 0)), T = P12.T, o = { a: 'start', s: 13.2, c: P12.MUT }; return '<!--vb ' + Math.ceil(p.h + 44) + '-->' + p.s + T(4, p.h + 18, 'Поток протонов вращает ротор;', o) + T(4, p.h + 35, 'за оборот образуются 3 молекулы АТФ.', o); } });
+/* Шкала этапов под рисунком называет тот этап, который показан (31.12.2026): вход, копирование, (ускорение роста), рост, деление, дочерние везикулы. */
+const stage2B = v => { const a = TLS['2b']; if (!a || $('tl2b').hidden) return; const n = a.end, B = n === 6 ? [10, 38, 44, 60, 88] : n === 5 ? [10, 38, 60, 88] : null; if (!B) return; const j = 1 + B.filter(q => v >= q).length; if (Math.ceil(a.T - 1e-6) !== j) a.seek(j); };
+const M2B = () => OC.s2b(Object.assign({}, KIT2B.parts, { link: segVal('t2_link') === '1', parasite: segVal('t2_par') === '1' }));
+MVP('2b', { on: () => SCENES['2b'].S.pan === 'A', key: () => { const o = M2B(); return ['membrane', 'template', 'polymerase', 'nucleotides', 'fattyAcids', 'parasite'].map(q => +!!o[q]).join(''); }, from: 0, to: 100, step: .5, dur: 13000, val: 0, lab: 'Ход процесса', unit: '%', draw: (v, k) => { stage2B(v); return MVS.proto(v, k, M2B()); } });
+/* Поток через АТФ-синтазу есть только при работающем насосе и самом ферменте: без них плеера нет, остаётся схема условий (31.12.2026).
+   С разобщителем — тот же счёт, что в шаге 27 «Объяснений»: протоны через фермент и в обход считаются отдельно. */
+const M3B = () => OC.s3c({ pump: KIT3B.parts.pump !== false, atpSynthase: KIT3B.parts.atpSynthase !== false, uncoupler: segVal('t3_unc') === '1' });
+MVP('3b', { on: () => SCENES['3b'].S.pan === 'B' && M3B().atp !== 'no', key: () => M3B().key, from: 0, to: () => M3B().uncoupler ? 12 : 20, step: .05, dur: () => M3B().uncoupler ? 14000 : 20000, val: 0, lab: 'Поток протонов', draw: v => { const u = M3B().uncoupler ? 1 : 0, p = u ? S12P.raw(N13.atpm(v, 1)) : S12P.raw(N13.atpm(v, 0)), T = P12.T, o = { a: 'start', s: 13.2, c: P12.MUT }; return '<!--vb ' + Math.ceil(p.h + 61) + '-->' + p.s + (u ? ['Часть протонов идёт в обход фермента:', 'ротор вращается медленнее, АТФ меньше.'] : ['Поток протонов вращает ротор;', 'за оборот образуются 3 молекулы АТФ.']).concat('Протоны снаружи накопил насос, здесь он не показан.').map((q, i) => T(4, p.h + 18 + i * 17, q, o)).join(''); } });
 /* ---------- запуск ---------- */
 document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
 document.title = t('doc_title');
