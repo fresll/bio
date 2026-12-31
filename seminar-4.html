@@ -5334,7 +5334,7 @@ const ro=(d,i,x,y,g)=>{const on=act===i,c=i===1?COL.yes:i===4?COL.no:MUT;return 
 const hint=!o.wait,s=fld(1,436,g=>lumR(g,0,366,1,Y)+flat(Y,-6,372,[],OM)
 +ro('M126 322Q214 322 218 252',0,219,243,-86)+(!hint?'':ro('M232 124Q256 102 280 100',1,289,100,0)+ro('M188 106Q174 74 144 66',2,135,64,192)+ro('M40 182Q36 216 54 236',3,60,243,48)+ro('M226 178Q244 214 270 223',4,279,226,17))
 +cnx2(CX)+(hint?ugt(L(46,72,S(tt,1.8,1.92)*(1-S(tt,2.03,2.1))),150,.2,4.4)+[[PB,0,{man:9,glc:1},0],[PU,0,{man:9,glc:1},2],[PF,0,{man:9,glc:0},0],[[314,102,PI],1,{man:9,glc:0},1],[[300,228,PI],0,{man:7,glc:0},4]].filter(q=>Math.hypot(r_.p[0]-q[0][0],r_.p[1]-q[0][1])>26).map(([p,f,g])=>op(.3,pr(p,f,g))).join(''):'')+(hint?op(L(.55,1,S(tt,2.4,2.55)),enz(244,241,PI*1.12,12.5)):'')+r_.z
-+lab(12,24,'просвет ЭПР',{c:COL.out})+lab(12,425,'цитозоль',{c:COL.cyt})
++lab(12,24,'просвет ЭПР',{c:COL.out})+lab(12,425,'цитозоль',{c:COL.cyt})+(hint&&!o.pr?op(S(tt,1.32,1.4),labs(354,409,['другой исход:','белок ещё не свернулся'],{a:'end'})):'')
 +labs(128,259,['отщеплён','остаток','глюкозы'],{c:act===0?INK:MUT})+(!hint?'':labs(138,24,['присоединён','остаток глюкозы'],{c:act===2?INK:MUT})+labs(354,24,['к выходу','из ЭПР'],{a:'end',c:act===1?COL.yes:MUT})+G('chan',labs(354,o.pr?336:337,o.pr?['удалены остатки маннозы','к разрушению белка']:['удалены определённые остатки','маннозы: сигнал к разрушению'],{a:'end',c:act===4?COL.no:MUT}))));
 const q=key(442,[[(x,y)=>at([x,y+7,0],cnx(0,0),.42),'калнексин',9]].concat(hint?[[(x,y)=>ugt(x,y,.2,1.9),'глюкозилтрансфераза',11],[(x,y)=>enz(x,y,0,8.5),'маннозидаза',9]]:[],[[(x,y)=>sug('N',x,y,5),'N-ацетилглюкозамин',6],[(x,y)=>sug('M',x,y,5),'манноза',6],[(x,y)=>sug('G',x,y,5),'глюкоза',6]]));return{h:442+q.h,s:s+q.s}},
 mv:{from:0,to:3,at:[0,1,2,3],dur:16000,lab:'Ход цикла'}};
@@ -5374,7 +5374,10 @@ if(t>=3.55)cu=[XU,L(262,YT+RU+20,hi),RU];if(inT)cu[1]=L(YT+RU+20,YT-14,S(t,3.76,
 if(free){const ci=circ(...c);Ft=inE?TG:uni(0,TG,ci);if(inE&&t<2.92)Fe=uni(L(2,18,S(t,2.52,2.7)),EN,ci)}else Ft=b.F;
 if(up>0&&!inT){if(t<3.55)Fe=ug.F;else Ft=uni(0,TG,circ(...cu))}
 if(inT&&t<4.02)Ft=uni(L(2,16,S(t,3.76,3.9)),TG,circ(...cu));
-const Mt=memb(Ft,Object.assign({x0:-6,x1:374,y0:14,y1:free&&!inE?430:340},O)),Me=memb(Fe,Object.assign({x0:-2,x1:374,y0:170,y1:476},O));
+/* 4→5: лизосома подходит к эндосоме, мембраны сливаются, гидролазы переходят через общий просвет, затем органеллы расходятся */
+const ly={y:LYY-37*S(t,4.05,4.2)*(1-S(t,4.68,4.8)),n:S(t,4.18,4.27)*(1-S(t,4.6,4.68)),on:t>4.05&&t<4.8};
+if(ly.on){const FL=(x,y)=>{const a=(x-186)/112,b=(y-ly.y)/37,k=Math.hypot(a,b);return k<.05?-37:k*(k-1)/Math.hypot(a/112,b/37)};Fe=ly.n>0?uni(10*ly.n,EN,FL,BISL.cap(188,440,188,470,L(-11,23,ly.n))):uni(0,EN,FL)}
+const Mt=memb(Ft,Object.assign({x0:-6,x1:374,y0:14,y1:free&&!inE?430:340},O)),Me=memb(Fe,Object.assign({x0:-2,x1:374,y0:170,y1:ly.on?612:476},O));
 const an=[-96,0,96].map(v=>v*PI/180),ap=bu<1?Math.min(1,(b.q||.05)/(150*PI/180)):1,x0=[-52,0,52];
 const RP=an.map((a,i)=>{let p,F=Ft;if(t<1.1)p=[XD+x0[i],YT];else if(!free){const u=S(t,1.1,1.45),q=[b.c[0]+b.c[2]*Math.sin(a*ap),b.c[1]+b.c[2]*Math.cos(a*ap)];p=[L(XD+x0[i],q[0],u),L(YT,q[1],u)]}
 else if(t<2.52){const r=a+PI*S(t,2.14,2.5);p=[c[0]+R*Math.sin(r),c[1]+R*Math.cos(r)];F=circ(...c)}
@@ -5383,20 +5386,21 @@ else{const d=[80,0,-80][i]*PI/180+PI*S(t,3.55,3.77);p=[cu[0]+RU*Math.sin(d),cu[1
 return onm(F,p[0],p[1])});
 const bind=[0,1,2].map(i=>S(t,.15+.2*i,.45+.22*i)),st=[[150,92],[212,76],[300,84]],E0=[[190,392],[240,406],[286,390]],rel=hold?0:S(t,2.86,3);
 let hy='';RP.forEach((p,i)=>{const r=6.6,q=loc(p,0,SK*HY(O.h/SK)-PHD(6.6)),on=[q[0],q[1],p[2]];let h;if(t<1.02)h=mp([st[i][0]+3*Math.sin(t*9+i),st[i][1],[1.2,-.8,.6][i]],on,bind[i]);else if(t<2.86)h=on;else{const j=2-i,w=[E0[j][0]+3*Math.sin(t*7+j*2),E0[j][1]+2*Math.cos(t*6+j),[.5,-.6,.9][j]];const a0=mp([XD+[64,0,-64][i],YE+30,PI],w,rel);h=t<3?mp(on,w,rel):w}
-const go5=S(t,4.08,4.3),in5=S(t,4.3,4.5),po=t>=4.58?S(t,4.58+.07*i,4.8+.07*i):0,j5=2-i,LP=[[134,LYY-6,.5],[186,LYY+8,-.6],[240,LYY-8,.9]][j5];if(go5<1)hy+=op(1-go5,hyd(h[0],h[1],h[2],{p:1,r}));if(in5>0)hy+=op(in5,hyd(LP[0],LP[1],LP[2],{p:po<=0,gl:1,r}));if(po>0&&po<1){const q=loc(LP,0,PHD(r));hy+=op(1-S(po,.5,1),phos(q[0]+9*po,q[1]+14*po,2.8))}});
+const u5=S(t,4.27+.05*i,4.5+.05*i),po=t>=4.8?S(t,4.8+.05*i,4.9+.05*i):0,j5=2-i,LP=[[134,ly.y-6,.5],[186,ly.y+8,-.6],[240,ly.y-8,.9]][j5];if(u5>0){const N1=[188,432,0],N2=[188,480,0];h=u5<.45?mp(h,N1,u5/.45):u5<.7?mp(N1,N2,(u5-.45)/.25):mp(N2,LP,(u5-.7)/.3)}hy+=hyd(...h.slice(0,3),{p:po<=0,gl:1,r});if(po>0&&po<1){const q=loc(LP,0,PHD(r));hy+=op(1-S(po,.5,1),phos(q[0]+9*po,q[1]+14*po,2.8))}});
 const mol=RP.map(p=>recep(p,{h:O.h/SK,k:SK})).join('');
 let co='';if(t>1.06&&t<2.32)co=coat('cl',b.c[0],b.c[1],free?R:b.c[2],{k:.5,g:asm,fr:bu<2.2?.5+.3*S(bu,.6,1.4)+.1*S(bu,1.4,2.2):1,go:off});
 if(t>1.06&&t<2.32)hy+=op(asm*(1-off),RP.map(p=>adp(p,16.5,1.1,5.5)).join(''));
-return{Mt,Me,mol,hy,co,up,cu,t}};
+return{Mt,Me,mol,hy,co,up,cu,t,ly}};
 const nm=['связывание','пузырёк','отделение','возврат','фосфат отщеплён'];
 S4P.m6pc={v(a,t,T_){const o=a[2]||{},tt=T_??(a[1]===4&&!o.pr?3.57:a[1]||1),r=cyc(tt,o.neutral),H=596,cur=tt<1.04?1:tt<2.04?2:tt<3.04?3:tt<4.04?4:5;
-const s=fld(1,H,g=>`<path d="${r.Mt.lum}" fill="${COL.lum}" fill-rule="evenodd"/><path d="${r.Me.lum}" fill="${o.neutral?'#E9EEF2':COL.endo}" fill-rule="evenodd"/>`+cell(ell(186,LYY,112,37),COL.lyso,Object.assign({g:'lysosome',gl:'lysosome'},O))+r.co+G('tgn',r.Mt.s)+G('endosome',r.Me.s)+r.mol+r.hy+lab(12,LYY+44,'лизосома',{c:'#7E2F22'})
-+lab(34,74,'транс-сеть',{c:COL.out})+lab(332,74,'pH 6,5–6,7',{a:'end',c:COL.out,w:600})+lab(50,406,'эндосома',{c:COL.sigE})+(o.pr&&(o.nopH||o.neutral)?(o.neutral&&!o.nopH?lab(50,423,'не закислена',{c:COL.no,w:600}):''):lab(50,423,'pH ≈ 6',{c:COL.sigE,w:600}))
+const F5=S(tt,4.07,4.14)*(1-S(tt,4.77,4.83)),V5=1-S(tt,4.04,4.07)*(1-S(tt,4.83,4.87)),mx=.5*S(tt,4.25,4.5)*(1-S(tt,4.62,4.8)),CE=mix(COL.endo,COL.lyso,mx),CL=mix(COL.lyso,COL.endo,mx);
+const s=fld(1,H,g=>`<path d="${r.Mt.lum}" fill="${COL.lum}" fill-rule="evenodd"/><path d="${r.Me.lum}" fill="${o.neutral?'#E9EEF2':CE}" fill-rule="evenodd"/>`+(r.ly.on?`<path d="M${ell(186,r.ly.y,103.5,28.5).map(q=>n1(q[0])+' '+n1(q[1])).join('L')}Z" fill="${CL}"/>`:cell(ell(186,LYY,112,37),COL.lyso,Object.assign({g:'lysosome',gl:'lysosome'},O)))+r.co+G('tgn',r.Mt.s)+G('endosome',r.Me.s)+r.mol+r.hy+lab(12,LYY+44,'лизосома',{c:'#7E2F22'})
++lab(34,74,'транс-сеть',{c:COL.out})+lab(332,74,'pH 6,5–6,7',{a:'end',c:COL.out,w:600})+lab(50,406,'эндосома',{c:COL.sigE})+(o.pr&&(o.nopH||o.neutral)?(o.neutral&&!o.nopH?lab(50,423,'не закислена',{c:COL.no,w:600}):''):op(1-r.ly.n,lab(50,423,'pH ≈ 6',{c:COL.sigE,w:600})))
 +(o.pr?'':path('M334 160V324',cur===2?MUT:'#A9B8C4',2.2,'stroke-dasharray="6 5"')+`<path d="M334 333l-5 -9h10z" fill="${cur===2?MUT:'#A9B8C4'}"/>`+path('M22 330V166',cur===4?MUT:'#A9B8C4',2.2,'stroke-dasharray="6 5"')+`<path d="M22 157l-5 9h10z" fill="${cur===4?MUT:'#A9B8C4'}"/>`
-+[[324,108],[334,236],[322,392],[22,236],[214,470]].map(([x,y],i)=>step(x,y,i+1,i+1===cur?1:i+1<cur?2:0)).join(''))
-+lab(12,22,'цитозоль',{c:COL.cyt})+(o.nopH||o.neutral?'':lab(o.pr?204:232,475,'к лизосоме',{c:COL.sigE})+ar(188,456,188,488,cur===5||o.pr?COL.sigE:'#C9A193',2.6))+(o.extra||''));
++[[324,108],[334,236],[322,392],[22,236],[L(214,330,F5),L(470,482,F5)]].map(([x,y],i)=>step(x,y,i+1,i+1===cur?1:i+1<cur?2:0)).join(''))
++lab(12,22,'цитозоль',{c:COL.cyt})+(o.nopH||o.neutral?'':op(V5,labs(o.pr?204:232,467,['слияние','с лизосомой'],{c:COL.sigE,h:15.5})+ar(188,456,188,488,cur===5||o.pr?COL.sigE:'#C9A193',2.6))+op(r.ly.n,lab(354,LYY+44,'эндосома слилась с лизосомой',{a:'end',c:COL.sigE})))+(o.extra||''));
 const q=key(H+6,[[(x,y)=>hyd(x,y,0,{r:7}),'гидролаза',8],[(x,y)=>icM6(x,y),o.pr?'метка M6P на N-гликане':'метка M6P',12],[(x,y)=>at([x,y+4,0],recep([0,0,0]),.62),'рецептор M6P',7],[(x,y)=>D.trisk(x,y,.36,0,.2,{w:2}),'клатрин',9],[(x,y)=>adp([x,y,0],0,1.35,0),'адаптер',9]].filter((_,i)=>!(o.drop||[]).includes(i)));
-return{h:H+6+q.h,s:s+q.s}},mv:{from:0,to:5,at:[1,2,3,3.57,5],dur:20000,lab:'Ход цикла'}};
+return{h:H+6+q.h,s:s+q.s}},mv:{from:0,to:5,at:[1,2,3,3.57,5],dur:22000,lab:'Ход цикла'}};
 const NM=[['поступление в ЭПР'],['сворачивание и','контроль качества'],['выход из ЭПР'],['модификации','в аппарате Гольджи'],['сортировка','в транс-сети'],['доставка и топология']],OBP={1:['задержка белка в ЭПР,','длительная связь','с шаперонами'],5:['наличие рецептора','на поверхности,','доступность','N-концевого домена']},OB=[['отщепление сигнального','пептида, N-гликан','(если характерны для белка)'],['задержка белка,','связь с шаперонами'],['белок в отделившихся','носителях с оболочкой','COP-II'],['метка M6P','на гидролазе, которая','в норме её получает'],['локализация белка'],['N-концевой домен снаружи']];
 const NP=[[24,602],[120,446],[176,343],[172,268],[172,206],[24,30]],TX=[[114,594],[139,442],[194,343],[189,261],[189,194],[84,26]];
 const SET={medium:[0,1,2,4,5],func:[1,3,5]};

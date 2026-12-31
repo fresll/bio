@@ -2750,11 +2750,11 @@ const cellFig=(o,t,mask)=>{const g0=o.ph==='G0';let u=t,ph=o.ph;if(!g0){ph=u<.2?
 let s=card(1,70)+D6.strip(12,10,g0?254:342,{sel:g0?'—':ph==='D'?'M':ph})+(g0?K7.G('g0',box(282,10,72,24,6,'#8796A5',null)+T(318,27,'G0',{s:13.6,w:700,c:'#fff'})):'');
 if(!g0){const W=342,x0=12,q={G1:[0,.4],S:[.4,.71],G2:[.71,.88],M:[.88,1]}[ph==='D'?'M':ph],b={G1:[0,.2],S:[.2,.62],G2:[.62,.75],M:[.75,1]}[ph==='D'?'M':ph],x=x0+W*L(q[0],q[1],cl((u-b[0])/(b[1]-b[0])));s+=`<path d="M${f(x)} 36l-6 10h12z" fill="${INK}"/>`}
 s+=T(12,62,{G1:'до S-фазы ДНК не удвоена',S:'S-фаза: ДНК копируется',G2:'вся ядерная ДНК скопирована',M:u<.85?'митоз, до расхождения хроматид':'митоз: хроматиды расходятся',D:'две дочерние клетки',G0:'клетка вне цикла: ДНК не копируется'}[ph],{a:'start',s:14.2,w:700});
-s+=box(1,78,364,232,14,'#EAF3F9',null);const N=[['m',-26,60],['p',26,46]],Y=194,CB={h:4.6,r:1.6,sp:4};
-if(ds<=0){s+=D6.cell(183,Y,174,107,CB)+K7.G('nucleus',D6.nucleus(183,Y,82-14*dis,{op:dis,n:6}));N.forEach(([c,d,l])=>s+=chr(183+d,Y-4,l,c,g0?0:r,ph==='M'?3*kc:0,kc))}
-else{const th=L(34,45.35,ds)*PI/180,A=174;s+=D6.cass(183,Y,A*Math.sin(th),A*Math.cos(th),{sy:L(1.07,1.32,ds)}).map(P=>D6.cellP(P,CB)).join('');const dx=99*ds,q=S(u,.93,.955),e=1-S(u,.94,.99);if(u<.9)s+=op(1-S(u,.84,.9),K7.G('nucleus',D6.nucleus(183,Y,68,{op:1,n:6})));[-1,1].forEach(k=>{if(q>0)s+=op(q,K7.G('nucleus',D6.nucleus(183+k*dx,Y,50,{op:e,n:4})));N.forEach(([c,d,l])=>s+=one(183+k*dx+d*L(1,.66,ds)+k*5*(1-ds),Y-3,l*L(1,.82,ds),c,kc))})}
-const v=ph==='S'?2+2*r:ph==='G1'||g0||ph==='D'?2:4;s+=card(318,70)+scale(340,2,v,ph==='D'?'количество ДНК: по 2c в каждой клетке':ph==='S'?'количество ДНК: между 2c и 4c':ph==='M'?'количество ДНК в клетке: 4c':`количество ДНК в ядре: ${v}c`);
-return{s,h:390}};
+s+=box(1,78,364,232,14,'#EAF3F9',null);const N=[['m',-26,60,-37],['p',26,46,33]],al=g0?0:S(u,.757,.8),av=g0?0:S(u,.75,.785),rb=S(u,.9,.95),Y=194,CB={h:4.6,r:1.6,sp:4};
+if(ds<=0){s+=D6.cell(183,Y,174,107,CB)+K7.G('nucleus',D6.nucleus(183,Y,82-8*dis,{op:dis,n:6,t:.35+Math.round(17.4*dis)/100}));N.forEach(([c,d,l,e])=>s+=chr(183+d*(1-al),Y-4+e*av,l,c,g0?0:r,ph==='M'?3*kc:0,kc))}
+else{const th=L(34,45.35,ds)*PI/180,A=174;s+=D6.cass(183,Y,A*Math.sin(th),A*Math.cos(th),{sy:L(1.07,1.32,ds)}).map(P=>D6.cellP(P,CB)).join('');const dx=99*ds,q=S(u,.93,.955),e=1-S(u,.94,.99);if(u<.9)s+=op(1-S(u,.84,.9),K7.G('nucleus',D6.nucleus(183,Y,74,{op:1,n:6,t:.52})));[-1,1].forEach(k=>{if(q>0)s+=op(q,K7.G('nucleus',D6.nucleus(183+k*dx,Y,50,{op:e,n:4})));N.forEach(([c,d,l,e])=>s+=one(183+k*dx+d*.66*rb+k*5*(1-ds),Y-4+e*L(1,.86,ds)*(1-rb)+rb,l*L(1,.82,ds),c,kc))})}
+const v=ph==='S'?2+2*r:ph==='G1'||g0||ph==='D'?2:4;s+=card(318,88)+T(183,395,ph==='D'?'в каждой клетке показаны две хромосомы из 46':'показаны две хромосомы из 46',{s:13.6,c:MUT})+scale(340,2,v,ph==='D'?'количество ДНК: по 2c в каждой клетке':ph==='S'?'количество ДНК: между 2c и 4c':ph==='M'?'количество ДНК в клетке: 4c':`количество ДНК в ядре: ${v}c`);
+return{s,h:408}};
 const LG=[['#006CA3','хромосома от матери'],['#D9705A','хромосома от отца'],['#D9A441','соединение сестринских хроматид']];
 K7.a4cell=(o,mask,t)=>{const r=cellFig(o,t==null?AT[o.ph]:t,mask);r.lg=LG;return r};
 F7['7.26']=(m,u)=>{const mv={sync:[0,.2,.62,.8],at:[.08,.42,.68,1],dur:16000,lab:'Ход клеточного цикла'};if(u===undefined)u=mv.at[m];const r=cellFig({ph:'G1'},u);return{s:r.s,h:r.h,mv,lg:LG}};
@@ -2920,7 +2920,7 @@ s+=T(262,176,'новая цепь',{s:14.4,w:700})+T(262,204,o.ready?'готов
 const rowsN=(p,y,hl)=>{let s=G('dnahist',card(y,96));[['2c',p[0],0,62],['между 2c и 4c',p[1],1,186],['4c',p[2],2,308]].forEach(([t,n,c,x])=>{s+=hl&&c===1?box(x-54,y+5,108,86,12,'none','#006CA3',2.4):'';for(let i=0;i<n;i++)s+=G('cell',dot(x-35+(i%6)*14,y+24+Math.floor(i/6)*16,6,NC[c][0],`stroke="${NC[c][1]}" stroke-width="1.4"`));s+=T(x,y+64,t,{s:13.8,w:700})+T(x,y+83,`клеток: ${n}`,{s:13.6,w:600,c:MUT})});return s};
 const d4a=(o,mask,ph,hl)=>{if(o.view==='pop'){if(mask)return{s:card(1,290)+T(12,28,'Тип ткани не указан',{a:'start',s:15,w:700})+K7.axis(o.pop,60,{q:1})+T(183,308,'количество ДНК в клетке',{s:14,w:700,c:MUT}),h:318,lg:K7.lgd(o.pop)};
 const h={blood:302,neuron:342}[o.ctx]||322;return{s:K7.tissue(o.ctx)+rowsN(o.pop,h+6,hl),h:h+104,lg:[[NC[0][0],'2c','o'],[NC[1][0],'между 2c и 4c','o'],[NC[2][0],'4c','o']]}}
-const r=K7.a4cell(o,mask);if(hl&&o.ph==='G0'){r.s+=card(396,40)+T(12,421,'идут транскрипция, синтез белка и репарация',{a:'start',s:14,w:700,c:GR});r.h=438}return r};
+const r=K7.a4cell(o,mask);if(hl&&o.ph==='G0'){r.s+=card(414,40)+T(12,439,'идут транскрипция, синтез белка и репарация',{a:'start',s:14,w:700,c:GR});r.h=456}return r};
 DN.s1b.draw=o=>out(d1b(o));DN.s2b.draw=o=>out(d2b(o));DN.s3b.draw=o=>out(d3b(o));DN.s4b.draw=o=>out(d4b(o));
 const A1=DN.a1,A2=DN.a2,A3=DN.a3,A4=DN.a4;
 A1.draw=(o,t,mask)=>out(d1a(o,mask));A1.view=(a,t,T0)=>{const o=A1.model(...a);return out(d1a(hid('1a')?(pk('1a')==='p1a_4'?Object.assign({},o,{n:6,state:'stop'}):A1.frame(o,0)):T0==null?o:A1.frame(o,T0),a[3]==='mask'))};

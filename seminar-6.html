@@ -5009,13 +5009,12 @@ let HID=false;const bC=(x,y,n)=>HID?'':dot(x,y,9.200,INK)+T(x,y+4.700,n,{s:13,w:
 const wavy=(x,y,l,c,i,dy=0)=>{const P=[];for(let k=0;k<=34;k++){const u=k/34;P.push([x-l/2+l*u,y+dy+Math.sin(u*8.500+i*1.700)*2.600])}return G('chromatin',path('M'+P.map(p=>n1(p[0])+' '+n1(p[1])).join('L'),CC[c+'E'],5.200)+path('M'+P.map(p=>n1(p[0])+' '+n1(p[1])).join('L'),CC[c],3.600))};
 /* хромосома в ядре интерфазы: одна или две нити; центромера — тёмная точка */
 const inter=(x,y,l,c,i,two)=>wavy(x,y,l,c,i,two?-4:0)+(two?wavy(x,y,l,c,i,4)+[-.36,.36].map(u=>G('cohesin',el(x+u*l,y,3,8,'none',CC.coh,2))).join('')+el(x,y,4,8.500,CC.kin,'#fff',.8):dot(x,y,4.200,CC.kin,'stroke="#fff" stroke-width=".8"'));
-/* K — счётчик номеров */
-const mk=()=>({c:0,d:0});
-/* столбец хромосом: LS — список [происхождение, длина]; kind: 'i1','i2','X','l','r' */
-const colm=(X,Y,LS,kind,K,o={})=>{const n=LS.length,dy=o.dy||38;let s='';LS.forEach(([c,l],i)=>{const y=Y+(i-(n-1)/2)*dy,k=o.k||1;
-if(kind==='i1'||kind==='i2'){const lw=(l>30?66:46)*k,two=kind==='i2';s+=inter(X,y,lw,c,i,two)+bC(X-lw/2-14,y,++K.c)+bD(X+lw/2+14,y,++K.d)+(two?bD(X+lw/2+33,y,++K.d):'')}
-if(kind==='X'){s+=chrom(X,y,{c,l:l*.92*k,w:7.200*k,coh:1,kk:.9})+bC(X-24,y,++K.c)+bD(X+24,y,++K.d)+bD(X+43,y,++K.d)}
-if(kind==='l'||kind==='r'){const d=kind==='l'?-1:1;s+=single(X,y,{c,l:l*.92*k,w:7.200*k,d,kk:.9});s+=bC(X-d*(o.in||30),y,++K.c)+bD(X-d*(o.in||30)-d*20,y,++K.d)}
+/* номера: до S-фазы номер молекулы ДНК равен номеру хромосомы. После S-фазы сестринские хроматиды хромосомы i (от 0) получают номера 2i+1 и 2i+2 и сохраняют их во всех стадиях; отделившись, хроматида становится хромосомой с тем же номером */
+/* столбец хромосом: LS — список [происхождение, длина]; kind: 'i1','i2','X','l','r'; o.sd — какая из сестринских хроматид (0 или 1), если они уже разошлись */
+const colm=(X,Y,LS,kind,o={})=>{const n=LS.length,dy=o.dy||38;let s='';LS.forEach(([c,l],i)=>{const y=Y+(i-(n-1)/2)*dy,k=o.k||1,a=2*i+1,sd=kind==='l'?0:kind==='r'?1:o.sd,q=sd==null?i+1:a+sd;
+if(kind==='i1'||kind==='i2'){const lw=(l>30?66:46)*k,two=kind==='i2';s+=inter(X,y,lw,c,i,two)+bC(X-lw/2-14,y,q)+bD(X+lw/2+14,y,two?a:q)+(two?bD(X+lw/2+33,y,a+1):'')}
+if(kind==='X'){s+=chrom(X,y,{c,l:l*.92*k,w:7.200*k,coh:1,kk:.9})+bC(X-24,y,q)+bD(X+24,y,a)+bD(X+43,y,a+1)}
+if(kind==='l'||kind==='r'){const d=kind==='l'?-1:1;s+=single(X,y,{c,l:l*.92*k,w:7.200*k,d,kk:.9});s+=bC(X-d*(o.in||30),y,q)+bD(X-d*(o.in||30)-d*20,y,q)}
 });return s};
 const A4=[['m',36],['p',36],['m',24],['p',24]],NCX={m:'мейоз',i:'митоз'};
 /* данные модели: OC.nc */
@@ -5033,28 +5032,29 @@ const rv=(o.arms===0?[vc]:[.08,vc,.60,.93]),cw=Math.max(1.700,w*.24),RX=(v,k)=>X
 s+=G('homologs',rod(mo,w,lf)+rod(po,w,rt)+rod(b,w,rt,xo?[[fr(b),1]]:[])+rod(a,w,lf,xo?[[fr(a),1]]:[]));s+=rv.map(v=>[-1,1].map(k=>cohF(RX(v,k),y(v),w+2.200,w*.42,cw)).join('')).join('');
 if(o.sgo)s+=[-1,1].map(k=>gt(RX(vc,k),y(vc)-w*.35,D6.sgo(0,0,w*1.250))).join('');
 const kk=w/8;s+=o.kin===0?'':[-1,1].map(k=>[-1,1].map(e=>D6.kin(RX(vc,k)+k*(2*ws+w*.25),y(vc)+e*3.300*kk,kk*.86,k<0?180:0)).join('')).join('');return G('bivalent',s)};
-const biv=(X,Y,l,K,o={})=>bival(X,Y,Object.assign({l,w:7},o))+(o.num===0?'':bC(X-40,Y-10,++K.c)+bC(X+40,Y-10,++K.c)+bD(X-59,Y+10,++K.d)+bD(X-40,Y+10,++K.d)+bD(X+40,Y+10,++K.d)+bD(X+59,Y+10,++K.d));
+/* g — пара гомологов: 0 — длинные, 1 — короткие; у материнского гомолога хроматиды 4g+1 и 4g+2, у отцовского 4g+3 и 4g+4 */
+const biv=(X,Y,l,g,o={})=>bival(X,Y,Object.assign({l,w:7},o))+bC(X-40,Y-10,2*g+1)+bC(X+40,Y-10,2*g+2)+[-59,-40,40,59].map((x,j)=>bD(X+x,Y+10,4*g+1+j)).join('');
 /* o: proc, moment, unit, both, hide — подпись закрыта до ответа */
-function counts(o={}){HID=!!o.hide;const proc=o.proc||'mitosis',m=o.moment||'G1',K=mk();let s='';const X=183,num=!o.hide;const tall=m==='G1'||m==='G2'||m==='prophase'||m==='prophase_I';let H=tall?284:252,t='';const YC=tall?142:126,zero=()=>{K.c=K.d=0};
+function counts(o={}){HID=!!o.hide;const proc=o.proc||'mitosis',m=o.moment||'G1';let s='';const X=183,num=!o.hide;const tall=m==='G1'||m==='G2'||m==='prophase'||m==='prophase_I';let H=tall?284:252,t='';const YC=tall?142:126;
 const mom=proc==='mitosis'&&m==='telophase'?(o.unit==='nucleus'?'telophase_nucleus':'telophase_cell'):m;
 const two2=(x,z)=>cell(x,YC,87,100,Object.assign({in:z},M));
-if(m==='G1'||m==='G2'||m==='prophase'){const nd=nucleus(X,YC,104,{n:7,h:4,r:1.400,in:colm(X-(m==='G1'?0:9),YC,A4,m==='G1'?'i1':m==='G2'?'i2':'X',K,{dy:m==='prophase'?39:36,k:m==='prophase'?.92:1})});s+=cell(X,YC,176,134,Object.assign({in:nd},M))}
-else if(m==='metaphase'){let z=[-1,1].map(d=>[0,1,2,3].map(i=>mt([[X+d*132,YC],[X+d*8,YC+(i-1.500)*42]],{w:1.500})).join('')).join('');z=op(.55,z)+colm(X,YC,A4,'X',K,{dy:42});s+=cell(X,YC,176,122,Object.assign({in:z+cen(X-138,YC,1.100)+cen(X+138,YC,1.100)},M))}
-else if(m==='anaphase'){s+=cell(X,YC,176,116,Object.assign({in:op(.6,[-1,1].map(d=>[0,1,2,3].map(i=>mt([[X+d*150,YC],[X+d*114,YC+(i-1.500)*39]],{w:1.500})).join('')+[-1,1].map(q=>mt(cr([[X+d*150,YC],[X+d*96,YC+q*39+d*1.600],[X-d*26,YC+q*39+d*1.600]],8),{w:1.300,g:'pmt'})).join('')).join(''))+cen(X-152,YC,1)+cen(X+152,YC,1)+colm(X-108,YC,A4,'l',K,{dy:39,in:34,k:.92})+colm(X+108,YC,A4,'r',K,{dy:39,in:34,k:.92})},M))}
-else if(m==='telophase'){s+=cassRH(X,YC,179,74,{sy:1.560}).map(P=>cellP(P,Object.assign({in:[-1,1].map(d=>nucleus(X+d*87,YC,66,{n:5,h:3.200,r:1.200,in:colm(X+d*87,YC,A4,'i1',K,{dy:21.5,k:.58})})).join('')},M))).join('')}
-else if(m==='after_cytokinesis'){s+=[-1,1].map(d=>(zero(),two2(X+d*92,nucleus(X+d*92,YC,66,{n:5,h:3.200,r:1.200,in:colm(X+d*92,YC,A4,'i1',K,{dy:21.5,k:.58})})))).join('')}
-else if(m==='prophase_I'||m==='metaphase_I'){let z='';if(m==='prophase_I')z=nucleus(X,YC,104,{n:7,h:4,r:1.400,in:biv(X,102,64,K)+biv(X,180,46,K)});else z=op(.6,[-1,1].map(d=>[84,168].map(y=>mt([[X+d*140,YC],[X+d*24,y]],{w:2})).join('')).join(''))+cen(X-144,YC,1.100)+cen(X+144,YC,1.100)+biv(X,84,64,K,{dk:9})+biv(X,168,46,K,{dk:9});s+=cell(X,YC,176,tall?134:122,Object.assign({in:z},M))}
-else if(m==='anaphase_I'){const q=(d,c)=>[[90,46],[164,34]].map(([y,l])=>mt([[X+d*158,YC],[X+d*108,y]],{w:1.800})+chrom(X+d*96,y,{c,l,w:7.200,coh:1,sgo:1,kin:d<0?'l':'r',kk:.9,sg1:d>0?[[.72,1]]:[],sg2:d<0?[[.72,1]]:[]})+bC(X+d*62,y-1,++K.c)+bD(X+d*42,y-1,++K.d)+bD(X+d*23,y-1,++K.d)).join('');s+=cell(X,YC,178,100,Object.assign({in:q(-1,'m')+q(1,'p')+cen(X-160,YC,1)+cen(X+160,YC,1)},M))}
-else if(m==='after_MI'||m==='metaphase_II')s+=[-1,1].map(d=>(zero(),two2(X+d*92,[[-31,46],[31,34]].map(([q,l])=>chrom(X+d*92-9,YC+q,{c:d<0?'m':'p',l,w:7.200,coh:1,kk:.9,[d<0?'sg2':'sg1']:[[.74,1]]})+bC(X+d*92-33,YC+q,++K.c)+bD(X+d*92+15,YC+q,++K.d)+bD(X+d*92+34,YC+q,++K.d)).join('')))).join('');
+if(m==='G1'||m==='G2'||m==='prophase'){const nd=nucleus(X,YC,104,{n:7,h:4,r:1.400,in:colm(X-(m==='G1'?0:9),YC,A4,m==='G1'?'i1':m==='G2'?'i2':'X',{dy:m==='prophase'?39:36,k:m==='prophase'?.92:1})});s+=cell(X,YC,176,134,Object.assign({in:nd},M))}
+else if(m==='metaphase'){let z=[-1,1].map(d=>[0,1,2,3].map(i=>mt([[X+d*132,YC],[X+d*8,YC+(i-1.500)*42]],{w:1.500})).join('')).join('');z=op(.55,z)+colm(X,YC,A4,'X',{dy:42});s+=cell(X,YC,176,122,Object.assign({in:z+cen(X-138,YC,1.100)+cen(X+138,YC,1.100)},M))}
+else if(m==='anaphase'){s+=cell(X,YC,176,116,Object.assign({in:op(.6,[-1,1].map(d=>[0,1,2,3].map(i=>mt([[X+d*150,YC],[X+d*114,YC+(i-1.500)*39]],{w:1.500})).join('')+[-1,1].map(q=>mt(cr([[X+d*150,YC],[X+d*96,YC+q*39+d*1.600],[X-d*26,YC+q*39+d*1.600]],8),{w:1.300,g:'pmt'})).join('')).join(''))+cen(X-152,YC,1)+cen(X+152,YC,1)+colm(X-108,YC,A4,'l',{dy:39,in:34,k:.92})+colm(X+108,YC,A4,'r',{dy:39,in:34,k:.92})},M))}
+else if(m==='telophase'){s+=cassRH(X,YC,179,74,{sy:1.560}).map(P=>cellP(P,Object.assign({in:[-1,1].map(d=>nucleus(X+d*87,YC,66,{n:5,h:3.200,r:1.200,in:colm(X+d*87,YC,A4,'i1',{dy:21.5,k:.58,sd:d<0?0:1})})).join('')},M))).join('')}
+else if(m==='after_cytokinesis'){s+=[-1,1].map(d=>two2(X+d*92,nucleus(X+d*92,YC,66,{n:5,h:3.200,r:1.200,in:colm(X+d*92,YC,A4,'i1',{dy:21.5,k:.58,sd:d<0?0:1})}))).join('')}
+else if(m==='prophase_I'||m==='metaphase_I'){let z='';if(m==='prophase_I')z=nucleus(X,YC,104,{n:7,h:4,r:1.400,in:biv(X,102,64,0)+biv(X,180,46,1)});else z=op(.6,[-1,1].map(d=>[84,168].map(y=>mt([[X+d*140,YC],[X+d*24,y]],{w:2})).join('')).join(''))+cen(X-144,YC,1.100)+cen(X+144,YC,1.100)+biv(X,84,64,0,{dk:9})+biv(X,168,46,1,{dk:9});s+=cell(X,YC,176,tall?134:122,Object.assign({in:z},M))}
+else if(m==='anaphase_I'){const q=(d,c)=>[[90,46],[164,34]].map(([y,l],j)=>mt([[X+d*158,YC],[X+d*108,y]],{w:1.800})+chrom(X+d*96,y,{c,l,w:7.200,coh:1,sgo:1,kin:d<0?'l':'r',kk:.9,sg1:d>0?[[.72,1]]:[],sg2:d<0?[[.72,1]]:[]})+bC(X+d*62,y-1,2*j+(d<0?1:2))+bD(X+d*42,y-1,4*j+(d<0?1:4))+bD(X+d*23,y-1,4*j+(d<0?2:3))).join('');s+=cell(X,YC,178,100,Object.assign({in:q(-1,'m')+q(1,'p')+cen(X-160,YC,1)+cen(X+160,YC,1)},M))}
+else if(m==='after_MI'||m==='metaphase_II')s+=[-1,1].map(d=>two2(X+d*92,[[-31,46],[31,34]].map(([q,l],j)=>chrom(X+d*92-9,YC+q,{c:d<0?'m':'p',l,w:7.200,coh:1,kk:.9,[d<0?'sg2':'sg1']:[[.74,1]]})+bC(X+d*92-33,YC+q,2*j+(d<0?1:2))+bD(X+d*92+15,YC+q,4*j+(d<0?1:3))+bD(X+d*92+34,YC+q,4*j+(d<0?2:4))).join(''))).join('');
 /* анафаза II и итог мейоза — свои расстановки */
-if(m==='anaphase_II'){K.c=K.d=0;s=[-1,1].map(d=>{zero();const c=d<0?'m':'p',x=X+d*92;let z=op(.6,[-1,1].map(e=>[92,154].map(y=>mt([[x+e*66,YC],[x+e*50,y]],{w:1.500})).join('')).join(''))+cen(x-68,YC,.9)+cen(x+68,YC,.9);[-1,1].forEach(e=>[[92,38],[154,26]].forEach(([y,l])=>{z+=single(x+e*44,y,{c,l,w:7,d:e,kk:.9,sg:e===-d?[[.72,1]]:[]})+bC(x+e*18,y-10,++K.c)+bD(x+e*18,y+10,++K.d)}));return two2(x,z)}).join('')}
-if(m==='after_MII'){K.c=K.d=0;s=[0,1,2,3].map(i=>{zero();const x=47+i*90.600,c=i<2?'m':'p';let z='';[[92,40],[160,28]].forEach(([y,l])=>{z+=rod([[x-20,y-l*.45],[x-20,y+l*.55]],7.200,c,i===1||i===2?[[.72,1]]:[])+dot(x-20,y,2.600,CC.kin)+bC(x+1,y,++K.c)+bD(x+21,y,++K.d)});return cell(x,YC,42,90,Object.assign({in:z},M))}).join('')}
+if(m==='anaphase_II'){s=[-1,1].map(d=>{const c=d<0?'m':'p',x=X+d*92;let z=op(.6,[-1,1].map(e=>[92,154].map(y=>mt([[x+e*66,YC],[x+e*50,y]],{w:1.500})).join('')).join(''))+cen(x-68,YC,.9)+cen(x+68,YC,.9);[-1,1].forEach(e=>[[92,38],[154,26]].forEach(([y,l],j)=>{const n=4*j+(d<0?1:3)+(e<0?0:1);z+=single(x+e*44,y,{c,l,w:7,d:e,kk:.9,sg:e===-d?[[.72,1]]:[]})+bC(x+e*18,y-10,n)+bD(x+e*18,y+10,n)}));return two2(x,z)}).join('')}
+if(m==='after_MII'){s=[0,1,2,3].map(i=>{const x=47+i*90.600,c=i<2?'m':'p';let z='';[[92,40],[160,28]].forEach(([y,l],j)=>{z+=rod([[x-20,y-l*.45],[x-20,y+l*.55]],7.200,c,i===1||i===2?[[.72,1]]:[])+dot(x-20,y,2.600,CC.kin)+bC(x+1,y,4*j+i+1)+bD(x+21,y,4*j+i+1)});return cell(x,YC,42,90,Object.assign({in:z},M))}).join('')}
 if(o.hide)s=s.replace(/<!--n-->/g,'');
 const y=H+26;if(o.hide)return{h:H+8,s,lg:null};
 if(o.both){s+=brk(34,158,H+14,CC.nucT)+brk(208,332,H+14,CC.nucT)+lab(96,H+36,'2n2c',{a:'middle',s:17,c:CC.nucT})+lab(270,H+36,'2n2c',{a:'middle',s:17,c:CC.nucT})+T(96,H+53,'на ядро',{s:13.4,c:MUT})+T(270,H+53,'на ядро',{s:13.4,c:MUT})+brk(6,360,H+74)+lab(183,H+98,'4n4c',{a:'middle',s:18})+T(183,H+115,'на клетку',{s:13.4,c:MUT});t=H+126}
 else{const un=o.unit==='nucleus'?'nucleus':'cell';if(m==='telophase'){s+=un==='nucleus'?brk(34,158,H+12,CC.nucT):brk(6,360,H+12);s+=tag(un==='nucleus'?96:183,H+36,proc,mom,un,{hum:0}).replace(/<text[^>]*>[^<]*ДНК<\/text>/,x=>un==='nucleus'?x.replace(/x="[\d.]+"/,'x="124"'):x);t=H+82}else{s+=tag(183,H+24,proc,mom,un);t=H+86}}
 return{h:t,s,lg:[[INK,'хромосома'],[DC,'молекула ДНК']]}}
-return{counts,colm,mk,bC,bD,brk,wavy,inter,A4,tag,biv,bival,wd}})();
+return{counts,colm,bC,bD,brk,wavy,inter,A4,tag,biv,bival,wd}})();
 FIG.s6_t3a=a=>CNT.counts(a||{});
 
 /* ---------- 6·18. Кроссинговер: четыре хроматиды ---------- */

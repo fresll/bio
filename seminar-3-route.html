@@ -1928,7 +1928,7 @@ return{cyc,TX,geo,crg}})();
 
 /* ---------- 3·10: SNARE-комплекс ---------- */
 const S3Z=(()=>{const{T,dot,path,box,f,cl,S,L,op,PI,n1,COL,circ,plane,cap,bump,uni,memb,fillL,onm,at,loc,way,sh,G,lab,ld,hd,ft,fld,MUT,INK,mix,atp,ar}=S3K;
-const TX={cyt:'цитоплазма',ves:'носитель',lum:'внеклеточная среда',R:'R-SNARE',Rn:'синаптобревин',Qa:'Qa: синтаксин',Q:'Qb и Qc: SNAP25',nsf:'NSF',snap:'α-SNAP',zip:['сборка от','N- к C-концам'],
+const TX={cyt:'цитоплазма',ves:'носитель',lum:'внеклеточная среда',R:'R-SNARE',Rn:'синаптобревин',Qa:'Qa: синтаксин',Q:'Qb и Qc: SNAP25',nsf:'NSF',snap:'α-SNAP',zip:['сборка от','N- к C-концам'],n:['N — начало','мотива'],
 h:['SNARE не связаны','Сборка между мембранами','Мембраны сливаются','Комплекс в одной мембране','NSF и α-SNAP связывают комплекс','NSF разбирает комплекс','SNARE снова свободны'],
 b:[['R-SNARE — в мембране носителя,','три Q-мотива — на мембране мишени'],['Комплекс собирается от N-концов','к мембранам, сближая их'],['Сначала соединяются слои со стороны','цитоплазмы, затем открывается пора'],['Все белки комплекса закреплены','на одной мембране'],['α-SNAP окружает спирали,','NSF присоединяется к α-SNAP'],['NSF гидролизует АТФ','и разбирает SNARE-комплекс'],['Возврат части SNARE','к донору не показан']]};
 const O={h:15,r:3.7,sp:9,tw:2.2,y0:-6,y1:392,st:5,x0:-32,x1:398};
@@ -1949,18 +1949,18 @@ const zip=t=>{const g=geo(t),M=memb(g.F,O);const d=S(t,.86,.97),nb=S(t,.66,.76),
 const s=fld(34,372,sk=>{let z=fillL(M.lum,'#E6F1F8');
 /* пучок: точка С-конца (у мембран), направление к N-концу, длина */
 const cis=S(t,.47,.62);/* транс: пучок лежит слева от места контакта */
-const cx=L(X-46,150,cis),cyB=L(Y-HB-22,Y-HB-14,cis),an=L(-PI/2-1.28,-PI/2,cis);/* угол к N-концу */
+let cx=L(X-46,150,cis),cyB=L(Y-HB-22,Y-HB-14,cis);/* off — отвести точку от мембраны в цитоплазму на d */const off=(x,y,d)=>{for(let i=0;i<16;i++){const v=g.F(x,y);if(v>=d)break;const e=.6,gx=(g.F(x+e,y)-g.F(x-e,y))/(2*e),gy=(g.F(x,y+e)-g.F(x,y-e))/(2*e);x+=gx*(d-v)*.7;y+=gy*(d-v)*.7}return[x,y]};if(t>.38){const q=off(cx,cyB,HB+L(20,12,cis)),pu=S(t,.38,.43);cx=L(cx,q[0],pu);cyB=L(cyB,q[1],pu)}const an=L(-PI/2-1.28,-PI/2,cis);/* угол к N-концу */
 const e=[Math.cos(an),Math.sin(an)],nr=[-e[1],e[0]];
 const onAx=(u,o)=>[cx+e[0]*LEN*(1-u)+nr[0]*o,cyB+e[1]*LEN*(1-u)+nr[1]*o];/* u: 0 — N, 1 — C */
 /* якоря */
-const aR0=(()=>{const ph=-L(38,30,S(t,.1,.36))*PI/180;let p=[X+R*Math.sin(ph),g.cy+R*Math.cos(ph)];if(t>=.38)p=[L(p[0],158,S(t,.46,.62)),L(p[1],Y,S(t,.46,.62))];return onm(t<.38?circ(X,g.cy,R):g.F,p[0],p[1])})();
+const aR0=(()=>{const ph=-(L(38,30,S(t,.1,.36))+28*S(t,.38,.45))*PI/180;let p=[X+R*Math.sin(ph),g.cy+R*Math.cos(ph)];if(t>=.38)p=[L(p[0],158,S(t,.46,.62)),L(p[1],Y,S(t,.46,.62))];return onm(t<.38?circ(X,g.cy,R):g.F,p[0],p[1])})();
 const sepX={R:226,Qa:150,Qb:58,Qc:86};
-const aQ=onm(g.F,L(L(126,X-52,g.z),142,cis),Y);const aR=rel>0?onm(g.F,L(158,262,rel),Y):aR0,aQa=rel>0?onm(g.F,L(142,176,rel),Y):aQ;
+const aQ=onm(g.F,L(L(126,X-52,g.z)-16*S(t,.39,.45),142,cis),Y);const aR=rel>0?onm(g.F,L(158,262,rel),Y):aR0,aQa=rel>0?onm(g.F,L(142,176,rel),Y):aQ;
 /* SNAP25: петля с жирными кислотами на мембране мишени */
-const lx=L(L(L(66,X-86,g.z),112,cis),74,rel),ly=Y-HB-5;
+const lx=L(L(L(64,X-86,g.z)-24*S(t,.39,.45),124,cis),74,rel),ly=Y-HB-5;
 /* свободные концы (не собрано): откуда идёт и куда смотрит мотив */
 const cR=loc(aR,0,HB+4),cQa=loc(aQa,0,HB+4);
-const fr={R:[cR,t<.4?[cR[0]-24,cR[1]+58]:[cR[0]+16,cR[1]-84]],Qa:[cQa,[cQa[0]-(rel>0?2:4),cQa[1]-84]],Qb:[[lx-12,ly],[lx-22,ly-80]],Qc:[[lx+12,ly],[lx+16,ly-80]]};
+const fr={R:[cR,t<.4?[cR[0]-24,cR[1]+58]:[cR[0]+16,cR[1]-84]],Qa:[cQa,[cQa[0]-(rel>0?2:4),cQa[1]-84]],Qb:[[lx-15,ly],[lx-23,ly-80]],Qc:[[lx+22,ly],[lx+26,ly-80]]};
 if(t<.4)fr.R=[cR,[cR[0]-24,cR[1]+50]];
 const zz=t<.86?(t<.10?0:g.z):1-rel;/* доля собранного пучка от N-конца */
 const PT={};for(const k of ['Qc','Qb','Qa','R']){const free=wavy(fr[k][1],fr[k][0],5,4.2,k.length+(k==='R'?1:0)+t*20);/* N -> C */PT[k]=[...Array(NP)].map((_,i)=>{const u=i/(NP-1),b=onAx(u,HX[k][i][0]*7.6);let m;if(t<.86)m=S(zz*1.35-u,0,.35);else m=1-S(rel,0,1);const p=free[i];return[L(p[0],b[0],m),L(p[1],b[1],m),HX[k][i][1],m>.6?1:0]})}
@@ -1968,23 +1968,28 @@ const PT={};for(const k of ['Qc','Qb','Qa','R']){const free=wavy(fr[k][1],fr[k][
 const link=(k,a)=>{const q=PT[k][NP-1];return path(`M${n1(a[0])} ${n1(a[1])}Q${n1((a[0]+q[0])/2+(t<.4?0:0))} ${n1((a[1]+q[1])/2)} ${n1(q[0])} ${n1(q[1])}`,CC[k][1],4.6)+path(`M${n1(a[0])} ${n1(a[1])}L${n1(q[0])} ${n1(q[1])}`,CC[k][0],2.6)};
 const tmr=(p,k)=>at(p,`<rect x="-4" y="${-HB-3}" width="8" height="${2*HB+7}" rx="4" fill="${CC[k][0]}" stroke="${CC[k][1]}" stroke-width="1.500"/>`);
 let bun='';
-const loop=(()=>{const a=PT.Qb[NP-1],b=PT.Qc[NP-1],m=[lx,ly];return path(`M${n1(a[0])} ${n1(a[1])}Q${n1(lx-16)} ${n1(ly+2)} ${n1(lx-6)} ${n1(ly)}L${n1(lx+6)} ${n1(ly)}Q${n1(lx+16)} ${n1(ly+2)} ${n1(b[0])} ${n1(b[1])}`,COL.tE,4.4)+path(`M${n1(a[0])} ${n1(a[1])}Q${n1(lx-16)} ${n1(ly+2)} ${n1(lx-6)} ${n1(ly)}L${n1(lx+6)} ${n1(ly)}Q${n1(lx+16)} ${n1(ly+2)} ${n1(b[0])} ${n1(b[1])}`,COL.t2,2.4)+[-6,0,6].map(d=>path(`M${n1(lx+d)} ${n1(ly+2)}l1 6l-2 5l2 5`,'#6B4A12',1.7)).join('')})();
+/* SNAP25 — одна цепь: Qb (N → C), участок с жирными кислотами на мембране, линкер назад вдоль мотивов, Qc (N → C) */
+const loop=(()=>{const mm=u=>t<.86?S(zz*1.35-u,0,.35):1-S(rel,0,1),fa=d=>{const p=onm(g.F,lx+d,Y);return loc(p,0,HB+5)},sd=L(5,-5,mm(.8)),
+via=(u,x,y,o)=>{const q=onAx(u,o),m=mm(cl(u));return off(L(lx+x,q[0],m),L(ly-80*(1-u)+y,q[1],m),HB+5)};
+const P=[PT.Qb[NP-1],fa(-sd),fa(sd),via(.8,4,2,-19),via(.55,3,0,-20),via(.3,3,0,-20),via(.08,4,0,-19),via(-.09,12,-3,-11),via(-.12,22,-3,1),PT.Qc[0]];
+const at4=i=>P[Math.max(0,Math.min(P.length-1,i))];let c='M'+n1(P[0][0])+' '+n1(P[0][1]);for(let i=0;i<P.length-1;i++){const p=at4(i-1),q=at4(i),r=at4(i+1),e=at4(i+2);c+=`C${n1(q[0]+(r[0]-p[0])/6)} ${n1(q[1]+(r[1]-p[1])/6)} ${n1(r[0]-(e[0]-q[0])/6)} ${n1(r[1]-(e[1]-q[1])/6)} ${n1(r[0])} ${n1(r[1])}`}
+return path(c,COL.tE,4.4)+path(c,COL.t2,2.4)+[-6,0,6].map(d=>{const p=onm(g.F,lx+d,Y);return at([p[0],p[1],(p[2]||0)+PI],path(`M0 ${-HB-3}l1 6l-2 5l2 5`,'#6B4A12',1.7))}).join('')})();
 /* порядок по глубине */
 const segs=[];for(const k of ['Qc','Qb','Qa','R'])for(let i=0;i<NP-1;i+=3)segs.push([PT[k].slice(i,Math.min(NP,i+4)).reduce((q,p)=>q+p[2]*(p[3]?1:.2),0),k,i]);segs.sort((a,b)=>a[0]-b[0]);
 bun+=link('Qa',cQa)+link('R',cR)+loop+segs.map(([,k,i])=>ribbon(PT[k].slice(i,Math.min(NP,i+4)),CC[k])).join('');
 /* α-SNAP и NSF: 6MDM, тот же масштаб */
-const bc=onAx(.5,0),kk=6.6;let ns='',nf='',sn='';if(t>.62){const u=S(t,.62,.72),v=S(t,.68,.79),o1=S(t,.885,.97);
-GEO3.snap.slice().sort((a,b)=>a.z-b.z).forEach((q,i)=>{const l=i===0,dx=L(l?-190:190,0,u)+L(0,l?-96:186,o1),dy=L(-26,0,u)-L(0,l?142:96,o1);sn+=G('snap',`<g transform="translate(${n1(bc[0]+dx)} ${n1(bc[1]+4+dy)})">${sh(q.p,0,0,kk,COL.snap,COL.snapE,1.5,{o:.88})}</g>`)});
+const bc=onAx(.5,0),kk=6.6;let ns='',nf='',sn='';if(t>.65){const u=S(t,.65,.73),v=S(t,.68,.79),o1=S(t,.885,.97);
+GEO3.snap.slice().sort((a,b)=>a.z-b.z).forEach((q,i)=>{const l=i===0,dx=L(l?-190:240,0,u)+L(0,l?-96:186,o1),dy=L(-26,0,u)-L(0,l?142:96,o1);sn+=G('snap',`<g transform="translate(${n1(bc[0]+dx)} ${n1(bc[1]+4+dy)})">${sh(q.p,0,0,kk,COL.snap,COL.snapE,1.5,{o:.88})}</g>`)});
 const dy=L(-250,0,v)-L(0,270,S(t,.92,1)),dx=L(40,0,v);const sq=S(t,.80,.86);const NS=GEO3.nsf.sub.slice().sort((a,b)=>a.z-b.z).map((q,i)=>[q.z,sh(q.p,0,0,kk,i%2?COL.nsf:'#B8E2D0',COL.nsfE,1.4)]),gg=q=>G('nsf',`<g transform="translate(${n1(bc[0]+dx)} ${n1(bc[1]+4+dy)})">${q.map(x=>x[1]).join('')}</g>`);ns=gg(NS.slice(0,3));nf=gg(NS.slice(3))}
 z+=M.s+tmr(aQa,'Qa')+tmr(aR,'R')+(t>.62?ns:'')+bun+sn+nf;
 if(t>.76&&t<.95){const h=S(t,.82,.88);z+=op(S(t,.76,.79)*(1-S(t,.93,.95)),atp(L(300,bc[0]+58,S(t,.76,.82))+h*72,130,h<.5?'АТФ':'АДФ',{fl:h<.5?'#D9705A':'#fff',c:h<.5?'#fff':'#96402D'})+(h>=.5?dot(bc[0]+58+h*72+34,130,8.4,'#D9705A','stroke="#96402D" stroke-width="1.300"')+T(bc[0]+58+h*72+34,134.8,'P',{s:13.4,w:700,c:'#fff'}):''))}
 /* подписи */
-const nt=(k,d=0)=>{const p=PT[k][0];return T(p[0]+d,p[1]-9,'N',{s:13.4,w:700,c:CC[k][1]})};
-if(t<.12)z+=op(1-S(t,.09,.12),nt('Qa')+nt('Qb')+nt('Qc')+T(PT.R[0][0]-3,PT.R[0][1]+17,'N',{s:13.4,w:700,c:CC.R[1]})+lab(188,Y-62,TX.R,{c:COL.vE})+T(X,g.cy+5,TX.ves,{s:13.6,w:700,c:COL.out})+lab(12,Y-138,TX.Q,{c:COL.tE})+lab(180,Y-28,TX.Qa,{c:'#0F3049'}));
-if(t>=.12&&t<.40)z+=op(S(t,.12,.15)*(1-S(t,.38,.40)),lab(12,Y-150,TX.zip[0],{c:INK,s:13.6})+lab(12,Y-133,TX.zip[1],{c:INK,s:13.6})+ar(14,Y-118,84,Y-118,INK,2.2)+T(PT.Qa[0][0]-10,PT.Qa[0][1]+4,'N',{s:13.4,w:700,c:'#0F3049',a:'end'})+T(X,g.cy+5,TX.ves,{s:13.6,w:700,c:COL.out}));
-if(t>=.56&&t<.66)z+=op(S(t,.565,.59)*(1-S(t,.63,.655)),T(onAx(0,0)[0],onAx(0,0)[1]-10,'N',{s:13.4,w:700})+lab(212,Y-86,TX.R,{c:COL.vE})+lab(212,Y-66,TX.Qa,{c:'#0F3049'})+lab(212,Y-46,TX.Q,{c:COL.tE}));
+const nt=(k,d=0)=>{const p=PT[k][0];return T(p[0]+(k==='Qc'?12:d),p[1]+(k==='Qc'?4:-9),'N',{s:13.4,w:700,c:CC[k][1]})};
+if(t<.12)z+=op(1-S(t,.09,.12),nt('Qa')+nt('Qb')+nt('Qc')+T(PT.R[0][0]-3,PT.R[0][1]+17,'N',{s:13.4,w:700,c:CC.R[1]})+lab(188,Y-62,TX.R,{c:COL.vE})+T(X,g.cy+5,TX.ves,{s:13.6,w:700,c:COL.out})+lab(12,Y-138,TX.Q,{c:COL.tE})+lab(12,Y-194,TX.n[0],{c:INK})+lab(12,Y-177,TX.n[1],{c:INK})+lab(180,Y-28,TX.Qa,{c:'#0F3049'}));
+if(t>=.12&&t<.40)z+=op(S(t,.12,.15)*(1-S(t,.38,.40)),lab(12,Y-150,TX.zip[0],{c:INK,s:13.6})+lab(12,Y-133,TX.zip[1],{c:INK,s:13.6})+ar(14,Y-118,84,Y-118,INK,2.2)+op(S(t,.25,.29),T(onAx(-.27,4)[0],onAx(-.27,4)[1]+5,'N',{s:13.4,w:700,c:'#0F3049'}))+T(X,g.cy+5,TX.ves,{s:13.6,w:700,c:COL.out}));
+if(t>=.56&&t<.66)z+=op(S(t,.565,.59)*(1-S(t,.63,.655)),T(onAx(0,0)[0],onAx(0,0)[1]-22,'N',{s:13.4,w:700})+lab(212,Y-86,TX.R,{c:COL.vE})+lab(212,Y-66,TX.Qa,{c:'#0F3049'})+lab(212,Y-46,TX.Q,{c:COL.tE}));
 if(t>=.76&&t<.93)z+=op(S(t,.76,.79)*(1-S(t,.91,.93)),lab(14,120,TX.nsf,{c:COL.nsfE})+lab(14,Y-60,TX.snap,{c:COL.snapE})+T(onAx(1,0)[0]+0,0,'',{}));
-if(t>=.97)z+=op(S(t,.97,.99),nt('Qa')+nt('Qb')+nt('Qc')+nt('R')+lab(12,Y-128,TX.Q,{c:COL.tE})+lab(168,Y-128,'Qa',{c:'#0F3049'})+lab(250,Y-128,TX.R,{c:COL.vE}));
+if(t>=.97)z+=op(S(t,.97,.99),nt('Qa')+nt('Qb')+nt('Qc')+nt('R')+lab(12,Y-128,TX.Q,{c:COL.tE})+T(175,Y-172,TX.n.join(' '),{s:13.6,w:700,c:INK})+lab(168,Y-128,'Qa',{c:'#0F3049'})+lab(250,Y-128,TX.R,{c:COL.vE}));
 z+=lab(12,52,TX.cyt,{c:COL.cyt,s:13.4})+lab(12,362,TX.lum,{c:COL.out,s:13.4});return z});
 const k=t<.10?0:t<.38?1:t<.52?2:t<.66?3:t<.80?4:t<.965?5:6;return{h:426,s:hd(TX.h[k])+s+ft(394,...TX.b[k])}};
 return{zip,TX}})();
@@ -2979,7 +2984,7 @@ const env=(Y,xp,h=13,hw=40)=>{const side=d=>{const e=xp+d*hw,A=[[d<0?-10:376,Y-h
 return[-1,1].map(d=>{const e=xp+d*hw;return`<path d="M${d<0?-10:376} ${Y-h}H${e+d*h}A${h} ${h} 0 0 ${d<0?1:0} ${e+d*h} ${Y+h}H${d<0?-10:376}Z" fill="#D7E6F0"/>`+bil(side(d),6,5.4,{r:2.2,t:1.5})}).join('')+[[xp-hw+12,1],[xp+hw-12,-1]].map(([x,d])=>blob(`M${x} ${Y-22}Q${x+d*12} ${Y-22} ${x+d*11} ${Y-10}V${Y+10}Q${x+d*12} ${Y+22} ${x} ${Y+22}Q${x-d*6} ${Y+11} ${x-d*4} ${Y}Q${x-d*6} ${Y-11} ${x} ${Y-22}Z`,'#93A5B8','#4F6379',1.6)+[-10,0,10].map((y,j)=>path(`M${x+d*11} ${Y+y}q${d*4} ${j%2?4:-4} ${d*8} 0t${d*5} 2`,'#8CA0B4',1.4)).join('')).join('')};
 /* ---------- 3·20. Уровни упаковки ---------- */
 const nuc=(x,y,r,o={})=>{const s=['#F2C98F','#EFB6A2','#C9B8E3','#A9D4C2'];let q='';if(r>18)[0,1,2,3].forEach(k=>{const a=(-60-k*55)*Math.PI/180,b=r*.9;q+=path(`M${f(x+b*Math.cos(a+1.9))} ${f(y+b*Math.sin(a+1.9))}q${f(12*Math.cos(a+1.9))} ${f(12*Math.sin(a+1.9)+5)} ${f(17*Math.cos(a+1.9))} ${f(17*Math.sin(a+1.9))}`,'#8E9F63',2.4)});
-for(let k=0;k<8;k++){const a=k*Math.PI/4+.39;q+=dot(x+r*.44*Math.cos(a),y+r*.44*Math.sin(a),r*.3,s[k%4],`stroke="#8A7350" stroke-width="${r>18?1.1:.6}"`)}
+for(let k=0;k<8;k++){const a=k*Math.PI/4+.39;q+=dot(x+r*.44*Math.cos(a),y+r*.44*Math.sin(a),r*.3,s[[1,0,0,1,2,3,3,2][k]],`stroke="#8A7350" stroke-width="${r>18?1.1:.6}"`)}
 const P=[],e0=-36,N=60;for(let j=0;j<=N;j++){const a=(e0+612*j/N)*Math.PI/180,R=r*(1.13-.2*j/N);P.push(`${f(x+R*Math.cos(a))} ${f(y+R*Math.sin(a))}`)}
 return q+path('M'+P.join('L'),'#fff',(o.w||5)+2)+path('M'+P.join('L'),D2,o.w||5)},arm=(x,y,r,w)=>{const p=(e,R)=>[x+R*Math.cos(e*Math.PI/180),y+R*Math.sin(e*Math.PI/180)];return[p(-36,r*1.13),p(-144,r*.93)]};
 const link=(A,Q,k,w)=>path(`M${f(A[0])} ${f(A[1])}C${f(A[0]+k*.588)} ${f(A[1]-k*.809)} ${f(Q[0]-k*.588)} ${f(Q[1]-k*.809)} ${f(Q[0])} ${f(Q[1])}`,D1,w);
