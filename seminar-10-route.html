@@ -2859,7 +2859,7 @@ z+=Q.op(S(t,.86,.94),Q.T(88,Y+26,'5′-НТО',{s:13.4,w:700,c:'#8F4E1E'}));
 z+=Q.op(1-S(t,.7,.76),Q.lab(14,24,'инициаторная тРНК',{c:'#17506F'})+Q.lab(14,41,'с метионином',{c:'#17506F'}));
 z+=Q.op(S(sit,.7,1),Q.T(x,Y+58,'малая субчастица',{s:13.4,w:700,c:'#5B4590'}))+Q.op(S(t,.92,.97),Q.T(x,38,'большая субчастица',{s:13.4,w:700,c:'#5B4590'}));
 z+=Q.T(354,Y+26,"3′",{a:'end',s:13.6,w:700});
-return{s:Q.fld(1,H-1,z,{id:'cyto'}),h:H,mv:{dur:12000,lab:'Ход инициации'},sync,at}};
+return{s:Q.fld(1,H-1,z,{id:'cyto'}),h:H,mv:{dur:12000,lab:'Ход инициации'},sync,at,k:big>=1?3:t>=.56?2:t>=.24?1:0,nt:t>=.74&&big<1?'Факторы инициации уходят, присоединяется большая субчастица.':undefined}};
 
 /* ===== шаг 17: поток рибосом по одной мРНК (модель GN.a3) ===== */
 /* один кадр мРНК: o — состояние модели, y — мРНК, h — наибольшая высота цепи */
@@ -2936,7 +2936,8 @@ if(bond>.6&&onA>=1)pts.push([last,lp]);
 o+=Q.path('M'+pts.map(p=>Q.n1(p[1][0])+' '+Q.n1(p[1][1])).join('L'),Q.COL.pepE,3.4)+pts.map(([k,p])=>Q.aa(p[0],p[1],AAL[k])).join('');if(onA>0&&!(bond>.6&&onA>=1))o+=Q.aa(lp[0],lp[1],AAL[last],{op:S(onA,0,.12)});
 [0,1,2].forEach(k=>{const z=k===0?gone:k===1?gone2:0;if(ar1(k)>=1&&z<=0)o+=Q.hb3(cx(k),Y)});s+=o;
 if(st===3)s+=Q.ar(Rx-30,Y+52,Rx+30,Y+52,'#5B4590',2.8);
-s+=Q.T(354,276,'антикодоны записаны 3′ → 5′',{a:'end',s:13,c:Q.MUT});return{s:Q.fld(1,287,s,{id:'cyto'}),h:288,lg:[['#CFC4E3','60S — большая субчастица'],['#E4DCF0','40S — малая субчастица']],mv:{dur:26000,lab:'Работа рибосомы'},sync:[0,.0577+.0001,.0577+1.6/10.4,.0577+2.8/10.4,.0577+4.1/10.4],at,ph:ribph}};
+s+=Q.T(354,276,'антикодоны записаны 3′ → 5′',{a:'end',s:13,c:Q.MUT});return{s:Q.fld(1,287,s,{id:'cyto'}),h:288,lg:[['#CFC4E3','60S — большая субчастица'],['#E4DCF0','40S — малая субчастица']],mv:{dur:26000,lab:'Работа рибосомы'},sync:[0,.0577+.0001,.0577+1.6/10.4,.0577+2.8/10.4,.0577+4.1/10.4],at,ph:ribph,k:st,
+nt:st===1&&q<1.4?'В A-сайт поступает аминоацил-тРНК; растущая цепь пока на тРНК в P-сайте.':st===2&&bond<1?'Образуется пептидная связь: цепь переносится на аминокислоту тРНК в A-сайте.':st===3&&q<4?'Рибосома сдвигается на один кодон: тРНК с цепью переходит в P, тРНК без аминокислоты — в E.':undefined}};
 /* ---------- 15 ---------- */
 FIG.f15=(a,uu)=>{const Q=T10,{S,L,op}=Q,at=[.3,.62,.85],t=uu??at[a[2]??({2:0,3:1,4:2}[a[0]]||0)],k=1.22,pw=Q.PW*k,X0=136,Y=262,by=Y-14*k,H=344;let o='';
 const en=S(t,.05,.24),hy=t>.36?1:0,lv=S(t,.38,.47),bd=S(t,.5,.6),f2=S(t,.65,.73),tl=S(t,.73,.83),f2l=S(t,.88,.97),go=S(t,.88,1),Rx=X0+pw*tl;
@@ -2954,7 +2955,8 @@ const fx=pH[0]+lv*96,fy=pH[1]-lv*64;if(lv<1)s+=op(1-S(lv,.65,1),Q.eef1a(fx+31,fy
 /* eEF2 с ГТФ сдвигает рибосому */
 if(f2>0&&f2l<1){const ex=L(366,X0+pw*(1.62+tl),f2)+f2l*90,ey=L(by-60,by-26,f2)-f2l*50;s+=op(Math.min(S(f2,0,.25),1-S(f2l,.6,1)),Q.eef2(ex,ey,{k:1})+Q.T(ex+5,ey-66,'eEF2',{s:13.4,w:700,c:'#463A0B'})+Q.hyd(ex+2,ey-92,(t-.78)/.12))}
 if(tl>0&&tl<1)s+=Q.ar(Rx-34,Y+56,Rx+34,Y+56,'#5B4590',3);s+=Q.T(354,H-9,'антикодоны записаны 3′ → 5′',{a:'end',s:13,c:Q.MUT});
-return{s:Q.fld(1,H-1,s,{id:'cyto'}),h:H,mv:{dur:16000,lab:'Ход цикла элонгации'},sync:[0,.485,.64],at}};
+return{s:Q.fld(1,H-1,s,{id:'cyto'}),h:H,mv:{dur:16000,lab:'Ход цикла элонгации'},sync:[0,.485,.64],at,
+nt:en<1?'His-тРНК в комплексе с eEF1A и ГТФ входит в A-сайт.':t>=.485&&bd<1?'Образуется пептидная связь: Met переносится на His тРНК в A-сайте.':t>=.64&&tl<1?'eEF2 с ГТФ присоединяется к рибосоме, и она сдвигается на один кодон.':undefined}};
 /* ---------- 16 ---------- */
 FIG.f16=(a,uu)=>{const Q=T10,{S,L,op}=Q,no=a[1]==='noerf1',k=1.22,pw=Q.PW*k,Y=322,by=Y-14*k,X0=196-3*pw,H=no||a[0]!=='6'?404:446,tm=a[0]==='6'&&!no,t=tm?uu??.62:0,x=196;
 const en=S(t,.05,.25),hy=S(t,.32,.36),fr=S(t,.36,.6),sp=S(t,.72,.95),dL=-34*sp,dS=54*sp;let s='';
@@ -3179,7 +3181,8 @@ if(fo>=1){const q=pl(l2),cy=q.cy,dxx=q.dx,A=Q.plen(q.P),syn=F1+A;/* домен 2
 z+=Q.grow(q.P,Object.assign({syn,parts,hyd:[HS]},W))+Q.d1(dxx,cy,.95)+Q.T(dxx+34,cy-20,'N',{a:'start',s:15,w:700});
 if(l2>.5){const h=S(l2,.5,.66),[px,my]=Q.along(q.P,syn-(HS[0]+HS[1])/2),mx=px-2;z+=op(S(h,0,.4),hsp(L(330,mx+20,h),L(120,my+4,h),-.5,3.5)+Q.T(L(330,mx+58,h),L(120,my+6,h),'Hsp70',{a:'start',s:13.6,w:700,c:'#7A4E10'}))}}
 z+=Q.T(8,Y+27,'5′',{a:'start',s:14,w:700})+Q.T(358,Y+27,'3′',{a:'end',s:14,w:700})+Q.ar(X-34,Y+49,X+34,Y+49,'#5B4590',2.8);
-return{s:Q.fld(1,H-1,z,{id:'cyto'}),h:H,lg:[['#A9BCE0','домен 1'],['#5674AE','домен 2'],['#D9705A','гидрофобный участок']],mv:{dur:15000,lab:'Ход синтеза'},sync:[0,.45,.77],at}};
+return{s:Q.fld(1,H-1,z,{id:'cyto'}),h:H,lg:[['#A9BCE0','домен 1'],['#5674AE','домен 2'],['#D9705A','гидрофобный участок']],mv:{dur:15000,lab:'Ход синтеза'},sync:[0,.45,.77],at,k:t>=.79?2:t>=.46?1:0,
+nt:t>=.34&&fo<1?'Домен 1 вышел из рибосомы и сворачивается, синтез продолжается.':t>=.71&&t<.79?'Hsp70 подходит к гидрофобному участку домена 2, вышедшему из рибосомы.':undefined}};
 
 /* ===== шаг 21: модификации ===== */
 FIG.f21=a=>{const Q=T10,m=a[0],K=.94;let s='',z='';
@@ -3248,14 +3251,15 @@ const ic=c=>typeof c==='object'?c.svg:`<i style="--k:${c}"></i>`,lg=L=>L&&L.leng
 const svgs=(r,lab)=>{const q=r.s.split(/<!--@([\d.]+)-->/);let y=0,o='';for(let k=0;k<q.length;k+=2){const e=k+1<q.length?+q[k+1]:Math.ceil(r.h);o+=`<svg viewBox="0 ${y} 366 ${+(e-y).toFixed(1)}" role="img" aria-label="${lab}"${k?' aria-hidden="true"':''}>${q[k]}</svg>`;y=e}return o};
 const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 let live=null;
+const say=(r,S,i)=>{const x=r.nt||(S.notes||[])[i],e=x&&document.querySelector('#widget-result .result p');if(e&&e.textContent!==x)e.textContent=x};
 const show=(S,i,out,res)=>{const fn=FIG[S.scene],a=S.args[i]||[],host=()=>document.getElementById('widget-drawing');
 if(live&&live.S===S&&live.auto){live.auto=false;live.i=i;document.getElementById('widget-result').innerHTML=res;return}
-const r0=fn(a),lab=esc((S.title||'')+'. '+(S.notes[i]||'')),v0=r0.sync?r0.at[i]:r0.mv?r0.mv.val??1:undefined,r=v0===undefined?r0:fn(a,v0),two=/<!--@/.test(r.s);
-if(live&&live.S===S&&r0.sync&&live.bar&&live.d.isConnected){live.i=i;live.bar.stop();live.bar.set(v0);live.d.innerHTML=svgs(r,lab);document.getElementById('widget-result').innerHTML=res;return}
-out(`<div class="p12w n11w s10r${two?' s10two':''}">${lg(r.lg)}<div class="n11d s10d">${svgs(r,lab)}</div></div>`,res);
-const d=host().querySelector('.s10d');live={S,i,d,auto:false,bar:null};
-if(r.mv){const L0=live;L0.bar=MV.bar(d,{from:0,to:1,step:.002,dur:r.mv.dur,lab:r.mv.lab||'Ход процесса',val:v0,fmt:()=>'',draw:u=>{d.innerHTML=svgs(fn(a,u),lab);
-if(r0.sync){let k=0;r0.sync.forEach((q,j)=>{if(u>=q)k=j});if(k!==L0.i){L0.auto=true;const b=document.querySelectorAll('#dn-mode button')[k];if(b)b.click();L0.auto=false}}}})}};
+const r0=fn(a),lb=(r,j)=>esc((S.title||'')+'. '+(r.nt||S.notes[j]||'')),v0=r0.sync?r0.at[i]:r0.mv?r0.mv.val??1:undefined,r=v0===undefined?r0:fn(a,v0),two=/<!--@/.test(r.s);
+if(live&&live.S===S&&r0.sync&&live.bar&&live.d.isConnected){live.i=i;live.bar.stop();live.bar.set(v0);live.d.innerHTML=svgs(r,lb(r,i));document.getElementById('widget-result').innerHTML=res;say(r,S,i);return}
+out(`<div class="p12w n11w s10r${two?' s10two':''}">${lg(r.lg)}<div class="n11d s10d">${svgs(r,lb(r,i))}</div></div>`,res);
+say(r,S,i);const d=host().querySelector('.s10d');live={S,i,d,auto:false,bar:null};
+if(r.mv){const L0=live;L0.bar=MV.bar(d,{from:0,to:1,step:.002,dur:r.mv.dur,lab:r.mv.lab||'Ход процесса',val:v0,fmt:()=>'',draw:u=>{const r=fn(a,u);
+if(r0.sync){let k=r.k??0;if(r.k==null)r0.sync.forEach((q,j)=>{if(u>=q)k=j});if(k!==L0.i){L0.auto=true;const b=document.querySelectorAll('#dn-mode button')[k];if(b)b.click();L0.auto=false}}d.innerHTML=svgs(r,lb(r,L0.i));say(r,S,L0.i)}})}};
 return{has:S=>S.scene in FIG,show}})();
 return{FIG,T10,S10W}})();
 /* универсальная схема: S.scene — имя рисунка (s1b, s2b…), S.args[i] — аргументы модели для режима i */
