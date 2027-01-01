@@ -3483,8 +3483,8 @@ s+=p16(X,yp,out*5,0)+(out<.5?atp:adp)(X-52,yp+4);
 s+=wall(-1);s+=gt(car0[0],car0[1],G('skl_protein',blob('M-22 -3Q-24 -22 -3 -21Q20 -27 23 -5Q27 16 8 19Q-19 24 -22 -3Z',COL.tg,COL.tgE,1.9)+path('M-12 -6q6 -7 12 0t12 -1M-10 7q7 6 19 -1',COL.tgE,1.3,'opacity=".55"')))+(ns?'':SKL(car0[0],car0[1]+26));if(st5&&a.end)s+=[[126,300],[232,240],[56,330],[300,340]].slice(0,ns?3:4).map(([x,y])=>gt(x,y,G('skl_protein',blob('M-22 -3Q-24 -22 -3 -21Q20 -27 23 -5Q27 16 8 19Q-19 24 -22 -3Z',COL.tg,COL.tgE,1.9)+path('M-12 -6q6 -7 12 0t12 -1M-10 7q7 6 19 -1',COL.tgE,1.3,'opacity=".55"')))+(ns?'':SKL(x,y+26))).join('');
 s+=(np?'':pex5(q0[0],q0[1],0,1))+(ub>0?op(ub,ubq(ubP[0],ubP[1],-95+120*du,1)):'')+wall(1);
 s+=lab(12,24,'просвет пероксисомы',{c:COL.perT})+lab(X+50,Y-22,'транслокатор',{c:COL.pexE})+(np?'':lab(n1(q0[0]+40+8*up*(1-out)),n1(q0[1]+8+24*up*(1-out)),'Pex5',{c:COL.pexE}))+lab(X-42,n1(yp+36),'Pex1–Pex6',{c:COL.oxE})+lab(12,H-10,'цитозоль',{c:COL.cyt});
-if(rel>.9)s+=lab(X-30,56,'груз свёрнут',{c:CD});if(st5&&a.end)s+=lab(12,208,ns?'белок не связан с Pex5':'белок остаётся в цитозоле',{c:CD});
-return{h:H+1,s:fld(1,H,s),lg:[[COL.tg,ns?'белок без сигнала':'белок просвета']].concat(ns?[]:[['#96402D','сигнал Ser-Lys-Leu']],st5?[]:[[COL.ub,'убиквитин']]),mv:{dur:15000,lab:'Ход импорта',val:1},sync,at:[.14,.37,.53,1]}}
+if(rel>.9)s+=lab(X-30,56,'белок свёрнут',{c:CD});if(st5&&a.end)s+=lab(12,208,ns?'белок не связан с Pex5':'белок остаётся в цитозоле',{c:CD});
+return{h:H+1,s:fld(1,H,s),lg:[[COL.tg,ns?'белок без сигнала':'белок просвета']].concat(ns?[]:[['#96402D','сигнал PTS1 (SKL)']],st5?[]:[[COL.ub,'убиквитин']]),mv:{dur:15000,lab:'Ход импорта',val:1},sync,at:[.14,.37,.53,1]}}
 FIG.imp5=imp;Object.assign(K5,{pex5,SKL,p16});
 /* ===== 5·19. Новые пероксисомы ===== */
 const PM={h:7,r:2.1,sp:5.3,tw:1.4,st:3,g:'perox_mem'};
